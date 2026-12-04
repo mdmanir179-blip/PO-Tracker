@@ -43,7 +43,6 @@ import {
   Bell,
   BellRing,
   Calendar,
-  ChevronRight,
   WifiOff,
   Smartphone,
   CreditCard,
@@ -3794,41 +3793,6 @@ export default function App() {
               </div>
             </div>
           </div>
-
-
-        {/* High-Visibility Payment Overdue Banner (> 30 Days) */}
-        {paymentOverdueNotifications.length > 0 && (
-          <div className="p-3 sm:p-4 rounded-xl border border-red-500/40 bg-red-500/10 text-red-900 dark:text-red-200 flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-xs">
-            <div className="flex items-start gap-3">
-              <div className="p-2 rounded-lg bg-red-600 text-white shrink-0 mt-0.5 animate-pulse">
-                <CreditCard className="w-5 h-5" />
-              </div>
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-extrabold text-[11px] uppercase px-2 py-0.5 rounded bg-red-600 text-white">
-                    PAYMENT OVERDUE NOTIFICATION (&gt;30 DAYS)
-                  </span>
-                  <span className="text-xs font-bold font-mono">
-                    {paymentOverdueNotifications.length} PO(s) Exceeded 30-Day Term · Total Overdue: {formatINR(paymentLedgerMetrics.totalOverdueAmount)}
-                  </span>
-                </div>
-                <p className="text-xs text-red-800/90 dark:text-red-200/90 mt-1">
-                  Purchase Orders have pending unpaid or partial liabilities older than 30 days. Please record partition or full clearance in the Payment Tracker.
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => setActiveTab('PAYMENTS')}
-                className="px-3.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors shadow-xs"
-              >
-                <span>Track &amp; Pay Overdue POs</span>
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-        )}
 
         {/* Action & Export Toolbar */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
