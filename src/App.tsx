@@ -1111,7 +1111,8 @@ export default function App() {
           po.workflowStage === 'PRINT_LOGISTICS'
         ) {
           updateData.workflowStage = 'WAREHOUSE';
-          updateData.warehouseStatus = po.warehouseStatus || 'PENDING';
+          updateData.warehouseStatus = 'PENDING';
+          updateData.packagingStatus = 'PENDING';
           updateData.status = 'Print Verified - Sent to WH';
         }
         updateData.dcVerified = true;
@@ -1120,6 +1121,8 @@ export default function App() {
       } else {
         if (po.workflowStage === 'WAREHOUSE' || po.workflowStage === 'PRINT_LOGISTICS') {
           updateData.workflowStage = 'PRINT_LOGISTICS';
+          updateData.warehouseStatus = 'PENDING';
+          updateData.packagingStatus = 'PENDING';
           updateData.status = 'Sent to Print Team';
         }
         updateData.dcVerified = false;
@@ -1185,11 +1188,14 @@ export default function App() {
           po.workflowStage === 'PRINT_LOGISTICS'
         ) {
           updateData.workflowStage = 'WAREHOUSE';
-          updateData.warehouseStatus = po.warehouseStatus || 'PENDING';
+          updateData.warehouseStatus = 'PENDING';
+          updateData.packagingStatus = 'PENDING';
           updateData.status = 'Print Verified - Sent to WH';
         }
       } else if (po.printVerified === 'YES' && po.workflowStage === 'WAREHOUSE') {
         updateData.workflowStage = 'PRINT_LOGISTICS';
+        updateData.warehouseStatus = 'PENDING';
+        updateData.packagingStatus = 'PENDING';
         updateData.status = 'Sent to Print Team';
       }
 
@@ -1237,11 +1243,14 @@ export default function App() {
           po.workflowStage === 'PRINT_LOGISTICS'
         ) {
           updateData.workflowStage = 'WAREHOUSE';
-          updateData.warehouseStatus = po.warehouseStatus || 'PENDING';
+          updateData.warehouseStatus = 'PENDING';
+          updateData.packagingStatus = 'PENDING';
           updateData.status = 'Print Verified - Sent to WH';
         }
       } else if (po.workflowStage === 'WAREHOUSE' || po.workflowStage === 'PRINT_LOGISTICS') {
         updateData.workflowStage = 'PRINT_LOGISTICS';
+        updateData.warehouseStatus = 'PENDING';
+        updateData.packagingStatus = 'PENDING';
         updateData.status = 'Sent to Print Team';
       }
 
@@ -1305,6 +1314,7 @@ export default function App() {
         isConfirmed: true,
         workflowStage: 'WAREHOUSE',
         status: 'Confirmed - Sent to WH',
+        warehouseStatus: 'PENDING',
         packagingStatus: 'PENDING',
         confirmedByName: employeeProfile.employeeName.slice(0, 100),
         confirmedByEmpId: employeeProfile.employeeId.slice(0, 50),
@@ -1433,8 +1443,8 @@ export default function App() {
         isConfirmed: isConfirmedOrder,
         warehouseStatus: editingPo.warehouseStatus || 'PENDING',
         packagingStatus:
-          newStage === 'PRINT_LOGISTICS'
-            ? 'READY'
+          newStage === 'PRINT_LOGISTICS' || newStage === 'PO_ENTRY'
+            ? 'PENDING'
             : editingPo.packagingStatus || 'PENDING',
         confirmedByName: isConfirmedOrder
           ? editingPo.confirmedByName || employeeProfile.employeeName
@@ -1737,16 +1747,17 @@ export default function App() {
       updatedAt: serverTimestamp(),
     };
     if (payload.markReady) {
-      updateData.workflowStage = 'PRINT_LOGISTICS';
+      updateData.workflowStage = 'WAREHOUSE';
+      updateData.warehouseStatus = 'READY_FOR_DISPATCH';
       updateData.packagingStatus = 'READY';
-      updateData.status = 'Packed - Ready for Pickup';
+      updateData.status = 'WH Confirmed - Ready for Logistics';
     }
     updateDoc(doc(db, 'purchase_orders', payload.poId), updateData).catch((err) => {
       console.error('Warehouse box update notice:', err);
     });
     void recordActivity(
       payload.markReady
-        ? 'Packaging Complete → Moved to Print & Logistics'
+        ? 'Warehouse Confirmed → Sent to Logistics'
         : 'Updated Box Dimensions & Packaging',
       'WAREHOUSE',
       payload.poNumber || payload.poId,
@@ -1754,19 +1765,20 @@ export default function App() {
         payload.poNumber || payload.poId
       }${
         payload.markReady
-          ? ' and marked packaging complete (Moved to Print & Logistics).'
+          ? ' and confirmed packaging complete (Ready for Logistics Team).'
           : '.'
       }`
     );
   };
 
-  // Warehouse: Mark Packaging Complete & Move to Print & Logistics
+  // Warehouse: Confirm Packaging Complete & Make Visible to Logistics Team
   const handleWarehouseMarkPackagingReady = async (po: PurchaseOrder) => {
     if (!firebaseUser || !employeeProfile) return;
     updateDoc(doc(db, 'purchase_orders', po.id), {
-      workflowStage: 'PRINT_LOGISTICS',
+      workflowStage: 'WAREHOUSE',
+      warehouseStatus: 'READY_FOR_DISPATCH',
       packagingStatus: 'READY',
-      status: 'Packed - Ready for Pickup',
+      status: 'WH Confirmed - Ready for Logistics',
       updatedByUid: firebaseUser.uid,
       updatedByName: employeeProfile.employeeName.slice(0, 100),
       updatedByEmpId: employeeProfile.employeeId.slice(0, 50),
@@ -1775,10 +1787,10 @@ export default function App() {
       console.error('Warehouse packaging ready notice:', err);
     });
     void recordActivity(
-      'Packaging Complete → Moved to Print & Logistics',
+      'Warehouse Confirmed → Sent to Logistics',
       'WAREHOUSE',
       po.poNumber,
-      `${employeeProfile.employeeName} (${employeeProfile.employeeId}) marked packaging ready for PO ${po.poNumber}. Transferred to Print Team & Logistics.`
+      `${employeeProfile.employeeName} (${employeeProfile.employeeId}) confirmed order in Warehouse for PO ${po.poNumber}. Order is now visible to Logistics Team.`
     );
   };
 
@@ -1873,10 +1885,12 @@ export default function App() {
       } else {
         if (newStatus === 'READY_FOR_DISPATCH') {
           updateData.packagingStatus = 'READY';
-          updateData.status = 'Ready for Dispatch';
+          updateData.status = 'WH Confirmed - Ready for Logistics';
         } else if (newStatus === 'PROCESSING') {
+          updateData.packagingStatus = 'PENDING';
           updateData.status = 'Warehouse - Processing';
         } else {
+          updateData.packagingStatus = 'PENDING';
           updateData.status = 'Warehouse - Pending';
         }
 
@@ -2840,16 +2854,38 @@ export default function App() {
     );
   };
 
+  // Gate: Only POs confirmed by Warehouse Team (or already In Transit / GRN / RTO) are visible to Logistics Team
+  const isWarehouseConfirmedForLogistics = (po: PurchaseOrder) => {
+    if (isOrderGrn(po) || isOrderRto(po)) return true;
+    if (po.workflowStage === 'IN_TRANSIT') return true;
+    if (po.pickupStatus === 'YES' && po.workflowStage !== 'PO_ENTRY') return true;
+    if (po.workflowStage === 'WAREHOUSE') {
+      return (
+        po.warehouseStatus === 'READY_FOR_DISPATCH' ||
+        po.warehouseStatus === 'PICKED_UP' ||
+        po.packagingStatus === 'READY' ||
+        po.pickupStatus === 'YES'
+      );
+    }
+    return false;
+  };
+
   const activeLogisticsCount = useMemo(() => {
-    return purchaseOrders.filter((po) => !isOrderGrn(po) && !isOrderRto(po)).length;
+    return purchaseOrders.filter(
+      (po) => isWarehouseConfirmedForLogistics(po) && !isOrderGrn(po) && !isOrderRto(po)
+    ).length;
   }, [purchaseOrders]);
 
   const deliveredLogisticsCount = useMemo(() => {
     return purchaseOrders.filter((po) => isOrderGrn(po) && !isOrderRto(po)).length;
   }, [purchaseOrders]);
 
+  const logisticsConfirmedPos = useMemo(() => {
+    return allFilteredPos.filter((po) => isWarehouseConfirmedForLogistics(po));
+  }, [allFilteredPos]);
+
   const logisticsDisplayList = useMemo(() => {
-    let list = allFilteredPos;
+    let list = logisticsConfirmedPos;
     if (logisticsFilterMode === 'ACTIVE') {
       list = list.filter((po) => !isOrderGrn(po) && !isOrderRto(po));
     } else if (logisticsFilterMode === 'DELIVERED') {
@@ -2857,7 +2893,7 @@ export default function App() {
     }
 
     return list;
-  }, [allFilteredPos, logisticsFilterMode]);
+  }, [logisticsConfirmedPos, logisticsFilterMode]);
 
   const isPrintOrderVerified = (po: PurchaseOrder) =>
     po.printVerified === 'YES' ||
@@ -2904,8 +2940,7 @@ export default function App() {
 
       return (
         po.workflowStage === 'IN_TRANSIT' ||
-        (po.pickupStatus === 'YES' && po.workflowStage !== 'PO_ENTRY') ||
-        po.printVerified === 'YES'
+        (po.pickupStatus === 'YES' && po.workflowStage !== 'PO_ENTRY')
       );
     });
   }, [purchaseOrders]);
@@ -4666,13 +4701,13 @@ export default function App() {
                   >
                     <span>All Deliveries</span>
                     <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold">
-                      {allFilteredPos.length}
+                      {logisticsConfirmedPos.length}
                     </span>
                   </button>
                 </div>
 
                 <div className="text-[11px] text-slate-500 dark:text-slate-400 italic">
-                  Marking &quot;Delivered&quot; transfers order directly to GRN &amp; Inward.
+                  Only Warehouse-confirmed POs appear here. Marking &quot;Delivered&quot; transfers order directly to GRN &amp; Inward.
                 </div>
               </div>
 
@@ -4680,10 +4715,10 @@ export default function App() {
                 <div className="p-10 text-center text-xs text-slate-500 space-y-2">
                   <div className="font-semibold text-slate-700 dark:text-slate-300">
                     {logisticsFilterMode === 'ACTIVE'
-                      ? 'No pending deliveries in active queue.'
+                      ? 'No Warehouse-confirmed deliveries in active queue yet.'
                       : logisticsFilterMode === 'DELIVERED'
                       ? 'No delivered orders in history.'
-                      : 'No Purchase Orders or Logistics deliveries found.'}
+                      : 'No Warehouse-confirmed Logistics deliveries found.'}
                   </div>
                   {logisticsFilterMode === 'ACTIVE' && deliveredLogisticsCount > 0 && (
                     <button

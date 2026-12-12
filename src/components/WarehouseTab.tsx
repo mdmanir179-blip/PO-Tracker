@@ -987,7 +987,7 @@ export const WarehouseTab: React.FC<WarehouseTabProps> = ({
                               value="READY_FOR_DISPATCH"
                               className="bg-white dark:bg-slate-900 text-purple-600 dark:text-purple-400 font-semibold"
                             >
-                              📦 Ready for Dispatch
+                              📦 Ready for Dispatch (Confirm to Logistics)
                             </option>
                             <option
                               value="PICKED_UP"
@@ -996,9 +996,13 @@ export const WarehouseTab: React.FC<WarehouseTabProps> = ({
                               🚚 Picked Up (Move to Logistics)
                             </option>
                           </select>
-                          {(po.pickupStatus === 'YES' || po.warehouseStatus === 'PICKED_UP') && (
+                          {(po.pickupStatus === 'YES' || po.warehouseStatus === 'PICKED_UP') ? (
                             <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">
                               ✓ Moved to Logistics
+                            </span>
+                          ) : (po.warehouseStatus === 'READY_FOR_DISPATCH' || po.packagingStatus === 'READY') && (
+                            <span className="text-[10px] text-purple-600 dark:text-purple-400 font-medium">
+                              ✓ Confirmed to Logistics
                             </span>
                           )}
                         </div>
@@ -1018,16 +1022,19 @@ export const WarehouseTab: React.FC<WarehouseTabProps> = ({
                             <span>Box Dims</span>
                           </button>
 
-                          {/* Mark Packaging Ready & Move to Print/Logistics button */}
-                          {onMarkPackagingReady && !isPickedUp && po.packagingStatus !== 'READY' && (
+                          {/* Confirm in Warehouse & Make Visible to Logistics Team */}
+                          {onMarkPackagingReady &&
+                            !isPickedUp &&
+                            po.warehouseStatus !== 'READY_FOR_DISPATCH' &&
+                            po.packagingStatus !== 'READY' && (
                             <button
                               type="button"
                               onClick={() => onMarkPackagingReady(po)}
                               className="px-2.5 py-1.5 rounded-lg border border-blue-500/40 bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 text-xs font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors"
-                              title="Mark packaging complete and move PO to Print Team and Logistics Team"
+                              title="Confirm order in Warehouse so it becomes visible to Logistics Team"
                             >
                               <CheckCircle2 className="w-3.5 h-3.5" />
-                              <span>Mark Ready</span>
+                              <span>Confirm to Logistics</span>
                             </button>
                           )}
 
@@ -1409,10 +1416,10 @@ export const WarehouseTab: React.FC<WarehouseTabProps> = ({
                   disabled={isSavingBox}
                   onClick={(e) => handleSaveBoxDimensions(e, true)}
                   className="px-4 py-2 rounded-lg bg-orange-600 hover:bg-orange-500 disabled:opacity-50 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-xs"
-                  title="Save dimensions and immediately move to Print and Logistics teams"
+                  title="Save dimensions and confirm order for Logistics Team"
                 >
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>{isSavingBox ? 'Processing...' : '✓ Save & Move to Print/Logistics'}</span>
+                  <span>{isSavingBox ? 'Processing...' : '✓ Save & Confirm to Logistics'}</span>
                 </button>
               </div>
             </form>
