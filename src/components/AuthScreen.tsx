@@ -261,12 +261,6 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               <h1 className="text-xl sm:text-2xl font-semibold tracking-tight leading-snug text-white">
                 Purchase orders, dispatch, GRN, and discrepancy tracking in one place.
               </h1>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                Sign in with your assigned team account to manage shipments, documents, and payments.
-              </p>
-            </div>
-            <div className="text-xs text-slate-500">
-              Web &amp; installable desktop/mobile workspace
             </div>
           </div>
 
@@ -276,11 +270,6 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               <h2 className="text-xl font-bold tracking-tight">
                 {firebaseUser ? 'Complete Employee Profile' : 'Employee Log In'}
               </h2>
-              {!firebaseUser && (
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                  Enter your registered email and password to access the portal.
-                </p>
-              )}
             </div>
 
             {(authError || formError) && (
