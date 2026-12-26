@@ -2,8 +2,8 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: 'Arial Unicode MS', Arial, 'Arimo', sans-serif;
-  --font-mono: 'Arial Unicode MS', Arial, 'Arimo', sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 @layer base {
@@ -13,18 +13,52 @@
   input,
   select,
   textarea {
-    font-family: 'Arial Unicode MS', Arial, 'Arimo', sans-serif;
+    font-family: var(--font-sans);
   }
 
   body {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   }
 
   .font-mono,
   .tabular-nums {
-    font-family: 'Arial Unicode MS', Arial, 'Arimo', sans-serif;
     font-variant-numeric: tabular-nums;
+  }
+
+  /* Clean enterprise data table defaults (normal readable text, compact padding) */
+  table th {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1.3;
+  }
+
+  table td {
+    font-size: 13px;
+    line-height: 1.35;
+    vertical-align: middle;
+  }
+
+  table tbody tr {
+    transition: background-color 120ms ease;
+  }
+
+  /* Clean subtle scrollbars */
+  ::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(100, 116, 139, 0.28);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(100, 116, 139, 0.48);
   }
 
   .no-scrollbar::-webkit-scrollbar {

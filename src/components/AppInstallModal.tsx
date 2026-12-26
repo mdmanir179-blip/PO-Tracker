@@ -68,7 +68,7 @@ export const AppInstallModal: React.FC<AppInstallModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
       <div
-        className={`w-full max-w-2xl rounded-2xl border shadow-2xl overflow-hidden my-auto transition-all ${
+        className={`w-full max-w-2xl rounded-lg border shadow-lg overflow-hidden my-auto transition-all ${
           darkMode
             ? 'bg-slate-900 border-slate-800 text-slate-100'
             : 'bg-white border-slate-200 text-slate-900'
@@ -85,7 +85,7 @@ export const AppInstallModal: React.FC<AppInstallModalProps> = ({
                 <h2 className="text-base sm:text-lg font-bold">
                   Install Instamart POsHub Enterprise App
                 </h2>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-500/20 text-orange-600 dark:text-orange-400">
+                <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-orange-500/20 text-orange-600 dark:text-orange-400">
                   PWA Software
                 </span>
               </div>
@@ -159,23 +159,23 @@ export const AppInstallModal: React.FC<AppInstallModalProps> = ({
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             <div className={`p-3 rounded-xl border ${darkMode ? 'bg-slate-800/60 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
               <Maximize2 className="w-4 h-4 text-orange-500 mb-1.5" />
-              <div className="font-bold text-[11px]">Full Screen Mode</div>
-              <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Zero browser URL bars</div>
+              <div className="font-bold text-xs">Full Screen Mode</div>
+              <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Zero browser URL bars</div>
             </div>
             <div className={`p-3 rounded-xl border ${darkMode ? 'bg-slate-800/60 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
               <Zap className="w-4 h-4 text-amber-500 mb-1.5" />
-              <div className="font-bold text-[11px]">Instant Loading</div>
-              <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Pre-cached Service Worker</div>
+              <div className="font-bold text-xs">Instant Loading</div>
+              <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Pre-cached Service Worker</div>
             </div>
             <div className={`p-3 rounded-xl border ${darkMode ? 'bg-slate-800/60 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
               <Bell className="w-4 h-4 text-red-500 mb-1.5" />
-              <div className="font-bold text-[11px]">Date Expiry Alerts</div>
-              <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Instant appointment chimes</div>
+              <div className="font-bold text-xs">Date Expiry Alerts</div>
+              <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Instant appointment chimes</div>
             </div>
             <div className={`p-3 rounded-xl border ${darkMode ? 'bg-slate-800/60 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
               <WifiOff className="w-4 h-4 text-blue-500 mb-1.5" />
-              <div className="font-bold text-[11px]">Offline Readiness</div>
-              <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Local asset caching</div>
+              <div className="font-bold text-xs">Offline Readiness</div>
+              <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Local asset caching</div>
             </div>
           </div>
 

@@ -550,7 +550,7 @@ export const WarehouseTab: React.FC<WarehouseTabProps> = ({
       {/* Workspace Header Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
         <div
-          className={`p-3.5 rounded-xl border cursor-pointer transition-colors ${
+          className={`p-3.5 rounded-lg border cursor-pointer transition-colors ${
             statusFilter === 'ALL_ACTIVE'
               ? 'border-orange-500/80 bg-orange-500/10'
               : darkMode
@@ -560,15 +560,15 @@ export const WarehouseTab: React.FC<WarehouseTabProps> = ({
           onClick={() => setStatusFilter('ALL_ACTIVE')}
         >
           <div className="flex items-center justify-between text-slate-500 mb-1">
-            <span className="text-[11px] font-semibold">Active Warehouse</span>
+            <span className="text-xs font-semibold">Active Warehouse</span>
             <Boxes className="w-4 h-4 text-orange-500" />
           </div>
           <div className="text-xl font-bold font-mono">{metrics.totalActive}</div>
-          <span className="text-[10px] text-slate-400">Total in WH Queue</span>
+          <span className="text-xs text-slate-400">Total in WH Queue</span>
         </div>
 
         <div
-          className={`p-3.5 rounded-xl border cursor-pointer transition-colors ${
+          className={`p-3.5 rounded-lg border cursor-pointer transition-colors ${
             statusFilter === 'PENDING'
               ? 'border-amber-500/80 bg-amber-500/10'
               : darkMode
@@ -578,17 +578,17 @@ export const WarehouseTab: React.FC<WarehouseTabProps> = ({
           onClick={() => setStatusFilter(statusFilter === 'PENDING' ? 'ALL_ACTIVE' : 'PENDING')}
         >
           <div className="flex items-center justify-between text-amber-600 dark:text-amber-400 mb-1">
-            <span className="text-[11px] font-semibold">Pending</span>
+            <span className="text-xs font-semibold">Pending</span>
             <AlertTriangle className="w-4 h-4" />
           </div>
           <div className="text-xl font-bold font-mono text-amber-600 dark:text-amber-400">
             {metrics.pending}
           </div>
-          <span className="text-[10px] text-slate-400">Awaiting packaging</span>
+          <span className="text-xs text-slate-400">Awaiting packaging</span>
         </div>
 
         <div
-          className={`p-3.5 rounded-xl border cursor-pointer transition-colors ${
+          className={`p-3.5 rounded-lg border cursor-pointer transition-colors ${
             statusFilter === 'PROCESSING'
               ? 'border-blue-500/80 bg-blue-500/10'
               : darkMode
@@ -598,17 +598,17 @@ export const WarehouseTab: React.FC<WarehouseTabProps> = ({
           onClick={() => setStatusFilter(statusFilter === 'PROCESSING' ? 'ALL_ACTIVE' : 'PROCESSING')}
         >
           <div className="flex items-center justify-between text-blue-600 dark:text-blue-400 mb-1">
-            <span className="text-[11px] font-semibold">Processing</span>
+            <span className="text-xs font-semibold">Processing</span>
             <Boxes className="w-4 h-4 text-blue-500" />
           </div>
           <div className="text-xl font-bold font-mono text-blue-600 dark:text-blue-400">
             {metrics.processing}
           </div>
-          <span className="text-[10px] text-slate-400">Box packing in progress</span>
+          <span className="text-xs text-slate-400">Box packing in progress</span>
         </div>
 
         <div
-          className={`p-3.5 rounded-xl border cursor-pointer transition-colors ${
+          className={`p-3.5 rounded-lg border cursor-pointer transition-colors ${
             statusFilter === 'READY_FOR_DISPATCH'
               ? 'border-purple-500/80 bg-purple-500/10'
               : darkMode
@@ -618,17 +618,17 @@ export const WarehouseTab: React.FC<WarehouseTabProps> = ({
           onClick={() => setStatusFilter(statusFilter === 'READY_FOR_DISPATCH' ? 'ALL_ACTIVE' : 'READY_FOR_DISPATCH')}
         >
           <div className="flex items-center justify-between text-purple-600 dark:text-purple-400 mb-1">
-            <span className="text-[11px] font-semibold">Ready for Dispatch</span>
+            <span className="text-xs font-semibold">Ready for Dispatch</span>
             <Clock className="w-4 h-4 text-purple-500" />
           </div>
           <div className="text-xl font-bold font-mono text-purple-600 dark:text-purple-400">
             {metrics.readyForDispatch}
           </div>
-          <span className="text-[10px] text-slate-400">Packed &amp; staged</span>
+          <span className="text-xs text-slate-400">Packed &amp; staged</span>
         </div>
 
         <div
-          className={`p-3.5 rounded-xl border cursor-pointer transition-colors ${
+          className={`p-3.5 rounded-lg border cursor-pointer transition-colors ${
             statusFilter === 'PICKED_UP'
               ? 'border-emerald-500/80 bg-emerald-500/10'
               : darkMode
@@ -638,19 +638,19 @@ export const WarehouseTab: React.FC<WarehouseTabProps> = ({
           onClick={() => setStatusFilter(statusFilter === 'PICKED_UP' ? 'ALL_ACTIVE' : 'PICKED_UP')}
         >
           <div className="flex items-center justify-between text-emerald-600 dark:text-emerald-400 mb-1">
-            <span className="text-[11px] font-semibold">Picked Up</span>
+            <span className="text-xs font-semibold">Picked Up</span>
             <CheckCircle2 className="w-4 h-4" />
           </div>
           <div className="text-xl font-bold font-mono text-emerald-600 dark:text-emerald-400">
             {metrics.pickedUp}
           </div>
-          <span className="text-[10px] text-slate-400">Moved to Logistics</span>
+          <span className="text-xs text-slate-400">Moved to Logistics</span>
         </div>
       </div>
 
       {/* Filter Tabs & Search Bar */}
       <div
-        className={`p-3 rounded-xl border flex flex-wrap items-center justify-between gap-3 ${
+        className={`p-3 rounded-lg border flex flex-wrap items-center justify-between gap-3 ${
           darkMode
             ? 'bg-slate-900 border-slate-800'
             : isGrey
@@ -734,7 +734,7 @@ export const WarehouseTab: React.FC<WarehouseTabProps> = ({
 
       {/* Main Warehouse Table */}
       <div
-        className={`rounded-xl border overflow-hidden ${
+        className={`rounded-lg border overflow-hidden ${
           darkMode
             ? 'bg-slate-900 border-slate-800'
             : isGrey
@@ -749,7 +749,7 @@ export const WarehouseTab: React.FC<WarehouseTabProps> = ({
               Warehouse Packaging &amp; Handover Hub ({filteredOrders.length})
             </h2>
           </div>
-          <span className="text-[11px] text-slate-500">
+          <span className="text-xs text-slate-500">
             Click PO Number to view full PO details
           </span>
         </div>
@@ -765,7 +765,7 @@ export const WarehouseTab: React.FC<WarehouseTabProps> = ({
         ) : (
           <>
             <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
+            <table className="w-full text-left border-collapse text-[13px]">
               <thead>
                 <tr
                   className={`border-b font-semibold ${
@@ -774,14 +774,14 @@ export const WarehouseTab: React.FC<WarehouseTabProps> = ({
                       : 'bg-slate-50 border-slate-200 text-slate-600'
                   }`}
                 >
-                  <th className="py-3 px-4 whitespace-nowrap">PO Number &amp; Dates</th>
-                  <th className="py-3 px-4 whitespace-nowrap">Destination Facility</th>
-                  <th className="py-3 px-4 whitespace-nowrap">Product Breakdown &amp; Box Dims</th>
-                  <th className="py-3 px-4 text-center whitespace-nowrap">Total Boxes</th>
-                  <th className="py-3 px-4 whitespace-nowrap">Master Box Dimensions</th>
-                  <th className="py-3 px-4 whitespace-nowrap">Carrier &amp; PUC / ASN</th>
-                  <th className="py-3 px-4 whitespace-nowrap">Warehouse Status</th>
-                  <th className="py-3 px-4 text-right whitespace-nowrap">Warehouse Actions</th>
+                  <th className="py-1.5 px-2.5 whitespace-nowrap">PO Number &amp; Dates</th>
+                  <th className="py-1.5 px-2.5 whitespace-nowrap">Destination Facility</th>
+                  <th className="py-1.5 px-2.5 whitespace-nowrap">Product Breakdown &amp; Box Dims</th>
+                  <th className="py-1.5 px-2.5 text-center whitespace-nowrap">Total Boxes</th>
+                  <th className="py-1.5 px-2.5 whitespace-nowrap">Master Box Dimensions</th>
+                  <th className="py-1.5 px-2.5 whitespace-nowrap">Carrier &amp; PUC / ASN</th>
+                  <th className="py-1.5 px-2.5 whitespace-nowrap">Warehouse Status</th>
+                  <th className="py-1.5 px-2.5 text-right whitespace-nowrap">Warehouse Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -810,7 +810,7 @@ export const WarehouseTab: React.FC<WarehouseTabProps> = ({
                       className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors"
                     >
                       {/* PO Number & Dates */}
-                      <td className="py-3 px-4 whitespace-nowrap">
+                      <td className="py-1.5 px-2.5 whitespace-nowrap">
                         <button
                           type="button"
                           onClick={() => onViewPoDetails(po)}
@@ -819,29 +819,29 @@ export const WarehouseTab: React.FC<WarehouseTabProps> = ({
                         >
                           {po.poNumber}
                         </button>
-                        <div className="text-[11px] text-slate-500 font-mono mt-0.5">
+                        <div className="text-xs text-slate-500 font-mono mt-0.5">
                           Ord: {po.orderDate}
                         </div>
                         {po.poExpiryDate && (
-                          <div className="text-[10px] font-mono text-rose-500 mt-0.5">
+                          <div className="text-xs font-mono text-rose-500 mt-0.5">
                             Exp: {po.poExpiryDate}
                           </div>
                         )}
                       </td>
 
                       {/* Destination Facility */}
-                      <td className="py-3 px-4 whitespace-nowrap">
+                      <td className="py-1.5 px-2.5 whitespace-nowrap">
                         <div className="font-semibold text-slate-800 dark:text-slate-200">
                           {po.warehouseName}
                         </div>
-                        <div className="text-[11px] text-slate-500 font-mono">
+                        <div className="text-xs text-slate-500 font-mono">
                           Appt: {po.appointmentDate || 'N/A'}
                         </div>
                       </td>
 
                       {/* Separate Products Breakdown with Multi-Box & Weight Summary */}
-                      <td className="py-3 px-4 min-w-[320px]">
-                        <div className="space-y-1.5">
+                      <td className="py-1.5 px-2.5 min-w-[320px]">
+                        <div className="space-y-1">
                           {lineItems.map((item, idx) => {
                             const itemSummary = computeLineItemBoxSummary(item);
                             const hasMultipleBoxes =
@@ -849,7 +849,7 @@ export const WarehouseTab: React.FC<WarehouseTabProps> = ({
                             return (
                               <div
                                 key={idx}
-                                className={`p-2 rounded-lg border text-[11px] ${
+                                className={`p-2 rounded-lg border text-xs ${
                                   darkMode
                                     ? 'bg-slate-950/60 border-slate-800/80'
                                     : 'bg-slate-50/80 border-slate-200/80'
@@ -864,7 +864,7 @@ export const WarehouseTab: React.FC<WarehouseTabProps> = ({
                                       Qty: {item.qty}
                                     </span>
                                     {itemSummary.totalChargeableKg > 0 && (
-                                      <span className="font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[10px]">
+                                      <span className="font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-xs">
                                         {itemSummary.totalChargeableKg.toFixed(2)} kg
                                       </span>
                                     )}
@@ -878,7 +878,7 @@ export const WarehouseTab: React.FC<WarehouseTabProps> = ({
                                     {itemSummary.boxes.map((box, bIdx) => (
                                       <div
                                         key={box.id || bIdx}
-                                        className="flex items-center justify-between gap-2 text-[10px] font-mono bg-amber-500/10 text-amber-700 dark:text-amber-300 px-1.5 py-0.5 rounded"
+                                        className="flex items-center justify-between gap-2 text-xs font-mono bg-amber-500/10 text-amber-700 dark:text-amber-300 px-1.5 py-0.5 rounded"
                                       >
                                         <span>
                                           Box {bIdx + 1}
@@ -894,7 +894,7 @@ export const WarehouseTab: React.FC<WarehouseTabProps> = ({
                                     ))}
                                   </div>
                                 ) : (
-                                  <div className="flex items-center justify-between gap-2 mt-1 text-[10px]">
+                                  <div className="flex items-center justify-between gap-2 mt-1 text-xs">
                                     <span className="text-slate-500">Box Dim:</span>
                                     <span className="font-mono font-semibold text-amber-600 dark:text-amber-400 bg-amber-500/10 px-1.5 py-0.5 rounded">
                                       {item.boxDimensions || po.boxDimensions || 'Not specified'}
@@ -908,7 +908,7 @@ export const WarehouseTab: React.FC<WarehouseTabProps> = ({
                       </td>
 
                       {/* Total Boxes & Total Weight */}
-                      <td className="py-3 px-4 text-center whitespace-nowrap font-mono font-bold text-amber-600 dark:text-amber-400">
+                      <td className="py-1.5 px-2.5 text-center whitespace-nowrap font-mono font-bold text-amber-600 dark:text-amber-400">
                         <div>{po.noOfBoxes || 1} Box(es)</div>
                         {(() => {
                           const poTotalWt = lineItems.reduce(
@@ -916,7 +916,7 @@ export const WarehouseTab: React.FC<WarehouseTabProps> = ({
                             0
                           );
                           return poTotalWt > 0 ? (
-                            <div className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
+                            <div className="text-xs font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
                               {poTotalWt.toFixed(2)} kg
                             </div>
                           ) : null;
@@ -924,33 +924,33 @@ export const WarehouseTab: React.FC<WarehouseTabProps> = ({
                       </td>
 
                       {/* Master Box Dimensions */}
-                      <td className="py-3 px-4 whitespace-nowrap font-mono">
+                      <td className="py-1.5 px-2.5 whitespace-nowrap font-mono">
                         {hasOverallDims ? (
-                          <span className="px-2 py-1 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 font-bold text-[11px] border border-amber-500/30">
+                          <span className="px-2 py-1 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 font-bold text-xs border border-amber-500/30">
                             {po.boxDimensions}
                           </span>
                         ) : (
-                          <span className="px-2 py-0.5 rounded bg-rose-500/15 text-rose-600 dark:text-rose-400 text-[10px] font-bold">
+                          <span className="px-2 py-0.5 rounded bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs font-bold">
                             Dimensions Required
                           </span>
                         )}
                       </td>
 
                       {/* Carrier & PUC / ASN */}
-                      <td className="py-3 px-4 whitespace-nowrap">
+                      <td className="py-1.5 px-2.5 whitespace-nowrap">
                         <div className="font-medium">{po.logisticsPortal || 'Logistics Pending'}</div>
-                        <div className="font-mono text-[11px] text-slate-500">
+                        <div className="font-mono text-xs text-slate-500">
                           {po.pickupTrackingId ? `LR: ${po.pickupTrackingId}` : 'No Tracking ID'}
                         </div>
                         {(po.puc || po.asn) && (
-                          <div className="text-[10px] font-mono text-slate-400">
+                          <div className="text-xs font-mono text-slate-400">
                             {po.puc ? `PUC: ${po.puc}` : ''} {po.asn ? `ASN: ${po.asn}` : ''}
                           </div>
                         )}
                       </td>
 
                       {/* Warehouse Status Dropdown */}
-                      <td className="py-3 px-4 whitespace-nowrap">
+                      <td className="py-1.5 px-2.5 whitespace-nowrap">
                         <div className="flex flex-col gap-1">
                           <select
                             value={po.warehouseStatus || 'PENDING'}
@@ -997,11 +997,11 @@ export const WarehouseTab: React.FC<WarehouseTabProps> = ({
                             </option>
                           </select>
                           {(po.pickupStatus === 'YES' || po.warehouseStatus === 'PICKED_UP') ? (
-                            <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">
+                            <span className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">
                               ✓ Moved to Logistics
                             </span>
                           ) : (po.warehouseStatus === 'READY_FOR_DISPATCH' || po.packagingStatus === 'READY') && (
-                            <span className="text-[10px] text-purple-600 dark:text-purple-400 font-medium">
+                            <span className="text-xs text-purple-600 dark:text-purple-400 font-medium">
                               ✓ Confirmed to Logistics
                             </span>
                           )}
@@ -1009,7 +1009,7 @@ export const WarehouseTab: React.FC<WarehouseTabProps> = ({
                       </td>
 
                       {/* Warehouse Actions */}
-                      <td className="py-3 px-4 text-right whitespace-nowrap">
+                      <td className="py-1.5 px-2.5 text-right whitespace-nowrap">
                         <div className="inline-flex items-center gap-1.5">
                           {/* Update Box Dimensions button */}
                           <button
@@ -1053,7 +1053,7 @@ export const WarehouseTab: React.FC<WarehouseTabProps> = ({
                             <button
                               type="button"
                               onClick={() => handleOpenPickupModal(po)}
-                              className="px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-[11px] font-medium cursor-pointer"
+                              className="px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium cursor-pointer"
                               title="Update Pickup Logistics Details"
                             >
                               Edit Handover
@@ -1098,7 +1098,7 @@ export const WarehouseTab: React.FC<WarehouseTabProps> = ({
           onClick={() => setEditingBoxPo(null)}
         >
           <div
-            className={`w-full max-w-3xl rounded-2xl shadow-2xl border overflow-hidden my-auto ${
+            className={`w-full max-w-3xl rounded-lg shadow-lg border overflow-hidden my-auto ${
               darkMode
                 ? 'bg-slate-900 border-slate-800 text-slate-100'
                 : 'bg-white border-slate-200 text-slate-900'
@@ -1126,10 +1126,10 @@ export const WarehouseTab: React.FC<WarehouseTabProps> = ({
               </button>
             </div>
 
-            <form onSubmit={handleSaveBoxDimensions} className="p-4 sm:p-5 space-y-4 text-xs">
+            <form onSubmit={handleSaveBoxDimensions} className="p-4 sm:p-3.5 space-y-3 text-xs">
               {/* Master / Overall Package Settings + Live Weight Summary */}
               <div
-                className={`p-3.5 rounded-xl border space-y-3 ${
+                className={`p-3.5 rounded-lg border space-y-3 ${
                   darkMode ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50 border-slate-200'
                 }`}
               >
@@ -1137,7 +1137,7 @@ export const WarehouseTab: React.FC<WarehouseTabProps> = ({
                   <h4 className="font-bold text-xs uppercase tracking-wider text-slate-700 dark:text-slate-300">
                     Overall Master Shipment Summary
                   </h4>
-                  <span className="text-[11px] font-mono text-slate-500">
+                  <span className="text-xs font-mono text-slate-500">
                     Volumetric Formula: (L × W × H cm) ÷ 5000
                   </span>
                 </div>
@@ -1190,7 +1190,7 @@ export const WarehouseTab: React.FC<WarehouseTabProps> = ({
                       darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
                     }`}
                   >
-                    <div className="text-[10px] text-slate-500 font-semibold">Actual Weight</div>
+                    <div className="text-xs text-slate-500 font-semibold">Actual Weight</div>
                     <div className="text-sm font-bold font-mono text-slate-700 dark:text-slate-200">
                       {modalWeightTotals.totalActualKg.toFixed(2)} kg
                     </div>
@@ -1200,17 +1200,17 @@ export const WarehouseTab: React.FC<WarehouseTabProps> = ({
                       darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
                     }`}
                   >
-                    <div className="text-[10px] text-slate-500 font-semibold">Volumetric Weight</div>
+                    <div className="text-xs text-slate-500 font-semibold">Volumetric Weight</div>
                     <div className="text-sm font-bold font-mono text-blue-600 dark:text-blue-400">
                       {modalWeightTotals.totalVolumetricKg.toFixed(2)} kg
                     </div>
                   </div>
                   <div className="p-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10">
-                    <div className="text-[10px] text-emerald-700 dark:text-emerald-300 font-semibold flex items-center gap-1">
+                    <div className="text-xs text-emerald-700 dark:text-emerald-300 font-semibold flex items-center gap-1">
                       <Scale className="w-3 h-3" />
                       <span>Total Chargeable Wt</span>
                     </div>
-                    <div className="text-sm font-extrabold font-mono text-emerald-600 dark:text-emerald-400">
+                    <div className="text-sm font-semibold font-mono text-emerald-600 dark:text-emerald-400">
                       {modalWeightTotals.totalChargeableKg.toFixed(2)} kg
                     </div>
                   </div>
@@ -1229,7 +1229,7 @@ export const WarehouseTab: React.FC<WarehouseTabProps> = ({
                     return (
                       <div
                         key={idx}
-                        className={`p-3.5 rounded-xl border space-y-3 ${
+                        className={`p-3.5 rounded-lg border space-y-3 ${
                           darkMode
                             ? 'bg-slate-950/40 border-slate-800'
                             : 'bg-slate-50/70 border-slate-200'
@@ -1246,7 +1246,7 @@ export const WarehouseTab: React.FC<WarehouseTabProps> = ({
                                 {item.itemName}
                               </span>
                             </div>
-                            <div className="text-[11px] text-slate-500 mt-0.5 flex flex-wrap items-center gap-2">
+                            <div className="text-xs text-slate-500 mt-0.5 flex flex-wrap items-center gap-2">
                               <span>
                                 Order Qty: <strong className="font-mono">{item.qty} units</strong>
                               </span>
@@ -1264,7 +1264,7 @@ export const WarehouseTab: React.FC<WarehouseTabProps> = ({
                           <button
                             type="button"
                             onClick={() => handleAddBoxToProduct(idx)}
-                            className="px-2.5 py-1.5 rounded-lg bg-orange-600 hover:bg-orange-500 text-white text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-colors shadow-xs"
+                            className="px-2.5 py-1.5 rounded-lg bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors shadow-xs"
                           >
                             <Plus className="w-3.5 h-3.5" />
                             <span>Add Box</span>
@@ -1283,7 +1283,7 @@ export const WarehouseTab: React.FC<WarehouseTabProps> = ({
                               }`}
                             >
                               <div className="sm:col-span-1 flex items-center justify-between sm:justify-center h-full pb-1">
-                                <span className="px-2 py-0.5 rounded bg-orange-500/15 text-orange-600 dark:text-orange-400 font-mono font-bold text-[11px]">
+                                <span className="px-2 py-0.5 rounded bg-orange-500/15 text-orange-600 dark:text-orange-400 font-mono font-bold text-xs">
                                   #{bIdx + 1}
                                 </span>
                                 {summary.boxes.length > 1 && (
@@ -1299,7 +1299,7 @@ export const WarehouseTab: React.FC<WarehouseTabProps> = ({
                               </div>
 
                               <div className="sm:col-span-4">
-                                <label className="block text-[10px] text-slate-500 font-semibold mb-0.5">
+                                <label className="block text-xs text-slate-500 font-semibold mb-0.5">
                                   Dimensions (L × W × H cm)
                                 </label>
                                 <input
@@ -1320,7 +1320,7 @@ export const WarehouseTab: React.FC<WarehouseTabProps> = ({
                               </div>
 
                               <div className="sm:col-span-2">
-                                <label className="block text-[10px] text-slate-500 font-semibold mb-0.5">
+                                <label className="block text-xs text-slate-500 font-semibold mb-0.5">
                                   Box Qty
                                 </label>
                                 <input
@@ -1341,7 +1341,7 @@ export const WarehouseTab: React.FC<WarehouseTabProps> = ({
                               </div>
 
                               <div className="sm:col-span-2">
-                                <label className="block text-[10px] text-slate-500 font-semibold mb-0.5">
+                                <label className="block text-xs text-slate-500 font-semibold mb-0.5">
                                   Actual Wt (kg/box)
                                 </label>
                                 <input
@@ -1364,7 +1364,7 @@ export const WarehouseTab: React.FC<WarehouseTabProps> = ({
                               </div>
 
                               <div className="sm:col-span-2 flex flex-col justify-center text-right font-mono pb-0.5">
-                                <span className="text-[10px] text-blue-600 dark:text-blue-400">
+                                <span className="text-xs text-blue-600 dark:text-blue-400">
                                   Vol: {box.volumetricWeightKg.toFixed(2)} kg
                                 </span>
                                 <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
@@ -1434,7 +1434,7 @@ export const WarehouseTab: React.FC<WarehouseTabProps> = ({
           onClick={() => setPickupTargetPo(null)}
         >
           <div
-            className={`w-full max-w-lg rounded-2xl shadow-2xl border overflow-hidden my-auto ${
+            className={`w-full max-w-lg rounded-lg shadow-lg border overflow-hidden my-auto ${
               darkMode
                 ? 'bg-slate-900 border-slate-800 text-slate-100'
                 : 'bg-white border-slate-200 text-slate-900'

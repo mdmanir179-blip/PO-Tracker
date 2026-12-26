@@ -3210,7 +3210,6 @@ export default function App() {
         existingProfile={employeeProfile}
         themeMode={themeMode}
         onChangeThemeMode={setThemeMode}
-        onEmailSignUp={handleEmailSignUp}
         onEmailSignIn={handleEmailSignIn}
         onCompleteProfile={handleCompleteProfile}
         isSubmitting={isSubmittingAuth}
@@ -3370,8 +3369,8 @@ export default function App() {
       {/* ======================================================== */}
       <aside
         className={`hidden lg:flex flex-col ${
-          isSidebarCollapsed ? 'w-[68px]' : 'w-64 xl:w-72'
-        } shrink-0 h-screen sticky top-0 z-40 border-r select-none transition-all duration-200 ${
+          isSidebarCollapsed ? 'w-[60px]' : 'w-60'
+        } shrink-0 h-screen sticky top-0 z-40 border-r select-none transition-all duration-150 ${
           darkMode
             ? 'bg-slate-900 border-slate-800 text-slate-200'
             : isGrey
@@ -3379,23 +3378,22 @@ export default function App() {
             : 'bg-white border-slate-200 text-slate-800'
         }`}
       >
-        {/* Sidebar Header: Brand Logo + Menu Hide / Show Symbol */}
+        {/* Sidebar Header: Brand Logo + Collapse Toggle */}
         <div
           className={`${
-            isSidebarCollapsed ? 'px-2 py-3.5 justify-center' : 'p-4 justify-between'
+            isSidebarCollapsed ? 'px-2 py-2.5 justify-center' : 'px-3 py-2.5 justify-between'
           } border-b border-slate-200 dark:border-slate-800 flex items-center gap-2`}
         >
           {!isSidebarCollapsed && (
             <BrandLogo
-              size="md"
-              showSubtitle={true}
-              subtitleText="PO · In-Transit · RTO · GRN · DN Ops"
+              size="sm"
+              showSubtitle={false}
             />
           )}
           <button
             type="button"
             onClick={() => setIsSidebarCollapsed((prev) => !prev)}
-            className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-orange-500/10 hover:border-orange-500/40 text-slate-500 hover:text-orange-600 dark:text-slate-400 dark:hover:text-orange-400 cursor-pointer transition-colors shrink-0"
+            className="p-1.5 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-100 dark:hover:bg-slate-800 cursor-pointer transition-colors shrink-0"
             title={isSidebarCollapsed ? 'Show Menu' : 'Hide Menu'}
             aria-label={isSidebarCollapsed ? 'Show Menu' : 'Hide Menu'}
           >
@@ -3407,42 +3405,37 @@ export default function App() {
           </button>
         </div>
 
-        {/* User Identity Pill */}
+        {/* Compact User Identity */}
         {isSidebarCollapsed ? (
           <div
-            className="px-2 py-3 border-b border-slate-200 dark:border-slate-800 bg-slate-500/5 flex flex-col items-center justify-center gap-1"
+            className="px-2 py-2 border-b border-slate-200 dark:border-slate-800 flex items-center justify-center"
             title={`${employeeProfile.employeeName} (#${employeeProfile.employeeId}) · ${employeeProfile.role}`}
           >
-            <div className="w-8 h-8 rounded-full bg-orange-500/15 border border-orange-500/40 text-orange-600 dark:text-orange-400 flex items-center justify-center font-bold text-xs uppercase">
+            <div className="w-7 h-7 rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center font-semibold text-xs uppercase">
               {(employeeProfile.employeeName || 'U').slice(0, 2)}
             </div>
           </div>
         ) : (
-          <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 bg-slate-500/5">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-bold truncate" title={employeeProfile.employeeName}>
+          <div className="px-3 py-2 border-b border-slate-200 dark:border-slate-800">
+            <div className="flex items-center justify-between gap-2 text-[13px]">
+              <span className="font-semibold truncate" title={employeeProfile.employeeName}>
                 {employeeProfile.employeeName}
               </span>
-              <span className="font-mono text-[10px] text-slate-400">
+              <span className="font-mono text-xs text-slate-500 dark:text-slate-400 shrink-0">
                 #{employeeProfile.employeeId}
               </span>
             </div>
-            <div className="flex items-center gap-1.5 mt-1">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0 animate-pulse" />
-              <span className="text-[10px] uppercase font-bold text-orange-600 dark:text-orange-400">
-                {employeeProfile.role}
-              </span>
+            <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 capitalize">
+              {employeeProfile.role}
               {isAdmin && (
-                <span className="text-[9px] px-1.5 py-0.2 rounded bg-orange-500/20 text-orange-600 dark:text-orange-400 font-extrabold ml-auto">
-                  ADMIN
-                </span>
+                <span className="text-orange-600 dark:text-orange-400 font-medium"> · Admin</span>
               )}
             </div>
           </div>
         )}
 
         {/* Vertical Navigation Tabs List */}
-        <nav className="flex-1 overflow-y-auto p-2 space-y-1 text-xs">
+        <nav className="flex-1 overflow-y-auto px-2 py-2 space-y-0.5 text-[13px]">
           {navTabs.map((tab) => {
             const isActive = activeTab === tab.id;
             return (
@@ -3452,61 +3445,77 @@ export default function App() {
                 onClick={() => setActiveTab(tab.id)}
                 title={tab.label}
                 className={`w-full flex items-center ${
-                  isSidebarCollapsed ? 'justify-center px-2 py-2.5' : 'justify-between gap-2.5 px-3 py-2.5'
-                } rounded-xl font-medium transition-all text-left cursor-pointer group relative ${
+                  isSidebarCollapsed ? 'justify-center px-1.5 py-2' : 'justify-between gap-2 px-2.5 py-1.5'
+                } rounded-md transition-colors text-left cursor-pointer group relative ${
                   isActive
-                    ? 'bg-gradient-to-r from-orange-600 to-amber-600 text-white font-bold shadow-md shadow-orange-500/25'
+                    ? darkMode
+                      ? 'bg-orange-500/15 text-orange-300 font-semibold'
+                      : isGrey
+                      ? 'bg-zinc-200 text-zinc-950 font-semibold'
+                      : 'bg-orange-50 text-orange-700 font-semibold'
                     : darkMode
-                    ? 'text-slate-300 hover:bg-slate-800/80 hover:text-white'
+                    ? 'text-slate-300 hover:bg-slate-800/70 hover:text-white font-medium'
                     : isGrey
-                    ? 'text-zinc-700 hover:bg-zinc-200/80 hover:text-zinc-900'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                    ? 'text-zinc-700 hover:bg-zinc-200/60 hover:text-zinc-900 font-medium'
+                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-medium'
                 }`}
               >
-                <div className="flex items-center gap-2.5 truncate">
-                  <span className={isActive ? 'text-white' : 'text-slate-400 group-hover:text-orange-500'}>
+                <div className="flex items-center gap-2 truncate">
+                  <span
+                    className={`shrink-0 ${
+                      isActive
+                        ? 'text-orange-600 dark:text-orange-400'
+                        : 'text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-200'
+                    }`}
+                  >
                     {tab.icon}
                   </span>
                   {!isSidebarCollapsed && <span className="truncate">{tab.label}</span>}
                 </div>
                 {tab.badge !== undefined && !isSidebarCollapsed && (
                   <span
-                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 tabular-nums ${
+                    className={`font-mono text-xs shrink-0 tabular-nums ${
                       isActive
-                        ? 'bg-white/25 text-white'
-                        : darkMode
-                        ? 'bg-slate-800 text-slate-300'
-                        : 'bg-slate-200 text-slate-700'
+                        ? 'text-orange-700 dark:text-orange-300 font-semibold'
+                        : 'text-slate-400 dark:text-slate-500'
                     }`}
                   >
                     {tab.badge}
                   </span>
                 )}
                 {tab.badge !== undefined && isSidebarCollapsed && Number(tab.badge) > 0 && (
-                  <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-orange-500" />
+                  <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-orange-600" />
                 )}
               </button>
             );
           })}
         </nav>
 
-        {/* Sidebar Footer: System Clock + Theme Switcher + Logout */}
-        <div className="p-2.5 border-t border-slate-200 dark:border-slate-800 space-y-2">
+        {/* Sidebar Footer: Clock + Theme Switcher + Sign Out */}
+        <div className="p-2 border-t border-slate-200 dark:border-slate-800 space-y-1">
           {!isSidebarCollapsed && (
             <>
-              {/* Live System Time */}
-              <div className="flex items-center justify-between px-2 text-[11px] font-mono text-slate-400">
+              <div className="flex items-center justify-between px-1.5 text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">
                 <span>{formattedLiveDate}</span>
-                <span className="font-bold text-orange-600 dark:text-orange-400">{formattedLiveTime}</span>
+                <span className="font-medium text-slate-700 dark:text-slate-200">{formattedLiveTime}</span>
               </div>
 
-              {/* Theme switcher */}
-              <div className="flex items-center justify-between gap-1 p-1 rounded-lg bg-slate-500/10 text-xs">
+              <div
+                className={`flex items-center gap-0.5 p-0.5 rounded-md border text-xs ${
+                  darkMode
+                    ? 'border-slate-800 bg-slate-950/60'
+                    : isGrey
+                    ? 'border-zinc-300 bg-zinc-200/70'
+                    : 'border-slate-200 bg-slate-100'
+                }`}
+              >
                 <button
                   type="button"
                   onClick={() => setThemeMode('light')}
-                  className={`flex-1 py-1 rounded text-center text-[10px] font-bold cursor-pointer transition-colors ${
-                    themeMode === 'light' ? 'bg-white text-orange-600 shadow-xs' : 'text-slate-400 hover:text-slate-200'
+                  className={`flex-1 py-1 rounded text-center font-medium cursor-pointer transition-colors ${
+                    themeMode === 'light'
+                      ? 'bg-white text-slate-900 shadow-xs'
+                      : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
                   }`}
                 >
                   Light
@@ -3514,8 +3523,10 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setThemeMode('grey')}
-                  className={`flex-1 py-1 rounded text-center text-[10px] font-bold cursor-pointer transition-colors ${
-                    themeMode === 'grey' ? 'bg-zinc-700 text-white shadow-xs' : 'text-slate-400 hover:text-slate-200'
+                  className={`flex-1 py-1 rounded text-center font-medium cursor-pointer transition-colors ${
+                    themeMode === 'grey'
+                      ? 'bg-zinc-700 text-white'
+                      : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
                   }`}
                 >
                   Grey
@@ -3523,8 +3534,10 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setThemeMode('dark')}
-                  className={`flex-1 py-1 rounded text-center text-[10px] font-bold cursor-pointer transition-colors ${
-                    themeMode === 'dark' ? 'bg-slate-950 text-amber-400 shadow-xs' : 'text-slate-400 hover:text-slate-200'
+                  className={`flex-1 py-1 rounded text-center font-medium cursor-pointer transition-colors ${
+                    themeMode === 'dark'
+                      ? 'bg-slate-800 text-white'
+                      : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
                   }`}
                 >
                   Dark
@@ -3533,12 +3546,15 @@ export default function App() {
             </>
           )}
 
-          {/* Logout button */}
           <button
             type="button"
             onClick={logout}
             title="Sign Out"
-            className="w-full flex items-center justify-center gap-2 py-1.5 rounded-lg border border-red-500/30 text-red-600 dark:text-red-400 hover:bg-red-500/10 text-xs font-semibold cursor-pointer transition-colors"
+            className={`w-full flex items-center justify-center gap-1.5 py-1.5 rounded-md border text-xs font-medium cursor-pointer transition-colors ${
+              darkMode
+                ? 'border-slate-700 text-slate-300 hover:bg-red-500/10 hover:text-red-400 hover:border-red-500/30'
+                : 'border-slate-200 text-slate-600 hover:bg-red-50 hover:text-red-600 hover:border-red-200'
+            }`}
           >
             <LogOut className="w-3.5 h-3.5 shrink-0" />
             {!isSidebarCollapsed && <span>Sign Out</span>}
@@ -3552,7 +3568,7 @@ export default function App() {
       <div className="flex-1 flex flex-col min-w-0 min-h-screen">
         {/* Top Header Bar */}
         <header
-          className={`sticky top-0 z-30 w-full flex flex-wrap items-center justify-between gap-2 px-3 sm:px-5 lg:px-6 py-2.5 sm:py-3 border-b ${
+          className={`sticky top-0 z-30 w-full flex items-center justify-between gap-3 px-3 sm:px-4 py-2 border-b ${
             darkMode
               ? 'bg-slate-900 border-slate-800'
               : isGrey
@@ -3560,12 +3576,16 @@ export default function App() {
               : 'bg-white border-slate-200'
           }`}
         >
-          {/* Mobile Brand Logo + Mobile Menu Toggle (< lg) */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          {/* Mobile Brand Logo + Menu Toggle (< lg) */}
+          <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
               onClick={() => setIsMobileDrawerOpen(true)}
-              className="lg:hidden px-2.5 py-1.5 rounded-lg border border-orange-500/40 bg-orange-500/10 text-orange-600 dark:text-orange-400 hover:bg-orange-500 hover:text-white transition-colors cursor-pointer flex items-center gap-1.5 text-xs font-bold shadow-xs active:scale-95"
+              className={`lg:hidden px-2 py-1.5 rounded-md border transition-colors cursor-pointer flex items-center gap-1.5 text-xs font-medium ${
+                darkMode
+                  ? 'border-slate-700 text-slate-200 hover:bg-slate-800'
+                  : 'border-slate-300 text-slate-700 hover:bg-slate-100'
+              }`}
               title="Open Navigation Menu"
             >
               <Menu className="w-4 h-4" />
@@ -3576,39 +3596,44 @@ export default function App() {
               <BrandLogo size="sm" showSubtitle={false} />
             </div>
 
-            {/* Desktop Workspace Title & Breadcrumb */}
-            <div className="hidden lg:flex items-center gap-2">
-              <div className="w-2.5 h-2.5 rounded-full bg-orange-500 shrink-0" />
-              <h1 className="text-sm font-bold tracking-tight">
+            {/* Desktop Workspace Title */}
+            <div className="hidden lg:flex items-center gap-2 text-[15px] min-w-0">
+              <h1 className="font-semibold tracking-tight truncate">
                 {navTabs.find((t) => t.id === activeTab)?.label}
               </h1>
+              <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">/</span>
+              <span className="text-[13px] text-slate-500 dark:text-slate-400 truncate">
+                {employeeProfile.employeeName} · #{employeeProfile.employeeId}
+              </span>
             </div>
           </div>
 
-          {/* Quick Header Actions: Install PWA + SKU Master + Master Excel + Notifications Bell */}
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 ml-auto">
+          {/* Header Actions */}
+          <div className="flex items-center gap-1.5 shrink-0">
             <PWAInstallButton darkMode={darkMode} />
 
             <button
               type="button"
               onClick={() => setIsNotificationOpen((prev) => !prev)}
               title="Operations Notifications (Expiry & Appointments)"
-              className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold border flex items-center gap-1.5 transition-colors cursor-pointer relative ${
+              className={`px-2.5 py-1.5 rounded-md text-[13px] font-medium border flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 visibleNotifications.length > 0
-                  ? 'border-orange-500/50 bg-orange-500/10 text-orange-600 dark:text-orange-400 hover:bg-orange-500/20'
+                  ? darkMode
+                    ? 'border-orange-500/40 bg-orange-500/10 text-orange-300 hover:bg-orange-500/20'
+                    : 'border-orange-200 bg-orange-50 text-orange-700 hover:bg-orange-100'
                   : darkMode
                   ? 'border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700'
-                  : 'border-slate-200 bg-slate-100 text-slate-700 hover:bg-slate-200'
+                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
               }`}
             >
               {todayAppointmentNotifications.length > 0 || expiredNotifications.length > 0 ? (
-                <BellRing className="w-3.5 h-3.5 text-orange-500 animate-bounce shrink-0" />
+                <BellRing className="w-4 h-4 text-orange-600 dark:text-orange-400 shrink-0" />
               ) : (
-                <Bell className="w-3.5 h-3.5 shrink-0" />
+                <Bell className="w-4 h-4 shrink-0" />
               )}
               <span className="hidden sm:inline">Alerts</span>
               {visibleNotifications.length > 0 && (
-                <span className="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-red-600 text-white min-w-4 text-center leading-none">
+                <span className="font-mono text-xs font-semibold text-red-600 dark:text-red-400 tabular-nums">
                   {visibleNotifications.length}
                 </span>
               )}
@@ -3617,17 +3642,17 @@ export default function App() {
             <button
               type="button"
               onClick={() => setIsCatalogModalOpen(true)}
-              className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold border flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer ${
+              className={`px-2.5 py-1.5 rounded-md text-[13px] font-medium border flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 darkMode
-                  ? 'border-orange-500/40 bg-orange-500/10 text-orange-300 hover:bg-orange-500/20'
-                  : isGrey
-                  ? 'border-orange-400 bg-orange-50 text-orange-900 hover:bg-orange-100'
-                  : 'border-orange-300 bg-orange-50 text-orange-800 hover:bg-orange-100'
+                  ? 'border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700'
+                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
               }`}
             >
-              <Package className="w-3.5 h-3.5 text-orange-500 shrink-0" />
+              <Package className="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" />
               <span className="hidden sm:inline">SKU Master</span>
-              <span className="font-mono text-[11px]">({catalogItems.length})</span>
+              <span className="font-mono text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                {catalogItems.length}
+              </span>
             </button>
 
             <button
@@ -3635,25 +3660,24 @@ export default function App() {
               onClick={() =>
                 exportMasterWorkbookToExcel(purchaseOrders, dnRecords, activityLogs)
               }
-              className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold border flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer ${
+              className={`px-2.5 py-1.5 rounded-md text-[13px] font-medium border flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 darkMode
-                  ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20'
-                  : 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
+                  ? 'border-emerald-700/60 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20'
+                  : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
               }`}
             >
-              <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-              <span className="hidden md:inline">Download Excel</span>
+              <FileSpreadsheet className="w-4 h-4 shrink-0" />
+              <span className="hidden md:inline">Export Excel</span>
             </button>
 
-            {/* Mobile-only Logout button */}
             <button
               type="button"
               onClick={logout}
               title="Sign Out"
-              className={`lg:hidden p-1.5 rounded-lg border transition-colors cursor-pointer ${
+              className={`lg:hidden p-1.5 rounded-md border transition-colors cursor-pointer ${
                 darkMode
                   ? 'border-slate-700 bg-slate-800 text-slate-300 hover:text-red-400'
-                  : 'border-slate-200 bg-slate-100 text-slate-700 hover:text-red-600'
+                  : 'border-slate-200 bg-white text-slate-700 hover:text-red-600'
               }`}
             >
               <LogOut className="w-4 h-4" />
@@ -3663,187 +3687,149 @@ export default function App() {
 
         {/* Offline Status Connectivity Banner */}
         {!isOnline && (
-          <div className="w-full bg-amber-500 text-slate-950 px-4 py-2 text-xs font-bold flex items-center justify-center gap-2 shadow-xs">
-            <WifiOff className="w-4 h-4 shrink-0" />
+          <div className="w-full bg-amber-500 text-slate-950 px-4 py-1.5 text-xs font-medium flex items-center justify-center gap-2">
+            <WifiOff className="w-3.5 h-3.5 shrink-0" />
             <span>
-              Offline Mode: Working from local cached data. Changes will sync automatically when internet connection is restored.
+              Offline Mode: Working from cached data. Changes will sync when connection is restored.
             </span>
           </div>
         )}
 
-        {/* Permissions & Identity Bar */}
-        <div
-          className={`w-full px-3 sm:px-5 lg:px-6 py-2 border-b flex flex-wrap items-center justify-between gap-2 text-xs ${
-            darkMode
-              ? 'bg-slate-900/50 border-slate-800 text-slate-300'
-              : isGrey
-              ? 'bg-zinc-200/80 border-zinc-300 text-zinc-800'
-              : 'bg-slate-100/80 border-slate-200 text-slate-600'
-          }`}
-        >
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span>Staff:</span>
-            <strong className={darkMode ? 'text-white' : 'text-slate-900'}>
-              {employeeProfile.employeeName}
-            </strong>
-            <span>·</span>
-            <span className="font-mono text-[11px]">ID: {employeeProfile.employeeId}</span>
-            <span>·</span>
-            <span className="text-orange-600 dark:text-orange-400 font-bold uppercase text-[11px]">
-              {employeeProfile.role}
-            </span>
-          </div>
-        </div>
-
         {/* Main Content Body */}
-        <main className="flex-1 w-full px-3 sm:px-5 lg:px-6 py-4 sm:py-5 pb-24 md:pb-6 space-y-5 overflow-x-hidden">
-          {/* Summary Metrics Bar */}
+        <main className="flex-1 w-full px-3 sm:px-4 py-3 pb-20 md:pb-5 space-y-3 overflow-x-hidden">
+          {/* Compact 5-Column Summary Metrics Strip */}
           <div
-            className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4 p-3.5 sm:p-4 rounded-xl border ${
+            className={`grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x rounded-lg border ${
               darkMode
-                ? 'bg-slate-900 border-slate-800'
+                ? 'bg-slate-900 border-slate-800 divide-slate-800'
                 : isGrey
-                ? 'bg-zinc-100 border-zinc-300'
-                : 'bg-white border-slate-200'
+                ? 'bg-zinc-100 border-zinc-300 divide-zinc-300'
+                : 'bg-white border-slate-200 divide-slate-200'
             }`}
           >
-            <div className="pb-3 sm:pb-0 border-b sm:border-b-0 sm:pr-4 sm:border-r border-slate-200 dark:border-slate-800">
-              <div className="text-xs text-slate-500 dark:text-slate-400">
-                Active PO Entry Queue
+            <div
+              onClick={() => setActiveTab('PO_ENTRY')}
+              className="px-3 py-2 cursor-pointer transition-colors hover:bg-slate-500/5"
+            >
+              <div className="text-xs font-medium text-slate-500 dark:text-slate-400 truncate">
+                PO Entry Queue
               </div>
-              <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums mt-1 text-orange-600 dark:text-orange-400">
-                {purchaseOrders.filter((p) => p.workflowStage === 'PO_ENTRY').length}
-              </div>
-              <div className="text-[11px] text-slate-400 mt-0.5">
-                Awaiting Pickup Status: YES
+              <div className="flex items-baseline justify-between gap-2 mt-0.5">
+                <span className="text-xl font-semibold font-mono tabular-nums text-slate-900 dark:text-slate-100">
+                  {purchaseOrders.filter((p) => p.workflowStage === 'PO_ENTRY').length}
+                </span>
+                <span className="text-xs text-slate-400 truncate">Awaiting pickup</span>
               </div>
             </div>
 
             <div
               onClick={() => setActiveTab('IN_TRANSIT')}
-              className="pb-3 sm:pb-0 border-b sm:border-b-0 lg:pr-4 lg:border-r border-slate-200 dark:border-slate-800 cursor-pointer transition-colors hover:bg-amber-500/5"
+              className="px-3 py-2 cursor-pointer transition-colors hover:bg-slate-500/5"
             >
-              <div className="text-xs text-slate-500 dark:text-slate-400">
-                02. In Transit Shipments
+              <div className="text-xs font-medium text-slate-500 dark:text-slate-400 truncate">
+                In Transit
               </div>
-              <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums mt-1 text-amber-600 dark:text-amber-400">
-                {actualInTransitPos.length}
-              </div>
-              <div className="text-[11px] text-slate-400 mt-0.5">
-                Full Backoffice & Admin Access · Auto-Synced to DN
+              <div className="flex items-baseline justify-between gap-2 mt-0.5">
+                <span className="text-xl font-semibold font-mono tabular-nums text-amber-600 dark:text-amber-400">
+                  {actualInTransitPos.length}
+                </span>
+                <span className="text-xs text-slate-400 truncate">Active shipments</span>
               </div>
             </div>
 
-            {/* Metric 3: Today's Appointments (Live Alert) */}
             <div
               onClick={() => setIsNotificationOpen(true)}
-              className={`pb-3 sm:pb-0 border-b sm:border-b-0 sm:pr-4 sm:border-r border-slate-200 dark:border-slate-800 cursor-pointer transition-colors ${
-                todayAppointmentNotifications.length > 0 ? 'hover:bg-amber-500/5' : ''
-              }`}
+              className="px-3 py-2 cursor-pointer transition-colors hover:bg-slate-500/5"
             >
-              <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center justify-between">
-                <span className="flex items-center gap-1">
-                  <Calendar className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                  <span>Today's Appointments</span>
-                </span>
+              <div className="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center justify-between gap-1">
+                <span className="truncate">Today's Appointments</span>
                 {todayAppointmentNotifications.length > 0 && (
-                  <span className="px-1.5 py-0.2 rounded text-[10px] font-extrabold bg-amber-500 text-white animate-pulse">
-                    TODAY
+                  <span className="text-xs font-semibold text-amber-600 dark:text-amber-400 shrink-0">
+                    Due
                   </span>
                 )}
               </div>
-              <div
-                className={`text-xl sm:text-2xl font-bold font-mono tabular-nums mt-1 ${
-                  todayAppointmentNotifications.length > 0
-                    ? 'text-amber-600 dark:text-amber-400'
-                    : 'text-slate-700 dark:text-slate-300'
-                }`}
-              >
-                {todayAppointmentNotifications.length}
-              </div>
-              <div className="text-[11px] text-slate-400 mt-0.5">
-                {todayAppointmentNotifications.length > 0
-                  ? 'Warehouse check-in scheduled for TODAY'
-                  : 'No appointments scheduled for today'}
+              <div className="flex items-baseline justify-between gap-2 mt-0.5">
+                <span
+                  className={`text-xl font-semibold font-mono tabular-nums ${
+                    todayAppointmentNotifications.length > 0
+                      ? 'text-amber-600 dark:text-amber-400'
+                      : 'text-slate-900 dark:text-slate-100'
+                  }`}
+                >
+                  {todayAppointmentNotifications.length}
+                </span>
+                <span className="text-xs text-slate-400 truncate">
+                  {todayAppointmentNotifications.length > 0 ? 'Scheduled today' : 'None today'}
+                </span>
               </div>
             </div>
 
-            {/* Metric 4: Total RTO Qty */}
             <div
               onClick={() => setActiveTab('RTO_TRACKER')}
-              className={`pb-3 sm:pb-0 border-b sm:border-b-0 lg:pr-4 lg:border-r border-slate-200 dark:border-slate-800 cursor-pointer transition-colors ${
-                totalRtoQty > 0 ? 'hover:bg-orange-500/5' : ''
-              }`}
+              className="px-3 py-2 cursor-pointer transition-colors hover:bg-slate-500/5"
             >
-              <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center justify-between">
-                <span className="flex items-center gap-1">
-                  <RotateCcw className="w-3.5 h-3.5 text-orange-500 shrink-0" />
-                  <span>Total RTO Qty</span>
-                </span>
+              <div className="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center justify-between gap-1">
+                <span className="truncate">Total RTO Qty</span>
                 {allRtoOrders.length > 0 && (
-                  <span className="px-1.5 py-0.2 rounded text-[10px] font-bold bg-orange-500/15 text-orange-600 dark:text-orange-400">
-                    {allRtoOrders.length} RTOs
+                  <span className="text-xs font-mono text-orange-600 dark:text-orange-400 shrink-0">
+                    {allRtoOrders.length} orders
                   </span>
                 )}
               </div>
-              <div
-                className={`text-xl sm:text-2xl font-bold font-mono tabular-nums mt-1 ${
-                  totalRtoQty > 0
-                    ? 'text-orange-600 dark:text-orange-400 font-extrabold'
-                    : 'text-slate-700 dark:text-slate-300'
-                }`}
-              >
-                {totalRtoQty}{' '}
-                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">pcs</span>
-              </div>
-              <div className="text-[11px] text-slate-400 mt-0.5">
-                {allRtoOrders.length > 0
-                  ? `Across ${allRtoOrders.length} RTO shipment(s)`
-                  : 'No RTO shipments recorded'}
+              <div className="flex items-baseline justify-between gap-2 mt-0.5">
+                <span
+                  className={`text-xl font-semibold font-mono tabular-nums ${
+                    totalRtoQty > 0
+                      ? 'text-orange-600 dark:text-orange-400'
+                      : 'text-slate-900 dark:text-slate-100'
+                  }`}
+                >
+                  {totalRtoQty}
+                  <span className="text-xs font-normal text-slate-400 ml-1">pcs</span>
+                </span>
+                <span className="text-xs text-slate-400 truncate">
+                  {allRtoOrders.length > 0 ? 'Returned' : 'No RTOs'}
+                </span>
               </div>
             </div>
 
-            {/* Metric 5: Instamart DN Tracker */}
             <div
               onClick={() => setActiveTab('DN_TRACKER')}
-              className="cursor-pointer transition-colors hover:bg-rose-500/5 p-2 rounded-lg"
+              className="px-3 py-2 cursor-pointer transition-colors hover:bg-slate-500/5 col-span-2 sm:col-span-1"
             >
-              <div className="text-xs font-semibold text-rose-600 dark:text-rose-400 flex items-center justify-between">
-                <span>Instamart DN Tracker</span>
-                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-600 dark:text-rose-400">
+              <div className="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center justify-between gap-1">
+                <span className="truncate">DN Qty</span>
+                <span className="text-xs font-mono text-rose-600 dark:text-rose-400 shrink-0">
                   {totalDnCount} DNs
                 </span>
               </div>
-              <div className="mt-1 flex flex-wrap items-baseline gap-1.5">
-                <span className="text-xl sm:text-2xl font-black font-mono tabular-nums text-rose-600 dark:text-rose-400">
+              <div className="flex items-baseline justify-between gap-2 mt-0.5">
+                <span className="text-xl font-semibold font-mono tabular-nums text-rose-600 dark:text-rose-400">
                   {totalDnQty}
                 </span>
-                <span className="text-xs font-bold text-rose-600 dark:text-rose-400">
-                  Total DN Qty
+                <span className="text-xs text-slate-400 truncate">
+                  {totalDnAcceptedQty} accepted
                 </span>
-              </div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 flex items-center justify-between">
-                <span>Total Accepted: {totalDnAcceptedQty} pcs</span>
-                <span className="font-mono font-bold text-rose-600 dark:text-rose-400">{totalDnCount} Total DNs</span>
               </div>
             </div>
           </div>
 
         {/* Action & Export Toolbar */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2">
           {/* Search Input */}
-          <div className="relative flex-1 w-full lg:max-w-lg">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <div className="relative flex-1 w-full lg:max-w-md">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search Here"
-              className={`w-full pl-9 pr-4 py-2 rounded-lg border text-xs focus:outline-none focus:ring-2 focus:ring-orange-500 ${
+              placeholder="Search PO, SKU, warehouse, tracking ID..."
+              className={`w-full pl-9 pr-3 py-1.5 rounded-md border text-[13px] focus:outline-none focus:ring-1 focus:ring-orange-500 focus:border-orange-500 ${
                 darkMode
-                  ? 'bg-slate-900 border-slate-800 text-slate-100 placeholder-slate-500'
+                  ? 'bg-slate-900 border-slate-700 text-slate-100 placeholder-slate-500'
                   : isGrey
-                  ? 'bg-zinc-100 border-zinc-300 text-zinc-900 placeholder-zinc-500'
+                  ? 'bg-zinc-100 border-zinc-400 text-zinc-900 placeholder-zinc-500'
                   : 'bg-white border-slate-300 text-slate-900 placeholder-slate-400'
               }`}
             />
@@ -4317,7 +4303,7 @@ export default function App() {
         {/* TAB 1: NEW PO ENTRY */}
         {activeTab === 'PO_ENTRY' && (
           <div
-            className={`rounded-xl border overflow-hidden ${
+            className={`rounded-lg border overflow-hidden ${
               darkMode
                 ? 'bg-slate-900 border-slate-800'
                 : isGrey
@@ -4350,7 +4336,7 @@ export default function App() {
             ) : (
               <>
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse text-xs">
+                  <table className="w-full text-left border-collapse text-[13px]">
                     <thead>
                       <tr
                         className={`border-b font-semibold ${
@@ -4359,20 +4345,20 @@ export default function App() {
                             : 'bg-slate-50 border-slate-200 text-slate-600'
                         }`}
                       >
-                        <th className="py-3 px-4 whitespace-nowrap">PO Number & Expiry</th>
-                        <th className="py-3 px-4 whitespace-nowrap">Warehouse</th>
-                        <th className="py-3 px-4 whitespace-nowrap">Item ID & Name</th>
-                        <th className="py-3 px-4 text-right whitespace-nowrap">Total Qty</th>
-                        <th className="py-3 px-4 whitespace-nowrap">Invoice & Ship Date</th>
-                        <th className="py-3 px-4 whitespace-nowrap">Appointment ID / Date</th>
-                        <th className="py-3 px-4 whitespace-nowrap">SO & Status</th>
-                        <th className="py-3 px-4 whitespace-nowrap">Boxes & Dimensions</th>
-                        <th className="py-3 px-4 whitespace-nowrap">Logistics & Tracking</th>
-                        <th className="py-3 px-4 whitespace-nowrap">PUC / ASN / Clear Bag</th>
-                        <th className="py-3 px-4 whitespace-nowrap">Comment</th>
-                        <th className="py-3 px-4 whitespace-nowrap">Entered / Updated By</th>
-                        <th className="py-3 px-4 whitespace-nowrap">Pickup Status (YES/NO)</th>
-                        <th className="py-3 px-4 text-right whitespace-nowrap">Actions</th>
+                        <th className="py-1.5 px-2.5 whitespace-nowrap">PO Number & Expiry</th>
+                        <th className="py-1.5 px-2.5 whitespace-nowrap">Warehouse</th>
+                        <th className="py-1.5 px-2.5 whitespace-nowrap">Item ID & Name</th>
+                        <th className="py-1.5 px-2.5 text-right whitespace-nowrap">Total Qty</th>
+                        <th className="py-1.5 px-2.5 whitespace-nowrap">Invoice & Ship Date</th>
+                        <th className="py-1.5 px-2.5 whitespace-nowrap">Appointment ID / Date</th>
+                        <th className="py-1.5 px-2.5 whitespace-nowrap">SO & Status</th>
+                        <th className="py-1.5 px-2.5 whitespace-nowrap">Boxes & Dimensions</th>
+                        <th className="py-1.5 px-2.5 whitespace-nowrap">Logistics & Tracking</th>
+                        <th className="py-1.5 px-2.5 whitespace-nowrap">PUC / ASN / Clear Bag</th>
+                        <th className="py-1.5 px-2.5 whitespace-nowrap">Comment</th>
+                        <th className="py-1.5 px-2.5 whitespace-nowrap">Entered / Updated By</th>
+                        <th className="py-1.5 px-2.5 whitespace-nowrap">Pickup Status (YES/NO)</th>
+                        <th className="py-1.5 px-2.5 text-right whitespace-nowrap">Actions</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -4387,17 +4373,17 @@ export default function App() {
                           key={po.id}
                           className={`transition-colors ${
                             expiryInfo.isExpired
-                              ? 'bg-red-500/10 hover:bg-red-500/15 border-l-4 border-l-red-500'
+                              ? 'bg-red-500/10 hover:bg-red-500/15'
                               : aptStatus.isToday
-                              ? 'bg-amber-500/10 hover:bg-amber-500/15 border-l-4 border-l-amber-500'
+                              ? 'bg-amber-500/10 hover:bg-amber-500/15'
                               : shipStatus.isToday
-                              ? 'bg-emerald-500/10 hover:bg-emerald-500/15 border-l-4 border-l-emerald-500'
+                              ? 'bg-emerald-500/10 hover:bg-emerald-500/15'
                               : expiryInfo.isExpiringSoon
                               ? 'bg-amber-500/5 hover:bg-amber-500/10'
                               : 'hover:bg-slate-50/80 dark:hover:bg-slate-800/40'
                           }`}
                         >
-                          <td className="py-3 px-4 font-mono whitespace-nowrap">
+                          <td className="py-1.5 px-2.5 font-mono whitespace-nowrap">
                             <div className="font-bold">
                               <button
                                 type="button"
@@ -4408,17 +4394,17 @@ export default function App() {
                                 {po.poNumber}
                               </button>
                             </div>
-                            <div className="text-[11px] text-slate-500">
+                            <div className="text-xs text-slate-500">
                               Ord: {po.orderDate}
                             </div>
                             {po.poExpiryDate && (
-                              <div className="mt-1 flex items-center gap-1">
+                              <div className="mt-0.5 flex items-center gap-1">
                                 <span
-                                  className={`text-[10px] font-bold px-1.5 py-0.5 rounded flex items-center gap-1 ${
+                                  className={`text-xs font-bold px-1.5 py-0.5 rounded flex items-center gap-1 ${
                                     expiryInfo.isExpired
-                                      ? 'bg-red-600 text-white font-extrabold animate-pulse'
+                                      ? 'bg-red-600 text-white font-semibold'
                                       : expiryInfo.isExpiringToday
-                                      ? 'bg-red-500 text-white font-extrabold animate-pulse'
+                                      ? 'bg-red-500 text-white font-semibold'
                                       : expiryInfo.isExpiringSoon
                                       ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300'
                                       : 'text-slate-500'
@@ -4442,24 +4428,24 @@ export default function App() {
                               </div>
                             )}
                           </td>
-                          <td className="py-3 px-4 whitespace-nowrap font-medium">
+                          <td className="py-1.5 px-2.5 whitespace-nowrap font-medium">
                             {po.warehouseName}
                           </td>
-                          <td className="py-3 px-4 min-w-[200px]">
-                            <div className="font-mono text-[11px] text-slate-500">
+                          <td className="py-1.5 px-2.5 min-w-[200px]">
+                            <div className="font-mono text-xs text-slate-500">
                               {po.itemId}
                             </div>
                             <div className="font-medium truncate max-w-[220px]">
                               {po.itemName}
                             </div>
                           </td>
-                          <td className="py-3 px-4 text-right font-mono font-semibold tabular-nums">
+                          <td className="py-1.5 px-2.5 text-right font-mono font-semibold tabular-nums">
                             {po.totalQty}
                           </td>
-                          <td className="py-3 px-4 font-mono whitespace-nowrap">
+                          <td className="py-1.5 px-2.5 font-mono whitespace-nowrap">
                             <div>{po.invoiceNo || '-'}</div>
                             <div
-                              className={`text-[11px] ${
+                              className={`text-xs ${
                                 shipStatus.isToday
                                   ? 'font-bold text-emerald-600 dark:text-emerald-400 border-b-2 border-emerald-500 pb-0.5 inline-block bg-emerald-500/10 px-1.5 py-0.5 rounded shadow-xs'
                                   : 'text-slate-500'
@@ -4470,8 +4456,8 @@ export default function App() {
                             {po.shipDate && (
                               <>
                                 {shipStatus.isToday && (
-                                  <div className="mt-1">
-                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-600 text-white font-extrabold text-[10px] animate-pulse shadow-xs">
+                                  <div className="mt-0.5">
+                                    <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-medium text-xs">
                                       <Truck className="w-3 h-3" />
                                       <span>SHIPMENT TODAY!</span>
                                     </span>
@@ -4479,7 +4465,7 @@ export default function App() {
                                 )}
                                 {shipStatus.isTomorrow && (
                                   <div className="mt-1">
-                                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400 font-bold text-[10px]">
+                                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400 font-bold text-xs">
                                       <Truck className="w-3 h-3" />
                                       <span>Tomorrow</span>
                                     </span>
@@ -4487,7 +4473,7 @@ export default function App() {
                                 )}
                                 {shipStatus.isPast && (
                                   <div className="mt-1">
-                                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 font-bold text-[10px]">
+                                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 font-bold text-xs">
                                       <AlertTriangle className="w-3 h-3" />
                                       <span>Shipment Due</span>
                                     </span>
@@ -4496,16 +4482,16 @@ export default function App() {
                               </>
                             )}
                           </td>
-                          <td className="py-3 px-4 font-mono whitespace-nowrap">
+                          <td className="py-1.5 px-2.5 font-mono whitespace-nowrap">
                             <div>{po.appointmentId || '-'}</div>
-                            <div className="text-[11px] text-slate-500">
+                            <div className="text-xs text-slate-500">
                               {po.appointmentDate || '-'}
                             </div>
                             {po.appointmentDate && (
                               <>
                                 {aptStatus.isToday && (
-                                  <div className="mt-1">
-                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500 text-white font-extrabold text-[10px] animate-pulse shadow-xs">
+                                  <div className="mt-0.5">
+                                    <span className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-400 font-medium text-xs">
                                       <Calendar className="w-3 h-3" />
                                       <span>APPOINTMENT TODAY!</span>
                                     </span>
@@ -4513,7 +4499,7 @@ export default function App() {
                                 )}
                                 {aptStatus.isTomorrow && (
                                   <div className="mt-1">
-                                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400 font-bold text-[10px]">
+                                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400 font-bold text-xs">
                                       <Calendar className="w-3 h-3" />
                                       <span>Tomorrow</span>
                                     </span>
@@ -4522,36 +4508,36 @@ export default function App() {
                               </>
                             )}
                           </td>
-                          <td className="py-3 px-4 whitespace-nowrap">
+                          <td className="py-1.5 px-2.5 whitespace-nowrap">
                             <div className="font-mono">{po.so || '-'}</div>
-                            <div className="text-[11px] text-slate-500">{po.status}</div>
+                            <div className="text-xs text-slate-500">{po.status}</div>
                           </td>
-                          <td className="py-3 px-4 font-mono whitespace-nowrap">
+                          <td className="py-1.5 px-2.5 font-mono whitespace-nowrap">
                             <div>{po.noOfBoxes} Boxes</div>
-                            <div className="text-[11px] text-slate-500">
+                            <div className="text-xs text-slate-500">
                               {po.boxDimensions || '-'}
                             </div>
                           </td>
-                          <td className="py-3 px-4 whitespace-nowrap">
+                          <td className="py-1.5 px-2.5 whitespace-nowrap">
                             <div className="font-medium">{po.logisticsPortal || '-'}</div>
-                            <div className="font-mono text-[11px] text-slate-500">
+                            <div className="font-mono text-xs text-slate-500">
                               {po.pickupTrackingId || '-'}
                             </div>
                           </td>
-                          <td className="py-3 px-4 font-mono text-[11px] whitespace-nowrap">
+                          <td className="py-1.5 px-2.5 font-mono text-xs whitespace-nowrap">
                             <div>PUC: {po.puc || '-'} · ASN: {po.asn || '-'}</div>
                             <div className="text-slate-500">Bag: {po.clearBagNo || '-'}</div>
                           </td>
-                          <td className="py-3 px-4 max-w-[180px] truncate">
+                          <td className="py-1.5 px-2.5 max-w-[180px] truncate">
                             {po.comment || '-'}
                           </td>
-                          <td className="py-3 px-4 whitespace-nowrap">
+                          <td className="py-1.5 px-2.5 whitespace-nowrap">
                             <div className="font-semibold">{po.updatedByName}</div>
-                            <div className="font-mono text-[11px] text-slate-500">
+                            <div className="font-mono text-xs text-slate-500">
                               ID: {po.updatedByEmpId}
                             </div>
                           </td>
-                          <td className="py-3 px-4 whitespace-nowrap">
+                          <td className="py-1.5 px-2.5 whitespace-nowrap">
                             {canUserEditPo || canUserManageLogistics ? (
                               <button
                                 type="button"
@@ -4565,7 +4551,7 @@ export default function App() {
                               <span className="text-slate-400 text-xs">No Permission</span>
                             )}
                           </td>
-                          <td className="py-3 px-4 text-right whitespace-nowrap">
+                          <td className="py-1.5 px-2.5 text-right whitespace-nowrap">
                             <div className="inline-flex items-center gap-1.5">
                               {(canUserEditPo || isAdmin) && (
                                 <button
@@ -4649,7 +4635,7 @@ export default function App() {
         {activeTab === 'LOGISTICS' && (
           <div className="space-y-6">
             <div
-              className={`rounded-xl border overflow-hidden ${
+              className={`rounded-lg border overflow-hidden ${
                 darkMode
                   ? 'bg-slate-900 border-slate-800'
                   : isGrey
@@ -4670,7 +4656,7 @@ export default function App() {
                     }`}
                   >
                     <span>Active Deliveries</span>
-                    <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 font-bold">
+                    <span className="px-1.5 py-0.2 rounded-full text-xs bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 font-bold">
                       {activeLogisticsCount}
                     </span>
                   </button>
@@ -4685,7 +4671,7 @@ export default function App() {
                     }`}
                   >
                     <span>Delivered (GRN)</span>
-                    <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 font-bold">
+                    <span className="px-1.5 py-0.2 rounded-full text-xs bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 font-bold">
                       {deliveredLogisticsCount}
                     </span>
                   </button>
@@ -4700,13 +4686,13 @@ export default function App() {
                     }`}
                   >
                     <span>All Deliveries</span>
-                    <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold">
+                    <span className="px-1.5 py-0.2 rounded-full text-xs bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold">
                       {logisticsConfirmedPos.length}
                     </span>
                   </button>
                 </div>
 
-                <div className="text-[11px] text-slate-500 dark:text-slate-400 italic">
+                <div className="text-xs text-slate-500 dark:text-slate-400 italic">
                   Only Warehouse-confirmed POs appear here. Marking &quot;Delivered&quot; transfers order directly to GRN &amp; Inward.
                 </div>
               </div>
@@ -4733,7 +4719,7 @@ export default function App() {
               ) : (
                 <>
                   <div className="overflow-x-auto">
-                    <table className="w-full text-left border-collapse text-xs">
+                    <table className="w-full text-left border-collapse text-[13px]">
                       <thead>
                         <tr
                           className={`border-b font-semibold ${
@@ -4742,17 +4728,17 @@ export default function App() {
                               : 'bg-slate-50 border-slate-200 text-slate-600'
                           }`}
                         >
-                          <th className="py-3 px-4 whitespace-nowrap">PO Number & Stage</th>
-                          <th className="py-3 px-4 whitespace-nowrap">Warehouse</th>
-                          <th className="py-3 px-4 whitespace-nowrap">Product SKU & Item</th>
-                          <th className="py-3 px-4 text-right whitespace-nowrap">Qty</th>
-                          <th className="py-3 px-4 whitespace-nowrap">Pickup & Appt Dates (Live Signal)</th>
-                          <th className="py-3 px-4 whitespace-nowrap">Boxes & Dimensions</th>
-                          <th className="py-3 px-4 whitespace-nowrap">Logistics Partner</th>
-                          <th className="py-3 px-4 whitespace-nowrap">Tracking / LR ID</th>
-                          <th className="py-3 px-4 whitespace-nowrap">PUC / ASN / Bag</th>
-                          <th className="py-3 px-4 whitespace-nowrap">Pickup / Delivery Status</th>
-                          <th className="py-3 px-4 text-right whitespace-nowrap">
+                          <th className="py-1.5 px-2.5 whitespace-nowrap">PO Number & Stage</th>
+                          <th className="py-1.5 px-2.5 whitespace-nowrap">Warehouse</th>
+                          <th className="py-1.5 px-2.5 whitespace-nowrap">Product SKU & Item</th>
+                          <th className="py-1.5 px-2.5 text-right whitespace-nowrap">Qty</th>
+                          <th className="py-1.5 px-2.5 whitespace-nowrap">Pickup & Appt Dates (Live Signal)</th>
+                          <th className="py-1.5 px-2.5 whitespace-nowrap">Boxes & Dimensions</th>
+                          <th className="py-1.5 px-2.5 whitespace-nowrap">Logistics Partner</th>
+                          <th className="py-1.5 px-2.5 whitespace-nowrap">Tracking / LR ID</th>
+                          <th className="py-1.5 px-2.5 whitespace-nowrap">PUC / ASN / Bag</th>
+                          <th className="py-1.5 px-2.5 whitespace-nowrap">Pickup / Delivery Status</th>
+                          <th className="py-1.5 px-2.5 text-right whitespace-nowrap">
                             Logistics Delivery & DN Note Actions
                           </th>
                         </tr>
@@ -4770,7 +4756,7 @@ export default function App() {
                             key={po.id}
                             className="transition-colors hover:bg-slate-50/80 dark:hover:bg-slate-800/40"
                           >
-                            <td className="py-3 px-4 font-mono whitespace-nowrap">
+                            <td className="py-1.5 px-2.5 font-mono whitespace-nowrap">
                               <div className="flex items-center gap-1.5">
                                 <button
                                   type="button"
@@ -4787,33 +4773,33 @@ export default function App() {
                                   </span>
                                 )}
                               </div>
-                              <div className="text-[10px] uppercase font-semibold text-slate-500">
+                              <div className="text-xs uppercase font-semibold text-slate-500">
                                 {po.workflowStage}
                               </div>
                               {isPickupToday && (
                                 <div className="mt-1">
-                                  <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded shadow-xs inline-flex items-center gap-1 bg-emerald-600 text-white animate-pulse">
+                                  <span className="text-xs font-semibold px-1.5 py-0.5 rounded shadow-xs inline-flex items-center gap-1 bg-emerald-600 text-white">
                                     <Truck className="w-3 h-3 shrink-0" />
                                     <span>PICKUP TODAY SIGNAL</span>
                                   </span>
                                 </div>
                               )}
                             </td>
-                            <td className="py-3 px-4 whitespace-nowrap font-medium">
+                            <td className="py-1.5 px-2.5 whitespace-nowrap font-medium">
                               {po.warehouseName}
                             </td>
-                            <td className="py-3 px-4 min-w-[180px]">
-                              <div className="font-mono text-[11px] text-slate-500">{po.itemId}</div>
+                            <td className="py-1.5 px-2.5 min-w-[180px]">
+                              <div className="font-mono text-xs text-slate-500">{po.itemId}</div>
                               <div className="font-medium truncate max-w-[200px]">{po.itemName}</div>
                             </td>
-                            <td className="py-3 px-4 text-right font-mono font-bold tabular-nums">
+                            <td className="py-1.5 px-2.5 text-right font-mono font-bold tabular-nums">
                               {po.totalQty}
                             </td>
 
                             {/* Column: Pickup & Appt Dates with Live Signal */}
-                            <td className="py-3 px-4 whitespace-nowrap font-mono text-[11px]">
+                            <td className="py-1.5 px-2.5 whitespace-nowrap font-mono text-xs">
                               <div className="flex items-center gap-1.5">
-                                <span className="text-slate-400 font-sans text-[10px]">Pickup:</span>
+                                <span className="text-slate-400 font-sans text-xs">Pickup:</span>
                                 <span
                                   className={`font-semibold ${
                                     isPickupToday
@@ -4831,14 +4817,14 @@ export default function App() {
                                 )}
                               </div>
                               <div className="flex items-center gap-1.5 mt-0.5">
-                                <span className="text-slate-400 font-sans text-[10px]">Appt:</span>
+                                <span className="text-slate-400 font-sans text-xs">Appt:</span>
                                 <span className="text-slate-600 dark:text-slate-300 font-medium">
                                   {po.appointmentDate || '-'}
                                 </span>
                               </div>
                               {isPickupToday && (
                                 <div className="mt-1">
-                                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-600 text-white font-extrabold text-[10px] animate-pulse shadow-xs">
+                                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-600 text-white font-semibold text-xs shadow-xs">
                                     <Truck className="w-3 h-3" />
                                     <span>PICKUP TODAY SIGNAL</span>
                                   </span>
@@ -4846,61 +4832,61 @@ export default function App() {
                               )}
                             </td>
 
-                            <td className="py-3 px-4 font-mono whitespace-nowrap">
+                            <td className="py-1.5 px-2.5 font-mono whitespace-nowrap">
                               <div>{po.noOfBoxes} Boxes</div>
-                              <div className="text-[11px] text-slate-500">
+                              <div className="text-xs text-slate-500">
                                 {po.boxDimensions || '-'}
                               </div>
                             </td>
-                            <td className="py-3 px-4 whitespace-nowrap font-semibold">
+                            <td className="py-1.5 px-2.5 whitespace-nowrap font-semibold">
                               {po.logisticsPortal || '-'}
                             </td>
-                            <td className="py-3 px-4 font-mono whitespace-nowrap">
+                            <td className="py-1.5 px-2.5 font-mono whitespace-nowrap">
                               {po.pickupTrackingId || '-'}
                             </td>
-                            <td className="py-3 px-4 font-mono text-[11px] whitespace-nowrap">
+                            <td className="py-1.5 px-2.5 font-mono text-xs whitespace-nowrap">
                               <div>PUC: {po.puc || '-'} · ASN: {po.asn || '-'}</div>
                               <div className="text-slate-500">Bag: {po.clearBagNo || '-'}</div>
                             </td>
-                            <td className="py-3 px-4 whitespace-nowrap">
+                            <td className="py-1.5 px-2.5 whitespace-nowrap">
                               {isOrderGrn(po) ? (
                                 <div className="space-y-1">
-                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold text-[11px]">
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold text-xs">
                                     <CheckCircle2 className="w-3.5 h-3.5" />
                                     <span>Delivered (GRN)</span>
                                   </span>
                                   <button
                                     type="button"
                                     onClick={() => setActiveTab('GRN')}
-                                    className="block text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold hover:underline cursor-pointer"
+                                    className="block text-xs text-emerald-600 dark:text-emerald-400 font-semibold hover:underline cursor-pointer"
                                   >
                                     View in GRN →
                                   </button>
                                 </div>
                               ) : isOrderRto(po) ? (
                                 <div className="space-y-1">
-                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-500/15 text-rose-600 dark:text-rose-400 font-bold text-[11px]">
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-500/15 text-rose-600 dark:text-rose-400 font-bold text-xs">
                                     <RotateCcw className="w-3.5 h-3.5" />
                                     <span>RTO (Returned)</span>
                                   </span>
                                   <button
                                     type="button"
                                     onClick={() => setActiveTab('RTO_TRACKER')}
-                                    className="block text-[10px] text-rose-600 dark:text-rose-400 font-semibold hover:underline cursor-pointer"
+                                    className="block text-xs text-rose-600 dark:text-rose-400 font-semibold hover:underline cursor-pointer"
                                   >
                                     View in RTO →
                                   </button>
                                 </div>
                               ) : po.pickupStatus === 'YES' ? (
                                 <div className="space-y-1">
-                                  <span className="px-2 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 font-bold text-[11px] block text-center">
+                                  <span className="px-2 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 font-bold text-xs block text-center">
                                     In Transit
                                   </span>
                                   {canUserManageLogistics && (
                                     <button
                                       type="button"
                                       onClick={() => handleQuickShiftToGrn(po)}
-                                      className="w-full px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold cursor-pointer flex items-center justify-center gap-1 shadow-xs active:scale-95"
+                                      className="w-full px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold cursor-pointer flex items-center justify-center gap-1 shadow-xs active:scale-95"
                                       title="Mark Delivered & Shift to GRN"
                                     >
                                       <PackageCheck className="w-3 h-3" />
@@ -4918,7 +4904,7 @@ export default function App() {
                                     Mark Pickup: YES
                                   </button>
                                   {shipStatus.isToday && (
-                                    <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1 animate-pulse">
+                                    <div className="text-xs text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1">
                                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                                       <span>Pickup Scheduled Today</span>
                                     </div>
@@ -4928,7 +4914,7 @@ export default function App() {
                                 <div>
                                   <span className="text-slate-400">NO</span>
                                   {shipStatus.isToday && (
-                                    <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1 animate-pulse">
+                                    <div className="text-xs text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1">
                                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                                       <span>Pickup Scheduled Today</span>
                                     </div>
@@ -4936,7 +4922,7 @@ export default function App() {
                                 </div>
                               )}
                             </td>
-                            <td className="py-3 px-4 text-right whitespace-nowrap">
+                            <td className="py-1.5 px-2.5 text-right whitespace-nowrap">
                               <div className="inline-flex items-center gap-1.5">
                                 {canUserManageLogistics && !isOrderGrn(po) && (
                                   <button
@@ -5033,7 +5019,7 @@ export default function App() {
         {/* TAB 1C: PRINT VERIFICATION TEAM */}
         {activeTab === 'PRINT_TEAM' && (
           <div
-            className={`rounded-xl border overflow-hidden ${
+            className={`rounded-lg border overflow-hidden ${
               darkMode
                 ? 'bg-slate-900 border-slate-800'
                 : isGrey
@@ -5084,7 +5070,7 @@ export default function App() {
             ) : (
               <>
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse text-xs">
+                  <table className="w-full text-left border-collapse text-[13px]">
                     <thead>
                       <tr
                         className={`border-b font-semibold ${
@@ -5093,14 +5079,14 @@ export default function App() {
                             : 'bg-slate-50 border-slate-200 text-slate-600'
                         }`}
                       >
-                        <th className="py-3 px-4 whitespace-nowrap">PO Number</th>
-                        <th className="py-3 px-4 whitespace-nowrap">Warehouse</th>
-                        <th className="py-3 px-4 whitespace-nowrap">Item ID &amp; Name</th>
-                        <th className="py-3 px-4 text-right whitespace-nowrap">Total Qty</th>
-                        <th className="py-3 px-4 whitespace-nowrap">Document Verification Checklist</th>
-                        <th className="py-3 px-4 whitespace-nowrap">Print Verified Status</th>
-                        <th className="py-3 px-4 whitespace-nowrap">Print Documents (PDF / Excel)</th>
-                        <th className="py-3 px-4 text-right whitespace-nowrap">Actions</th>
+                        <th className="py-1.5 px-2.5 whitespace-nowrap">PO Number</th>
+                        <th className="py-1.5 px-2.5 whitespace-nowrap">Warehouse</th>
+                        <th className="py-1.5 px-2.5 whitespace-nowrap">Item ID &amp; Name</th>
+                        <th className="py-1.5 px-2.5 text-right whitespace-nowrap">Total Qty</th>
+                        <th className="py-1.5 px-2.5 whitespace-nowrap">Document Verification Checklist</th>
+                        <th className="py-1.5 px-2.5 whitespace-nowrap">Print Verified Status</th>
+                        <th className="py-1.5 px-2.5 whitespace-nowrap">Print Documents (PDF / Excel)</th>
+                        <th className="py-1.5 px-2.5 text-right whitespace-nowrap">Actions</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -5124,7 +5110,7 @@ export default function App() {
                                   : 'hover:bg-slate-50/80 dark:hover:bg-slate-800/40'
                               }`}
                             >
-                              <td className="py-3 px-4 font-mono whitespace-nowrap">
+                              <td className="py-1.5 px-2.5 font-mono whitespace-nowrap">
                                 <button
                                   type="button"
                                   onClick={() => setSelectedPoForDetails(po)}
@@ -5133,33 +5119,33 @@ export default function App() {
                                 >
                                   {po.poNumber}
                                 </button>
-                                <div className="text-[10px] text-slate-400 font-sans">
+                                <div className="text-xs text-slate-400 font-sans">
                                   Stage: {po.workflowStage}
                                 </div>
                               </td>
-                              <td className="py-3 px-4 whitespace-nowrap font-medium">
+                              <td className="py-1.5 px-2.5 whitespace-nowrap font-medium">
                                 {po.warehouseName}
                               </td>
-                              <td className="py-3 px-4 min-w-[180px]">
-                                <div className="font-mono text-[11px] text-slate-500">{po.itemId}</div>
+                              <td className="py-1.5 px-2.5 min-w-[180px]">
+                                <div className="font-mono text-xs text-slate-500">{po.itemId}</div>
                                 <div className="font-medium truncate max-w-[200px]">{po.itemName}</div>
                               </td>
-                              <td className="py-3 px-4 text-right font-mono font-bold tabular-nums">
+                              <td className="py-1.5 px-2.5 text-right font-mono font-bold tabular-nums">
                                 {po.totalQty}
                               </td>
 
                               {/* Document Verification Checklist: Challan, Invoice, PO Copy */}
-                              <td className="py-3 px-4 whitespace-nowrap">
+                              <td className="py-1.5 px-2.5 whitespace-nowrap">
                                 <div className="flex flex-col gap-1.5 min-w-[170px]">
                                   <div className="flex items-center justify-between gap-1 pb-1 border-b border-slate-200 dark:border-slate-800">
-                                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                                    <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
                                       {isAllVerified ? '3 of 3 Verified' : `${(isDcOk ? 1 : 0) + (isInvOk ? 1 : 0) + (isPoCopyOk ? 1 : 0)} of 3 Checked`}
                                     </span>
                                     {!isLockedArchive && canUserVerifyPrint && (
                                       <button
                                         type="button"
                                         onClick={() => handleToggleAllDocs(po, !isAllVerified)}
-                                        className={`text-[10px] font-bold px-1.5 py-0.5 rounded cursor-pointer transition-colors ${
+                                        className={`text-xs font-bold px-1.5 py-0.5 rounded cursor-pointer transition-colors ${
                                           isAllVerified
                                             ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 hover:bg-amber-500/25'
                                             : 'bg-emerald-600 text-white hover:bg-emerald-500 shadow-xs'
@@ -5175,7 +5161,7 @@ export default function App() {
                                     type="button"
                                     disabled={isLockedArchive || !canUserVerifyPrint}
                                     onClick={() => handleToggleDocVerify(po, 'dc')}
-                                    className={`px-2 py-1 rounded text-[11px] font-semibold flex items-center gap-1.5 transition-colors text-left ${
+                                    className={`px-2 py-1 rounded text-xs font-semibold flex items-center gap-1.5 transition-colors text-left ${
                                       isLockedArchive || !canUserVerifyPrint ? 'cursor-default opacity-85' : 'cursor-pointer'
                                     } ${
                                       isDcOk
@@ -5196,7 +5182,7 @@ export default function App() {
                                     type="button"
                                     disabled={isLockedArchive || !canUserVerifyPrint}
                                     onClick={() => handleToggleDocVerify(po, 'invoice')}
-                                    className={`px-2 py-1 rounded text-[11px] font-semibold flex items-center gap-1.5 transition-colors text-left ${
+                                    className={`px-2 py-1 rounded text-xs font-semibold flex items-center gap-1.5 transition-colors text-left ${
                                       isLockedArchive || !canUserVerifyPrint ? 'cursor-default opacity-85' : 'cursor-pointer'
                                     } ${
                                       isInvOk
@@ -5217,7 +5203,7 @@ export default function App() {
                                     type="button"
                                     disabled={isLockedArchive || !canUserVerifyPrint}
                                     onClick={() => handleToggleDocVerify(po, 'poCopy')}
-                                    className={`px-2 py-1 rounded text-[11px] font-semibold flex items-center gap-1.5 transition-colors text-left ${
+                                    className={`px-2 py-1 rounded text-xs font-semibold flex items-center gap-1.5 transition-colors text-left ${
                                       isLockedArchive || !canUserVerifyPrint ? 'cursor-default opacity-85' : 'cursor-pointer'
                                     } ${
                                       isPoCopyOk
@@ -5237,25 +5223,25 @@ export default function App() {
                               </td>
 
                               {/* Overall Print Verified Status */}
-                              <td className="py-3 px-4 whitespace-nowrap">
+                              <td className="py-1.5 px-2.5 whitespace-nowrap">
                                 {isAllVerified ? (
-                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold text-[11px]">
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold text-xs">
                                     <CheckCircle2 className="w-3.5 h-3.5" />
                                     <span>VERIFIED (YES)</span>
                                   </span>
                                 ) : (
-                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 font-bold text-[11px]">
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 font-bold text-xs">
                                     <XCircle className="w-3.5 h-3.5" />
                                     <span>PENDING (NO)</span>
                                   </span>
                                 )}
-                                <div className="text-[10px] text-slate-400 mt-1">
+                                <div className="text-xs text-slate-400 mt-1">
                                   {po.printVerifiedBy ? `By: ${po.printVerifiedBy}` : 'Pending Check'}
                                 </div>
                               </td>
 
                               {/* Print Documents (Challan, Invoice, PO Copy) */}
-                              <td className="py-3 px-4 whitespace-nowrap">
+                              <td className="py-1.5 px-2.5 whitespace-nowrap">
                                 <div className="flex flex-wrap items-center gap-1.5">
                                   <button
                                     type="button"
@@ -5290,7 +5276,7 @@ export default function App() {
                               </td>
 
                               {/* Actions */}
-                              <td className="py-3 px-4 text-right whitespace-nowrap">
+                              <td className="py-1.5 px-2.5 text-right whitespace-nowrap">
                                 <div className="inline-flex items-center gap-1.5">
                                   {canUserVerifyPrint && !(isAllVerified && (isOrderGrn(po) || isOrderRto(po))) && (
                                     <button
@@ -5313,7 +5299,7 @@ export default function App() {
                                     </button>
                                   )}
                                   {isAllVerified && (isOrderGrn(po) || isOrderRto(po)) && (
-                                    <span className="px-2 py-1 rounded-lg bg-slate-500/10 text-slate-500 dark:text-slate-400 text-[11px] font-semibold">
+                                    <span className="px-2 py-1 rounded-lg bg-slate-500/10 text-slate-500 dark:text-slate-400 text-xs font-semibold">
                                       {isOrderRto(po) ? 'Archived (RTO)' : 'Archived (GRN)'}
                                     </span>
                                   )}
@@ -5352,7 +5338,7 @@ export default function App() {
         {/* TAB 2: IN TRANSIT (FULL ACCESS FOR BACKOFFICE, ADMIN & PERMITTED STAFF) */}
         {activeTab === 'IN_TRANSIT' && (
           <div
-            className={`rounded-xl border overflow-hidden ${
+            className={`rounded-lg border overflow-hidden ${
               darkMode
                 ? 'bg-slate-900 border-slate-800'
                 : isGrey
@@ -5370,7 +5356,7 @@ export default function App() {
             ) : (
               <>
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse text-xs">
+                  <table className="w-full text-left border-collapse text-[13px]">
                     <thead>
                       <tr
                         className={`border-b font-semibold ${
@@ -5379,18 +5365,18 @@ export default function App() {
                             : 'bg-slate-50 border-slate-200 text-slate-600'
                         }`}
                       >
-                        <th className="py-3 px-4 whitespace-nowrap">PO Number & Expiry</th>
-                        <th className="py-3 px-4 whitespace-nowrap">Warehouse</th>
-                        <th className="py-3 px-4 whitespace-nowrap">Item ID & Name</th>
-                        <th className="py-3 px-4 text-right whitespace-nowrap">Total Qty</th>
-                        <th className="py-3 px-4 whitespace-nowrap">Invoice & Ship Date</th>
-                        <th className="py-3 px-4 whitespace-nowrap">Appointment ID / Date</th>
-                        <th className="py-3 px-4 whitespace-nowrap">Boxes & Dimensions</th>
-                        <th className="py-3 px-4 whitespace-nowrap">Logistics & Tracking</th>
-                        <th className="py-3 px-4 whitespace-nowrap">PUC / ASN / Bag</th>
-                        <th className="py-3 px-4 whitespace-nowrap">Updated By</th>
-                        <th className="py-3 px-4 whitespace-nowrap">Inward / DN Actions</th>
-                        <th className="py-3 px-4 text-right whitespace-nowrap">
+                        <th className="py-1.5 px-2.5 whitespace-nowrap">PO Number & Expiry</th>
+                        <th className="py-1.5 px-2.5 whitespace-nowrap">Warehouse</th>
+                        <th className="py-1.5 px-2.5 whitespace-nowrap">Item ID & Name</th>
+                        <th className="py-1.5 px-2.5 text-right whitespace-nowrap">Total Qty</th>
+                        <th className="py-1.5 px-2.5 whitespace-nowrap">Invoice & Ship Date</th>
+                        <th className="py-1.5 px-2.5 whitespace-nowrap">Appointment ID / Date</th>
+                        <th className="py-1.5 px-2.5 whitespace-nowrap">Boxes & Dimensions</th>
+                        <th className="py-1.5 px-2.5 whitespace-nowrap">Logistics & Tracking</th>
+                        <th className="py-1.5 px-2.5 whitespace-nowrap">PUC / ASN / Bag</th>
+                        <th className="py-1.5 px-2.5 whitespace-nowrap">Updated By</th>
+                        <th className="py-1.5 px-2.5 whitespace-nowrap">Inward / DN Actions</th>
+                        <th className="py-1.5 px-2.5 text-right whitespace-nowrap">
                           Backoffice & Admin Controls
                         </th>
                       </tr>
@@ -5407,17 +5393,17 @@ export default function App() {
                           key={po.id}
                           className={`transition-colors ${
                             expiryInfo.isExpired
-                              ? 'bg-red-500/10 hover:bg-red-500/15 border-l-4 border-l-red-500'
+                              ? 'bg-red-500/10 hover:bg-red-500/15'
                               : aptStatus.isToday
-                              ? 'bg-amber-500/10 hover:bg-amber-500/15 border-l-4 border-l-amber-500'
+                              ? 'bg-amber-500/10 hover:bg-amber-500/15'
                               : shipStatus.isToday
-                              ? 'bg-emerald-500/10 hover:bg-emerald-500/15 border-l-4 border-l-emerald-500'
+                              ? 'bg-emerald-500/10 hover:bg-emerald-500/15'
                               : expiryInfo.isExpiringSoon
                               ? 'bg-amber-500/5 hover:bg-amber-500/10'
                               : 'hover:bg-slate-50/80 dark:hover:bg-slate-800/40'
                           }`}
                         >
-                          <td className="py-3 px-4 font-mono whitespace-nowrap">
+                          <td className="py-1.5 px-2.5 font-mono whitespace-nowrap">
                             <div className="font-bold">
                               <button
                                 type="button"
@@ -5428,17 +5414,17 @@ export default function App() {
                                 {po.poNumber}
                               </button>
                             </div>
-                            <div className="text-[11px] text-slate-500">
+                            <div className="text-xs text-slate-500">
                               Ord: {po.orderDate}
                             </div>
                             {po.poExpiryDate && (
-                              <div className="mt-1 flex items-center gap-1">
+                              <div className="mt-0.5 flex items-center gap-1">
                                 <span
-                                  className={`text-[10px] font-bold px-1.5 py-0.5 rounded flex items-center gap-1 ${
+                                  className={`text-xs font-bold px-1.5 py-0.5 rounded flex items-center gap-1 ${
                                     expiryInfo.isExpired
-                                      ? 'bg-red-600 text-white font-extrabold animate-pulse'
+                                      ? 'bg-red-600 text-white font-semibold'
                                       : expiryInfo.isExpiringToday
-                                      ? 'bg-red-500 text-white font-extrabold animate-pulse'
+                                      ? 'bg-red-500 text-white font-semibold'
                                       : expiryInfo.isExpiringSoon
                                       ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300'
                                       : 'text-slate-500'
@@ -5462,24 +5448,24 @@ export default function App() {
                               </div>
                             )}
                           </td>
-                          <td className="py-3 px-4 whitespace-nowrap font-medium">
+                          <td className="py-1.5 px-2.5 whitespace-nowrap font-medium">
                             {po.warehouseName}
                           </td>
-                          <td className="py-3 px-4 min-w-[200px]">
-                            <div className="font-mono text-[11px] text-slate-500">
+                          <td className="py-1.5 px-2.5 min-w-[200px]">
+                            <div className="font-mono text-xs text-slate-500">
                               {po.itemId}
                             </div>
                             <div className="font-medium truncate max-w-[220px]">
                               {po.itemName}
                             </div>
                           </td>
-                          <td className="py-3 px-4 text-right font-mono font-semibold tabular-nums">
+                          <td className="py-1.5 px-2.5 text-right font-mono font-semibold tabular-nums">
                             {po.totalQty}
                           </td>
-                          <td className="py-3 px-4 font-mono whitespace-nowrap">
+                          <td className="py-1.5 px-2.5 font-mono whitespace-nowrap">
                             <div>{po.invoiceNo || '-'}</div>
                             <div
-                              className={`text-[11px] ${
+                              className={`text-xs ${
                                 shipStatus.isToday
                                   ? 'font-bold text-emerald-600 dark:text-emerald-400 border-b-2 border-emerald-500 pb-0.5 inline-block bg-emerald-500/10 px-1.5 py-0.5 rounded shadow-xs'
                                   : 'text-slate-500'
@@ -5490,8 +5476,8 @@ export default function App() {
                             {po.shipDate && (
                               <>
                                 {shipStatus.isToday && (
-                                  <div className="mt-1">
-                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-600 text-white font-extrabold text-[10px] animate-pulse shadow-xs">
+                                  <div className="mt-0.5">
+                                    <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-medium text-xs">
                                       <Truck className="w-3 h-3" />
                                       <span>SHIPMENT TODAY!</span>
                                     </span>
@@ -5499,7 +5485,7 @@ export default function App() {
                                 )}
                                 {shipStatus.isTomorrow && (
                                   <div className="mt-1">
-                                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400 font-bold text-[10px]">
+                                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400 font-bold text-xs">
                                       <Truck className="w-3 h-3" />
                                       <span>Tomorrow</span>
                                     </span>
@@ -5507,7 +5493,7 @@ export default function App() {
                                 )}
                                 {shipStatus.isPast && (
                                   <div className="mt-1">
-                                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 font-bold text-[10px]">
+                                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 font-bold text-xs">
                                       <AlertTriangle className="w-3 h-3" />
                                       <span>Shipment Due</span>
                                     </span>
@@ -5516,16 +5502,16 @@ export default function App() {
                               </>
                             )}
                           </td>
-                          <td className="py-3 px-4 font-mono whitespace-nowrap">
+                          <td className="py-1.5 px-2.5 font-mono whitespace-nowrap">
                             <div>{po.appointmentId || '-'}</div>
-                            <div className="text-[11px] text-slate-500">
+                            <div className="text-xs text-slate-500">
                               {po.appointmentDate || '-'}
                             </div>
                             {po.appointmentDate && (
                               <>
                                 {aptStatus.isToday && (
-                                  <div className="mt-1">
-                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500 text-white font-extrabold text-[10px] animate-pulse shadow-xs">
+                                  <div className="mt-0.5">
+                                    <span className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-400 font-medium text-xs">
                                       <Calendar className="w-3 h-3" />
                                       <span>APPOINTMENT TODAY!</span>
                                     </span>
@@ -5533,7 +5519,7 @@ export default function App() {
                                 )}
                                 {aptStatus.isTomorrow && (
                                   <div className="mt-1">
-                                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400 font-bold text-[10px]">
+                                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400 font-bold text-xs">
                                       <Calendar className="w-3 h-3" />
                                       <span>Tomorrow</span>
                                     </span>
@@ -5542,22 +5528,22 @@ export default function App() {
                               </>
                             )}
                           </td>
-                          <td className="py-3 px-4 font-mono whitespace-nowrap">
+                          <td className="py-1.5 px-2.5 font-mono whitespace-nowrap">
                             <div>{po.noOfBoxes} Boxes</div>
-                            <div className="text-[11px] text-slate-500">
+                            <div className="text-xs text-slate-500">
                               {po.boxDimensions || '-'}
                             </div>
                           </td>
-                          <td className="py-3 px-4 whitespace-nowrap">
+                          <td className="py-1.5 px-2.5 whitespace-nowrap">
                             <div className="font-medium">{po.logisticsPortal || '-'}</div>
-                            <div className="font-mono text-[11px] text-slate-500">
+                            <div className="font-mono text-xs text-slate-500">
                               {po.pickupTrackingId || '-'}
                             </div>
                             <div className="mt-1">
                               <select
                                 value={po.status || 'In Transit'}
                                 onChange={(e) => handleChangeInTransitStatus(po, e.target.value)}
-                                className={`text-[10px] font-bold rounded px-1.5 py-0.5 border cursor-pointer ${
+                                className={`text-xs font-bold rounded px-1.5 py-0.5 border cursor-pointer ${
                                   darkMode
                                     ? 'bg-slate-800 border-slate-700 text-slate-200'
                                     : isGrey
@@ -5576,17 +5562,17 @@ export default function App() {
                               </select>
                             </div>
                           </td>
-                          <td className="py-3 px-4 font-mono text-[11px] whitespace-nowrap">
+                          <td className="py-1.5 px-2.5 font-mono text-xs whitespace-nowrap">
                             <div>PUC: {po.puc || '-'} · ASN: {po.asn || '-'}</div>
                             <div className="text-slate-500">Bag: {po.clearBagNo || '-'}</div>
                           </td>
-                          <td className="py-3 px-4 whitespace-nowrap">
+                          <td className="py-1.5 px-2.5 whitespace-nowrap">
                             <div className="font-semibold">{po.updatedByName}</div>
-                            <div className="font-mono text-[11px] text-slate-500">
+                            <div className="font-mono text-xs text-slate-500">
                               ID: {po.updatedByEmpId}
                             </div>
                           </td>
-                          <td className="py-3 px-4 whitespace-nowrap">
+                          <td className="py-1.5 px-2.5 whitespace-nowrap">
                             <div className="flex flex-wrap items-center gap-1.5">
                               {canUserManageGrn && (
                                 <button
@@ -5618,7 +5604,7 @@ export default function App() {
                               )}
                             </div>
                           </td>
-                          <td className="py-3 px-4 text-right whitespace-nowrap">
+                          <td className="py-1.5 px-2.5 text-right whitespace-nowrap">
                             {canUserEditPo || canUserManageLogistics ? (
                               <div className="inline-flex items-center gap-1.5">
                                 <button
@@ -5705,7 +5691,7 @@ export default function App() {
         {/* TAB 3: GRN & INWARD */}
         {activeTab === 'GRN' && (
           <div
-            className={`rounded-xl border overflow-hidden ${
+            className={`rounded-lg border overflow-hidden ${
               darkMode
                 ? 'bg-slate-900 border-slate-800'
                 : isGrey
@@ -5723,7 +5709,7 @@ export default function App() {
             ) : (
               <>
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse text-xs">
+                  <table className="w-full text-left border-collapse text-[13px]">
                     <thead>
                       <tr
                         className={`border-b font-semibold ${
@@ -5732,17 +5718,17 @@ export default function App() {
                             : 'bg-slate-50 border-slate-200 text-slate-600'
                         }`}
                       >
-                        <th className="py-3 px-4 whitespace-nowrap">GRN Number</th>
-                        <th className="py-3 px-4 whitespace-nowrap">PO Number &amp; Date</th>
-                        <th className="py-3 px-4 whitespace-nowrap">Warehouse</th>
-                        <th className="py-3 px-4 whitespace-nowrap">Item ID &amp; Name</th>
-                        <th className="py-3 px-4 text-right whitespace-nowrap">Quantity (Shipped ➔ DN ➔ Accepted)</th>
-                        <th className="py-3 px-4 text-right whitespace-nowrap">GRN Value &amp; Net Payment (₹)</th>
-                        <th className="py-3 px-4 whitespace-nowrap">GRN Status</th>
-                        <th className="py-3 px-4 whitespace-nowrap">DN Present?</th>
-                        <th className="py-3 px-4 whitespace-nowrap">GRN DN Summary / Remarks</th>
-                        <th className="py-3 px-4 whitespace-nowrap">Updated By</th>
-                        <th className="py-3 px-4 text-right whitespace-nowrap">DN / GRN Actions</th>
+                        <th className="py-1.5 px-2.5 whitespace-nowrap">GRN Number</th>
+                        <th className="py-1.5 px-2.5 whitespace-nowrap">PO Number &amp; Date</th>
+                        <th className="py-1.5 px-2.5 whitespace-nowrap">Warehouse</th>
+                        <th className="py-1.5 px-2.5 whitespace-nowrap">Item ID &amp; Name</th>
+                        <th className="py-1.5 px-2.5 text-right whitespace-nowrap">Quantity (Shipped ➔ DN ➔ Accepted)</th>
+                        <th className="py-1.5 px-2.5 text-right whitespace-nowrap">GRN Value &amp; Net Payment (₹)</th>
+                        <th className="py-1.5 px-2.5 whitespace-nowrap">GRN Status</th>
+                        <th className="py-1.5 px-2.5 whitespace-nowrap">DN Present?</th>
+                        <th className="py-1.5 px-2.5 whitespace-nowrap">GRN DN Summary / Remarks</th>
+                        <th className="py-1.5 px-2.5 whitespace-nowrap">Updated By</th>
+                        <th className="py-1.5 px-2.5 text-right whitespace-nowrap">DN / GRN Actions</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -5760,15 +5746,15 @@ export default function App() {
                           key={po.id}
                           className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors"
                         >
-                          <td className="py-3 px-4 font-mono font-bold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
+                          <td className="py-1.5 px-2.5 font-mono font-bold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
                             {po.grnNumber || 'GRN-VERIFIED'}
                             {po.grnDate && (
-                              <div className="text-[10px] text-slate-400 font-normal">
+                              <div className="text-xs text-slate-400 font-normal">
                                 {po.grnDate}
                               </div>
                             )}
                           </td>
-                          <td className="py-3 px-4 font-mono whitespace-nowrap">
+                          <td className="py-1.5 px-2.5 font-mono whitespace-nowrap">
                             <div className="font-semibold">
                               <button
                                 type="button"
@@ -5779,27 +5765,27 @@ export default function App() {
                                 {po.poNumber}
                               </button>
                             </div>
-                            <div className="text-[11px] text-slate-500">{po.orderDate}</div>
+                            <div className="text-xs text-slate-500">{po.orderDate}</div>
                           </td>
-                          <td className="py-3 px-4 whitespace-nowrap font-medium">
+                          <td className="py-1.5 px-2.5 whitespace-nowrap font-medium">
                             {po.warehouseName}
                           </td>
-                          <td className="py-3 px-4 min-w-[190px]">
-                            <div className="font-mono text-[11px] text-orange-600 dark:text-orange-400 font-semibold">
+                          <td className="py-1.5 px-2.5 min-w-[190px]">
+                            <div className="font-mono text-xs text-orange-600 dark:text-orange-400 font-semibold">
                               {po.itemId}
                             </div>
                             <div className="font-medium truncate max-w-[210px]">{po.itemName}</div>
                           </td>
-                          <td className="py-3 px-4 text-right font-mono whitespace-nowrap">
+                          <td className="py-1.5 px-2.5 text-right font-mono whitespace-nowrap">
                             {po.hasDn && dnQty > 0 ? (
                               <div>
                                 <div className="font-bold text-emerald-600 dark:text-emerald-400 text-xs">
                                   {acceptedQty} Accepted in GRN
                                 </div>
-                                <div className="text-[11px] text-red-500 font-bold">
+                                <div className="text-xs text-red-500 font-bold">
                                   -{dnQty} DN / Shortage
                                 </div>
-                                <div className="text-[10px] text-slate-400">
+                                <div className="text-xs text-slate-400">
                                   ({po.totalQty} Shipped)
                                 </div>
                               </div>
@@ -5808,22 +5794,22 @@ export default function App() {
                                 <div className="font-bold text-slate-900 dark:text-slate-100 text-xs">
                                   {po.totalQty} units
                                 </div>
-                                <div className="text-[10px] text-emerald-500 font-medium">
+                                <div className="text-xs text-emerald-500 font-medium">
                                   Full Accepted
                                 </div>
                               </div>
                             )}
                           </td>
-                          <td className="py-3 px-4 text-right font-mono whitespace-nowrap">
+                          <td className="py-1.5 px-2.5 text-right font-mono whitespace-nowrap">
                             {po.hasDn && (po.dnAmount || 0) > 0 ? (
                               <div>
-                                <div className="font-extrabold text-emerald-600 dark:text-emerald-400 text-xs">
+                                <div className="font-semibold text-emerald-600 dark:text-emerald-400 text-xs">
                                   {formatINR(paymentInfo.totalAmount)} Net
                                 </div>
-                                <div className="text-[11px] text-red-500 font-bold">
+                                <div className="text-xs text-red-500 font-bold">
                                   -{formatINR(po.dnAmount || 0)} Decreased
                                 </div>
-                                <div className="text-[10px] text-slate-400 line-through">
+                                <div className="text-xs text-slate-400 line-through">
                                   {formatINR(po.originalAmount || (paymentInfo.totalAmount + (po.dnAmount || 0)))}
                                 </div>
                               </div>
@@ -5833,8 +5819,8 @@ export default function App() {
                               </div>
                             )}
                           </td>
-                          <td className="py-3 px-4 whitespace-nowrap font-medium">
-                            <span className={`px-2 py-0.5 rounded text-[11px] font-semibold ${
+                          <td className="py-1.5 px-2.5 whitespace-nowrap font-medium">
+                            <span className={`px-2 py-0.5 rounded text-xs font-semibold ${
                               po.status.includes('DN')
                                 ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
                                 : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
@@ -5842,43 +5828,43 @@ export default function App() {
                               {po.status}
                             </span>
                           </td>
-                          <td className="py-3 px-4 whitespace-nowrap font-mono">
+                          <td className="py-1.5 px-2.5 whitespace-nowrap font-mono">
                             {po.hasDn ? (
                               <div className="space-y-1">
-                                <span className="px-2 py-0.5 rounded bg-red-500/15 text-red-600 dark:text-red-400 font-bold text-[11px] block text-center">
+                                <span className="px-2 py-0.5 rounded bg-red-500/15 text-red-600 dark:text-red-400 font-bold text-xs block text-center">
                                   YES (DN Raised)
                                 </span>
                                 {po.dnNumber && (
-                                  <span className="text-[10px] font-bold text-rose-600 dark:text-rose-400 block text-center">
+                                  <span className="text-xs font-bold text-rose-600 dark:text-rose-400 block text-center">
                                     {po.dnNumber}
                                   </span>
                                 )}
                                 <button
                                   type="button"
                                   onClick={() => setActiveTab('DN_TRACKER')}
-                                  className="text-[10px] text-orange-600 dark:text-orange-400 hover:underline cursor-pointer block text-center"
+                                  className="text-xs text-orange-600 dark:text-orange-400 hover:underline cursor-pointer block text-center"
                                 >
                                   View in DN Tracker &rarr;
                                 </button>
                               </div>
                             ) : (
-                              <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-semibold text-[11px]">
+                              <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-semibold text-xs">
                                 NO (Clean GRN)
                               </span>
                             )}
                           </td>
-                          <td className="py-3 px-4 max-w-[220px]">
+                          <td className="py-1.5 px-2.5 max-w-[220px]">
                             <div className="truncate text-xs" title={po.grnDnSummary}>
                               {po.grnDnSummary || 'No discrepancy noted'}
                             </div>
                           </td>
-                          <td className="py-3 px-4 whitespace-nowrap">
+                          <td className="py-1.5 px-2.5 whitespace-nowrap">
                             <div className="font-semibold">{po.updatedByName}</div>
-                            <div className="font-mono text-[11px] text-slate-500">
+                            <div className="font-mono text-xs text-slate-500">
                               ID: {po.updatedByEmpId}
                             </div>
                           </td>
-                          <td className="py-3 px-4 text-right whitespace-nowrap">
+                          <td className="py-1.5 px-2.5 text-right whitespace-nowrap">
                             <div className="inline-flex items-center gap-1.5">
                               {canUserManageGrn && (
                                 <button
@@ -5940,7 +5926,7 @@ export default function App() {
           <div className="space-y-6">
             {/* 1. Automatic GRN & Inward Discrepancy Products Feed in DN Tab */}
             <div
-              className={`rounded-xl border overflow-hidden ${
+              className={`rounded-lg border overflow-hidden ${
                 darkMode
                   ? 'bg-slate-900 border-slate-800'
                   : isGrey
@@ -5955,7 +5941,7 @@ export default function App() {
               ) : (
                 <>
                   <div className="overflow-x-auto">
-                    <table className="w-full text-left border-collapse text-xs">
+                    <table className="w-full text-left border-collapse text-[13px]">
                       <thead>
                         <tr
                           className={`border-b font-semibold ${
@@ -5964,15 +5950,15 @@ export default function App() {
                               : 'bg-slate-50 border-slate-200 text-slate-600'
                           }`}
                         >
-                          <th className="py-2.5 px-4 whitespace-nowrap">DN Number &amp; Date</th>
-                          <th className="py-2.5 px-4 whitespace-nowrap">GRN Number &amp; Date</th>
-                          <th className="py-2.5 px-4 whitespace-nowrap">PO Number &amp; Date</th>
-                          <th className="py-2.5 px-4 whitespace-nowrap">Facility / Warehouse</th>
-                          <th className="py-2.5 px-4 whitespace-nowrap">Discrepancy Product (SKU | Name)</th>
-                          <th className="py-2.5 px-4 text-right whitespace-nowrap">Quantity (Shipped ➔ DN ➔ Accepted)</th>
-                          <th className="py-2.5 px-4 text-right whitespace-nowrap">Price Decreased &amp; Net Payment</th>
-                          <th className="py-2.5 px-4 whitespace-nowrap">DN Remarks / Reason</th>
-                          <th className="py-2.5 px-4 text-right whitespace-nowrap">Actions</th>
+                          <th className="py-1.5 px-2.5 whitespace-nowrap">DN Number &amp; Date</th>
+                          <th className="py-1.5 px-2.5 whitespace-nowrap">GRN Number &amp; Date</th>
+                          <th className="py-1.5 px-2.5 whitespace-nowrap">PO Number &amp; Date</th>
+                          <th className="py-1.5 px-2.5 whitespace-nowrap">Facility / Warehouse</th>
+                          <th className="py-1.5 px-2.5 whitespace-nowrap">Discrepancy Product (SKU | Name)</th>
+                          <th className="py-1.5 px-2.5 text-right whitespace-nowrap">Quantity (Shipped ➔ DN ➔ Accepted)</th>
+                          <th className="py-1.5 px-2.5 text-right whitespace-nowrap">Price Decreased &amp; Net Payment</th>
+                          <th className="py-1.5 px-2.5 whitespace-nowrap">DN Remarks / Reason</th>
+                          <th className="py-1.5 px-2.5 text-right whitespace-nowrap">Actions</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -6003,19 +5989,19 @@ export default function App() {
                             key={po.id}
                             className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors"
                           >
-                            <td className="py-2.5 px-4 font-mono whitespace-nowrap">
+                            <td className="py-1.5 px-2.5 font-mono whitespace-nowrap">
                               <div className="font-bold text-rose-600 dark:text-rose-400">
                                 {displayDnNumber}
                               </div>
-                              <div className="text-[11px] text-slate-500">{displayDnDate}</div>
+                              <div className="text-xs text-slate-500">{displayDnDate}</div>
                             </td>
-                            <td className="py-2.5 px-4 font-mono whitespace-nowrap">
+                            <td className="py-1.5 px-2.5 font-mono whitespace-nowrap">
                               <div className="font-bold text-emerald-600 dark:text-emerald-400">
                                 {po.grnNumber || 'GRN-INWARD'}
                               </div>
-                              <div className="text-[11px] text-slate-500">{po.grnDate || po.shipDate || '-'}</div>
+                              <div className="text-xs text-slate-500">{po.grnDate || po.shipDate || '-'}</div>
                             </td>
-                            <td className="py-2.5 px-4 font-mono whitespace-nowrap">
+                            <td className="py-1.5 px-2.5 font-mono whitespace-nowrap">
                               <div className="font-bold">
                                 <button
                                   type="button"
@@ -6026,43 +6012,43 @@ export default function App() {
                                   {po.poNumber}
                                 </button>
                               </div>
-                              <div className="text-[11px] text-slate-500">Order: {po.orderDate}</div>
+                              <div className="text-xs text-slate-500">Order: {po.orderDate}</div>
                             </td>
-                            <td className="py-2.5 px-4 font-medium whitespace-nowrap">
+                            <td className="py-1.5 px-2.5 font-medium whitespace-nowrap">
                               {po.warehouseName}
                             </td>
-                            <td className="py-2.5 px-4 min-w-[200px]">
-                              <div className="font-mono text-[11px] text-orange-600 dark:text-orange-400 font-semibold">
+                            <td className="py-1.5 px-2.5 min-w-[200px]">
+                              <div className="font-mono text-xs text-orange-600 dark:text-orange-400 font-semibold">
                                 {po.itemId}
                               </div>
                               <div className="font-medium truncate max-w-[220px]">{po.itemName}</div>
                             </td>
-                            <td className="py-2.5 px-4 text-right font-mono whitespace-nowrap">
+                            <td className="py-1.5 px-2.5 text-right font-mono whitespace-nowrap">
                               <div className="font-bold text-emerald-600 dark:text-emerald-400 text-xs">
                                 {acceptedQty} Accepted in GRN
                               </div>
-                              <div className="text-[11px] text-red-500 font-bold">
+                              <div className="text-xs text-red-500 font-bold">
                                 -{dnQty} pcs DN / Shortage
                               </div>
-                              <div className="text-[10px] text-slate-400">
+                              <div className="text-xs text-slate-400">
                                 ({po.totalQty} Total Shipped)
                               </div>
                             </td>
-                            <td className="py-2.5 px-4 text-right font-mono whitespace-nowrap">
-                              <div className="font-extrabold text-emerald-600 dark:text-emerald-400 text-xs">
+                            <td className="py-1.5 px-2.5 text-right font-mono whitespace-nowrap">
+                              <div className="font-semibold text-emerald-600 dark:text-emerald-400 text-xs">
                                 {formatINR(paymentInfo.totalAmount)} Net Payment
                               </div>
-                              <div className="text-[11px] text-red-500 font-bold">
+                              <div className="text-xs text-red-500 font-bold">
                                 -{formatINR(po.dnAmount || 0)} Decreased
                               </div>
-                              <div className="text-[10px] text-slate-400 line-through">
+                              <div className="text-xs text-slate-400 line-through">
                                 {formatINR(po.originalAmount || (paymentInfo.totalAmount + (po.dnAmount || 0)))}
                               </div>
                             </td>
-                            <td className="py-2.5 px-4 max-w-[260px]">
+                            <td className="py-1.5 px-2.5 max-w-[260px]">
                               {selectedReason && (
                                 <div
-                                  className="mb-1 inline-block px-2 py-0.5 rounded text-[11px] font-bold bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/20"
+                                  className="mb-1 inline-block px-2 py-0.5 rounded text-xs font-bold bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/20"
                                   title={`Discrepancy / Rejection Reason: ${selectedReason}`}
                                 >
                                   {selectedReason}
@@ -6072,12 +6058,12 @@ export default function App() {
                                 {po.grnDnSummary || (selectedReason ? '' : 'Discrepancy noted during inward')}
                               </div>
                               <div className="mt-0.5">
-                                <span className="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                                <span className="inline-block px-2 py-0.5 rounded text-xs font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400">
                                   DN Price Deducted
                                 </span>
                               </div>
                             </td>
-                            <td className="py-2.5 px-4 text-right whitespace-nowrap">
+                            <td className="py-1.5 px-2.5 text-right whitespace-nowrap">
                               <div className="inline-flex items-center gap-1.5">
                                 <button
                                   type="button"
@@ -6130,7 +6116,7 @@ export default function App() {
         {/* TAB 4B: INSTAMART POC TEAM DIRECTORY (CONTACT NUMBERS & EMAIL IDS) */}
         {activeTab === 'POC_DIRECTORY' && (
           <div
-            className={`rounded-xl border overflow-hidden ${
+            className={`rounded-lg border overflow-hidden ${
               darkMode
                 ? 'bg-slate-900 border-slate-800'
                 : isGrey
@@ -6171,7 +6157,7 @@ export default function App() {
             ) : (
               <>
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse text-xs">
+                  <table className="w-full text-left border-collapse text-[13px]">
                     <thead>
                       <tr
                         className={`border-b font-semibold ${
@@ -6180,14 +6166,14 @@ export default function App() {
                             : 'bg-slate-50 border-slate-200 text-slate-600'
                         }`}
                       >
-                        <th className="py-3 px-4 whitespace-nowrap">Facility / Warehouse Name</th>
-                        <th className="py-3 px-4 whitespace-nowrap">City / Hub</th>
-                        <th className="py-3 px-4 whitespace-nowrap">POC Name</th>
-                        <th className="py-3 px-4 whitespace-nowrap">Role / Designation</th>
-                        <th className="py-3 px-4 whitespace-nowrap">Contact Number</th>
-                        <th className="py-3 px-4 whitespace-nowrap">Official Email ID</th>
-                        <th className="py-3 px-4 whitespace-nowrap">Updated By</th>
-                        <th className="py-3 px-4 text-right whitespace-nowrap">Actions</th>
+                        <th className="py-1.5 px-2.5 whitespace-nowrap">Facility / Warehouse Name</th>
+                        <th className="py-1.5 px-2.5 whitespace-nowrap">City / Hub</th>
+                        <th className="py-1.5 px-2.5 whitespace-nowrap">POC Name</th>
+                        <th className="py-1.5 px-2.5 whitespace-nowrap">Role / Designation</th>
+                        <th className="py-1.5 px-2.5 whitespace-nowrap">Contact Number</th>
+                        <th className="py-1.5 px-2.5 whitespace-nowrap">Official Email ID</th>
+                        <th className="py-1.5 px-2.5 whitespace-nowrap">Updated By</th>
+                        <th className="py-1.5 px-2.5 text-right whitespace-nowrap">Actions</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -6198,19 +6184,19 @@ export default function App() {
                         key={poc.id}
                         className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors"
                       >
-                        <td className="py-3 px-4 font-bold text-orange-600 dark:text-orange-400 whitespace-nowrap">
+                        <td className="py-1.5 px-2.5 font-bold text-orange-600 dark:text-orange-400 whitespace-nowrap">
                           {poc.facilityName}
                         </td>
-                        <td className="py-3 px-4 whitespace-nowrap">
+                        <td className="py-1.5 px-2.5 whitespace-nowrap">
                           {poc.cityOrHub || '-'}
                         </td>
-                        <td className="py-3 px-4 font-semibold whitespace-nowrap">
+                        <td className="py-1.5 px-2.5 font-semibold whitespace-nowrap">
                           {poc.pocName}
                         </td>
-                        <td className="py-3 px-4 whitespace-nowrap text-slate-500">
+                        <td className="py-1.5 px-2.5 whitespace-nowrap text-slate-500">
                           {poc.designation || 'Warehouse POC'}
                         </td>
-                        <td className="py-3 px-4 font-mono font-semibold whitespace-nowrap">
+                        <td className="py-1.5 px-2.5 font-mono font-semibold whitespace-nowrap">
                           {(() => {
                             const digits = (poc.contactNumber || '').replace(/\D/g, '');
                             const waNumber =
@@ -6233,7 +6219,7 @@ export default function App() {
                             );
                           })()}
                         </td>
-                        <td className="py-3 px-4 font-mono whitespace-nowrap">
+                        <td className="py-1.5 px-2.5 font-mono whitespace-nowrap">
                           {poc.emailId ? (
                             <a
                               href={`mailto:${poc.emailId}`}
@@ -6246,10 +6232,10 @@ export default function App() {
                             '-'
                           )}
                         </td>
-                        <td className="py-3 px-4 whitespace-nowrap text-slate-500">
+                        <td className="py-1.5 px-2.5 whitespace-nowrap text-slate-500">
                           {poc.updatedByName}
                         </td>
-                        <td className="py-3 px-4 text-right whitespace-nowrap">
+                        <td className="py-1.5 px-2.5 text-right whitespace-nowrap">
                           {(isAdmin || isBackoffice || canUserEditPo || canUserManageLogistics) && (
                             <div className="inline-flex items-center gap-1.5">
                               <button
@@ -6307,7 +6293,7 @@ export default function App() {
           <div className="space-y-6">
             {/* Admin Master Controller Panel */}
             <div
-              className={`rounded-xl border overflow-hidden ${
+              className={`rounded-lg border overflow-hidden ${
                 darkMode
                   ? 'bg-slate-900 border-slate-800'
                   : isGrey
@@ -6316,7 +6302,7 @@ export default function App() {
               }`}
             >
               <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse text-xs">
+                <table className="w-full text-left border-collapse text-[13px]">
                   <thead>
                     <tr
                       className={`border-b font-semibold ${
@@ -6325,14 +6311,14 @@ export default function App() {
                           : 'bg-slate-50 border-slate-200 text-slate-600'
                       }`}
                     >
-                      <th className="py-3 px-4 whitespace-nowrap">Staff Name & Email</th>
-                      <th className="py-3 px-4 whitespace-nowrap">Employee ID</th>
-                      <th className="py-3 px-4 whitespace-nowrap">Department Role (Admin Switch)</th>
-                      <th className="py-3 px-4 whitespace-nowrap">Portal Access Status</th>
-                      <th className="py-3 px-4">
+                      <th className="py-1.5 px-2.5 whitespace-nowrap">Staff Name & Email</th>
+                      <th className="py-1.5 px-2.5 whitespace-nowrap">Employee ID</th>
+                      <th className="py-1.5 px-2.5 whitespace-nowrap">Department Role (Admin Switch)</th>
+                      <th className="py-1.5 px-2.5 whitespace-nowrap">Portal Access Status</th>
+                      <th className="py-1.5 px-2.5">
                         Live Module & Backoffice Permissions (Click Badge to Toggle ON / OFF)
                       </th>
-                      <th className="py-3 px-4 text-right whitespace-nowrap">
+                      <th className="py-1.5 px-2.5 text-right whitespace-nowrap">
                         Admin Staff Controller
                       </th>
                     </tr>
@@ -6360,16 +6346,16 @@ export default function App() {
                           key={emp.uid}
                           className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors"
                         >
-                          <td className="py-3 px-4 whitespace-nowrap">
+                          <td className="py-1.5 px-2.5 whitespace-nowrap">
                             <div className="font-bold">{emp.employeeName}</div>
-                            <div className="font-mono text-[11px] text-slate-500">
+                            <div className="font-mono text-xs text-slate-500">
                               {emp.email || 'No email'}
                             </div>
                           </td>
-                          <td className="py-3 px-4 font-mono font-semibold text-orange-600 dark:text-orange-400 whitespace-nowrap">
+                          <td className="py-1.5 px-2.5 font-mono font-semibold text-orange-600 dark:text-orange-400 whitespace-nowrap">
                             {emp.employeeId}
                           </td>
-                          <td className="py-3 px-4 whitespace-nowrap">
+                          <td className="py-1.5 px-2.5 whitespace-nowrap">
                             {isAdmin ? (
                               <select
                                 value={emp.role}
@@ -6392,17 +6378,17 @@ export default function App() {
                                 <option value="warehouse">WAREHOUSE / GRN</option>
                               </select>
                             ) : (
-                              <span className="uppercase font-mono text-[11px] font-bold">
+                              <span className="uppercase font-mono text-xs font-bold">
                                 {emp.role}
                               </span>
                             )}
                           </td>
-                          <td className="py-3 px-4 whitespace-nowrap">
+                          <td className="py-1.5 px-2.5 whitespace-nowrap">
                             {isAdmin ? (
                               <button
                                 type="button"
                                 onClick={() => handleQuickToggleEmployeeStatus(emp)}
-                                className={`px-2.5 py-1 rounded-md font-bold text-[11px] inline-flex items-center gap-1 cursor-pointer ${
+                                className={`px-2.5 py-1 rounded-md font-bold text-xs inline-flex items-center gap-1 cursor-pointer ${
                                   emp.accessStatus === 'RESTRICTED'
                                     ? 'bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/30'
                                     : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
@@ -6422,16 +6408,16 @@ export default function App() {
                                 )}
                               </button>
                             ) : emp.accessStatus === 'RESTRICTED' ? (
-                              <span className="px-2 py-0.5 rounded bg-red-500/15 text-red-600 dark:text-red-400 font-bold text-[11px]">
+                              <span className="px-2 py-0.5 rounded bg-red-500/15 text-red-600 dark:text-red-400 font-bold text-xs">
                                 RESTRICTED
                               </span>
                             ) : (
-                              <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold text-[11px]">
+                              <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold text-xs">
                                 APPROVED
                               </span>
                             )}
                           </td>
-                          <td className="py-3 px-4 min-w-[340px]">
+                          <td className="py-1.5 px-2.5 min-w-[340px]">
                             <div className="flex flex-wrap gap-1.5">
                               {permButtons.map((pb) => {
                                 const active = Boolean(empPerms[pb.key]);
@@ -6443,7 +6429,7 @@ export default function App() {
                                     onClick={() =>
                                       handleQuickToggleEmployeePerm(emp, pb.key)
                                     }
-                                    className={`px-2 py-1 rounded-md text-[11px] font-semibold border transition-all flex items-center gap-1 ${
+                                    className={`px-2 py-1 rounded-md text-xs font-semibold border transition-all flex items-center gap-1 ${
                                       isAdmin ? 'cursor-pointer' : 'cursor-default'
                                     } ${
                                       active
@@ -6465,13 +6451,13 @@ export default function App() {
                               })}
                             </div>
                           </td>
-                          <td className="py-3 px-4 text-right whitespace-nowrap">
+                          <td className="py-1.5 px-2.5 text-right whitespace-nowrap">
                             {isAdmin ? (
                               <div className="inline-flex items-center gap-1.5">
                                 <button
                                   type="button"
                                   onClick={() => handleSetAllEmployeePerms(emp, true)}
-                                  className="px-2 py-1 rounded border border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[11px] font-semibold hover:bg-emerald-500/20 cursor-pointer"
+                                  className="px-2 py-1 rounded border border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-semibold hover:bg-emerald-500/20 cursor-pointer"
                                   title="Grant all module permissions to this employee"
                                 >
                                   Grant All
@@ -6479,7 +6465,7 @@ export default function App() {
                                 <button
                                   type="button"
                                   onClick={() => handleSetAllEmployeePerms(emp, false)}
-                                  className="px-2 py-1 rounded border border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400 text-[11px] font-semibold hover:bg-amber-500/20 cursor-pointer"
+                                  className="px-2 py-1 rounded border border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400 text-xs font-semibold hover:bg-amber-500/20 cursor-pointer"
                                   title="Revoke all module permissions from this employee"
                                 >
                                   Revoke All
@@ -6520,7 +6506,7 @@ export default function App() {
 
             {/* Activity & Audit Log Table */}
             <div
-              className={`rounded-xl border overflow-hidden ${
+              className={`rounded-lg border overflow-hidden ${
                 darkMode
                   ? 'bg-slate-900 border-slate-800'
                   : isGrey
@@ -6559,7 +6545,7 @@ export default function App() {
               ) : (
                 <>
                   <div className="overflow-x-auto">
-                    <table className="w-full text-left border-collapse text-xs">
+                    <table className="w-full text-left border-collapse text-[13px]">
                       <thead>
                         <tr
                           className={`border-b font-semibold ${
@@ -6568,13 +6554,13 @@ export default function App() {
                               : 'bg-slate-50 border-slate-200 text-slate-600'
                           }`}
                         >
-                          <th className="py-3 px-4 whitespace-nowrap">Employee Name</th>
-                          <th className="py-3 px-4 whitespace-nowrap">Employee ID</th>
-                          <th className="py-3 px-4 whitespace-nowrap">Team Role</th>
-                          <th className="py-3 px-4 whitespace-nowrap">Module</th>
-                          <th className="py-3 px-4 whitespace-nowrap">Action</th>
-                          <th className="py-3 px-4 whitespace-nowrap">Reference (PO / DN)</th>
-                          <th className="py-3 px-4">Audit Details</th>
+                          <th className="py-1.5 px-2.5 whitespace-nowrap">Employee Name</th>
+                          <th className="py-1.5 px-2.5 whitespace-nowrap">Employee ID</th>
+                          <th className="py-1.5 px-2.5 whitespace-nowrap">Team Role</th>
+                          <th className="py-1.5 px-2.5 whitespace-nowrap">Module</th>
+                          <th className="py-1.5 px-2.5 whitespace-nowrap">Action</th>
+                          <th className="py-1.5 px-2.5 whitespace-nowrap">Reference (PO / DN)</th>
+                          <th className="py-1.5 px-2.5">Audit Details</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -6585,25 +6571,25 @@ export default function App() {
                               key={log.id}
                               className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors"
                             >
-                              <td className="py-3 px-4 font-bold whitespace-nowrap">
+                              <td className="py-1.5 px-2.5 font-bold whitespace-nowrap">
                                 {log.employeeName}
                               </td>
-                              <td className="py-3 px-4 font-mono font-semibold text-orange-600 dark:text-orange-400 whitespace-nowrap">
+                              <td className="py-1.5 px-2.5 font-mono font-semibold text-orange-600 dark:text-orange-400 whitespace-nowrap">
                                 {log.employeeId}
                               </td>
-                              <td className="py-3 px-4 uppercase font-mono text-[11px] whitespace-nowrap">
+                              <td className="py-1.5 px-2.5 uppercase font-mono text-xs whitespace-nowrap">
                                 {log.employeeRole}
                               </td>
-                              <td className="py-3 px-4 font-mono text-[11px] whitespace-nowrap">
+                              <td className="py-1.5 px-2.5 font-mono text-xs whitespace-nowrap">
                                 {log.module}
                               </td>
-                              <td className="py-3 px-4 font-semibold whitespace-nowrap">
+                              <td className="py-1.5 px-2.5 font-semibold whitespace-nowrap">
                                 {log.action}
                               </td>
-                              <td className="py-3 px-4 font-mono whitespace-nowrap">
+                              <td className="py-1.5 px-2.5 font-mono whitespace-nowrap">
                                 {log.referenceNo}
                               </td>
-                              <td className="py-3 px-4 text-slate-600 dark:text-slate-300">
+                              <td className="py-1.5 px-2.5 text-slate-600 dark:text-slate-300">
                                 {log.details}
                               </td>
                             </tr>
@@ -6631,7 +6617,7 @@ export default function App() {
       {isPocModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
           <div
-            className={`w-full max-w-lg rounded-2xl border shadow-2xl overflow-hidden ${
+            className={`w-full max-w-lg rounded-lg border shadow-lg overflow-hidden ${
               darkMode
                 ? 'bg-slate-900 border-slate-800 text-slate-100'
                 : 'bg-white border-slate-200 text-slate-900'

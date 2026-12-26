@@ -234,7 +234,7 @@ export const GrnUpdateModal: React.FC<GrnUpdateModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 overflow-y-auto">
       <div
-        className={`w-full max-w-2xl rounded-2xl border shadow-2xl my-6 overflow-hidden ${
+        className={`w-full max-w-2xl rounded-lg border shadow-lg my-6 overflow-hidden ${
           darkMode
             ? 'bg-slate-900 border-slate-800 text-slate-100'
             : 'bg-white border-slate-200 text-slate-900'
@@ -303,7 +303,7 @@ export const GrnUpdateModal: React.FC<GrnUpdateModalProps> = ({
             </div>
             <div>
               <label className="block text-xs font-semibold mb-1">
-                GRN Inward Date * <span className="text-[11px] font-normal text-slate-400">(Payment Maturity Base)</span>
+                GRN Inward Date * <span className="text-xs font-normal text-slate-400">(Payment Maturity Base)</span>
               </label>
               <input
                 type="date"
@@ -330,7 +330,7 @@ export const GrnUpdateModal: React.FC<GrnUpdateModalProps> = ({
 
           {/* Discrepancy Note (DN) Section */}
           <div
-            className={`p-4 rounded-xl border transition-all ${
+            className={`p-4 rounded-lg border transition-all ${
               hasDn
                 ? darkMode
                   ? 'bg-amber-950/20 border-amber-500/40'
@@ -354,7 +354,7 @@ export const GrnUpdateModal: React.FC<GrnUpdateModalProps> = ({
                 </span>
               </label>
               {hasDn && (
-                <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-600 dark:text-amber-400">
+                <span className="px-2 py-0.5 rounded text-xs font-bold uppercase tracking-wider bg-amber-500/20 text-amber-600 dark:text-amber-400">
                   DN Deduct Mode Active
                 </span>
               )}
@@ -406,8 +406,8 @@ export const GrnUpdateModal: React.FC<GrnUpdateModalProps> = ({
                       Specify DN Quantity by Product Line Items:
                     </label>
                     <div className="border rounded-lg overflow-hidden dark:border-slate-800">
-                      <table className="w-full text-xs text-left">
-                        <thead className="bg-slate-100 dark:bg-slate-800 text-[11px] font-semibold text-slate-600 dark:text-slate-400">
+                      <table className="w-full text-[13px] text-left">
+                        <thead className="bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-400">
                           <tr>
                             <th className="py-2 px-3">Product SKU & Name</th>
                             <th className="py-2 px-2 text-right">Shipped Qty</th>
@@ -422,7 +422,7 @@ export const GrnUpdateModal: React.FC<GrnUpdateModalProps> = ({
                             return (
                               <tr key={idx} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
                                 <td className="py-2 px-3">
-                                  <div className="font-mono text-[10px] text-orange-600 dark:text-orange-400 font-semibold">
+                                  <div className="font-mono text-xs text-orange-600 dark:text-orange-400 font-semibold">
                                     {item.itemId || 'N/A'}
                                   </div>
                                   <div className="font-medium text-xs truncate max-w-[200px]">
@@ -457,20 +457,20 @@ export const GrnUpdateModal: React.FC<GrnUpdateModalProps> = ({
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-white/60 dark:bg-slate-800/40 p-3 rounded-lg border border-slate-200 dark:border-slate-800">
                     <div>
-                      <span className="text-[11px] text-slate-500 block">Product Item</span>
+                      <span className="text-xs text-slate-500 block">Product Item</span>
                       <div className="font-mono font-semibold text-xs text-orange-600 dark:text-orange-400 truncate">
                         {po.itemId}
                       </div>
                       <div className="font-medium text-xs truncate">{po.itemName}</div>
                     </div>
                     <div>
-                      <span className="text-[11px] text-slate-500 block">Total Shipped Qty</span>
+                      <span className="text-xs text-slate-500 block">Total Shipped Qty</span>
                       <div className="font-mono font-bold text-sm text-slate-800 dark:text-slate-100">
                         {po.totalQty} units
                       </div>
                     </div>
                     <div>
-                      <label className="text-[11px] font-bold text-red-600 dark:text-red-400 block mb-0.5">
+                      <label className="text-xs font-bold text-red-600 dark:text-red-400 block mb-0.5">
                         DN Discrepancy Qty *
                       </label>
                       <input
@@ -486,9 +486,9 @@ export const GrnUpdateModal: React.FC<GrnUpdateModalProps> = ({
                 )}
 
                 {/* Price Decrement & Net Payment Adjustment */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3 rounded-xl bg-slate-100/80 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3 rounded-lg bg-slate-100/80 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
                   <div>
-                    <label className="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-0.5">
+                    <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-0.5">
                       Original PO Price (₹)
                     </label>
                     <input
@@ -509,10 +509,10 @@ export const GrnUpdateModal: React.FC<GrnUpdateModalProps> = ({
 
                   <div>
                     <div className="flex items-center justify-between mb-0.5">
-                      <label className="text-[11px] font-bold text-red-600 dark:text-red-400">
+                      <label className="text-xs font-bold text-red-600 dark:text-red-400">
                         DN Price Decreased (-₹)
                       </label>
-                      <span className="text-[10px] text-slate-400 font-mono">
+                      <span className="text-xs text-slate-400 font-mono">
                         (@{formatINR(unitPrice)}/pc)
                       </span>
                     </div>
@@ -528,7 +528,7 @@ export const GrnUpdateModal: React.FC<GrnUpdateModalProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-emerald-600 dark:text-emerald-400 mb-0.5">
+                    <label className="block text-xs font-bold text-emerald-600 dark:text-emerald-400 mb-0.5">
                       Net GRN &amp; Payable (₹)
                     </label>
                     <div className="h-9 px-3 rounded-lg border border-emerald-500/30 bg-emerald-500/10 flex items-center font-mono font-bold text-sm text-emerald-600 dark:text-emerald-400">
@@ -539,12 +539,12 @@ export const GrnUpdateModal: React.FC<GrnUpdateModalProps> = ({
 
                 {/* 3-Step Flow Reconciliation Preview Card */}
                 <div
-                  className={`p-3.5 rounded-xl border flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 text-xs ${
+                  className={`p-3.5 rounded-lg border flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 text-xs ${
                     darkMode ? 'bg-slate-950 border-slate-800' : 'bg-white border-amber-200'
                   }`}
                 >
                   <div className="flex-1 space-y-0.5">
-                    <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block">
+                    <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block">
                       1. Shipped / Invoiced
                     </span>
                     <div className="font-mono font-bold text-slate-800 dark:text-slate-200">
@@ -557,7 +557,7 @@ export const GrnUpdateModal: React.FC<GrnUpdateModalProps> = ({
                   </div>
 
                   <div className="flex-1 space-y-0.5 bg-red-500/10 p-2 rounded-lg border border-red-500/20">
-                    <span className="text-[10px] font-bold text-red-500 uppercase tracking-wider block">
+                    <span className="text-xs font-bold text-red-500 uppercase tracking-wider block">
                       2. DN Decreased (Deducted)
                     </span>
                     <div className="font-mono font-bold text-red-600 dark:text-red-400">
@@ -570,10 +570,10 @@ export const GrnUpdateModal: React.FC<GrnUpdateModalProps> = ({
                   </div>
 
                   <div className="flex-1 space-y-0.5 bg-emerald-500/10 p-2 rounded-lg border border-emerald-500/20">
-                    <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider block">
+                    <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider block">
                       3. Accepted GRN &amp; Payment
                     </span>
-                    <div className="font-mono font-extrabold text-emerald-600 dark:text-emerald-400">
+                    <div className="font-mono font-semibold text-emerald-600 dark:text-emerald-400">
                       {acceptedQty} pcs · {formatINR(netPayableAmount)}
                     </div>
                   </div>
@@ -590,7 +590,7 @@ export const GrnUpdateModal: React.FC<GrnUpdateModalProps> = ({
                     />
                     <span>Automatically record this product in Instamart DN Tracker with GRN Number</span>
                   </label>
-                  <span className="text-[10px] text-orange-500 font-mono font-semibold">
+                  <span className="text-xs text-orange-500 font-mono font-semibold">
                     {dnNumber || `DN-${grnNumber || po.poNumber}`}
                   </span>
                 </div>

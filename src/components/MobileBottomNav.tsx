@@ -102,10 +102,10 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
             className="flex flex-col items-center justify-center flex-1 py-1 px-1 group cursor-pointer"
             title="Create New Purchase Order"
           >
-            <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-orange-600 to-amber-500 text-white flex items-center justify-center shadow-md shadow-orange-500/30 group-active:scale-95 transition-transform">
+            <div className="w-9 h-9 rounded-lg bg-orange-600 text-white flex items-center justify-center shadow-xs group-active:scale-95 transition-transform">
               <Plus className="w-5 h-5 stroke-[2.5]" />
             </div>
-            <span className="text-[10px] font-bold mt-1 text-orange-600 dark:text-orange-400">
+            <span className="text-xs font-bold mt-1 text-orange-600 dark:text-orange-400">
               New PO
             </span>
           </button>
@@ -128,13 +128,13 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
                 }`}
               />
               {logisticsAlertCount > 0 && (
-                <span className="absolute -top-1 -right-2 px-1 py-0.2 rounded-full bg-rose-600 text-white text-[9px] font-bold">
+                <span className="absolute -top-1 -right-2 px-1 py-0.2 rounded-full bg-rose-600 text-white text-xs font-bold">
                   {logisticsAlertCount}
                 </span>
               )}
             </div>
             <span
-              className={`text-[10px] mt-1 font-medium ${
+              className={`text-xs mt-1 font-medium ${
                 activeTab === 'LOGISTICS' ? 'font-bold' : ''
               }`}
             >
@@ -162,7 +162,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
               }`}
             />
             <span
-              className={`text-[10px] mt-1 font-medium ${
+              className={`text-xs mt-1 font-medium ${
                 activeTab === 'PRINT_TEAM' ? 'font-bold' : ''
               }`}
             >
@@ -191,13 +191,13 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
                 }`}
               />
               {grnCount > 0 && (
-                <span className="absolute -top-1 -right-2 px-1 py-0.2 rounded-full bg-emerald-600 text-white text-[9px] font-bold">
+                <span className="absolute -top-1 -right-2 px-1 py-0.2 rounded-full bg-emerald-600 text-white text-xs font-bold">
                   {grnCount}
                 </span>
               )}
             </div>
             <span
-              className={`text-[10px] mt-1 font-medium ${
+              className={`text-xs mt-1 font-medium ${
                 activeTab === 'GRN' ? 'font-bold' : ''
               }`}
             >
@@ -226,13 +226,13 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
                 }`}
               />
               {rtoCount > 0 && (
-                <span className="absolute -top-1 -right-2 px-1 py-0.2 rounded-full bg-orange-600 text-white text-[9px] font-bold">
+                <span className="absolute -top-1 -right-2 px-1 py-0.2 rounded-full bg-orange-600 text-white text-xs font-bold">
                   {rtoCount}
                 </span>
               )}
             </div>
             <span
-              className={`text-[10px] mt-1 font-medium ${
+              className={`text-xs mt-1 font-medium ${
                 activeTab === 'RTO_TRACKER' ? 'font-bold' : ''
               }`}
             >
@@ -255,7 +255,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
             title="All Navigation Tabs"
           >
             <Menu className="w-5 h-5 stroke-[1.8]" />
-            <span className="text-[10px] mt-1 font-medium">Menu</span>
+            <span className="text-xs mt-1 font-medium">Menu</span>
           </button>
         </div>
       </nav>
@@ -267,7 +267,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
           onClick={() => setMoreOpen(false)}
         >
           <div
-            className={`w-full max-h-[80vh] rounded-t-3xl border-t p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl overflow-y-auto space-y-4 ${
+            className={`w-full max-h-[80vh] rounded-t-3xl border-t p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-lg overflow-y-auto space-y-4 ${
               darkMode
                 ? 'bg-slate-900 border-slate-800 text-slate-100'
                 : isGrey
@@ -296,7 +296,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
               <button
                 type="button"
                 onClick={() => handleTabClick('DASHBOARD')}
-                className={`p-3 rounded-xl border text-left flex items-center justify-between gap-2 transition-all cursor-pointer ${
+                className={`p-3 rounded-lg border text-left flex items-center justify-between gap-2 transition-all cursor-pointer ${
                   activeTab === 'DASHBOARD'
                     ? 'bg-orange-600/10 border-orange-500 text-orange-600 dark:text-orange-400 font-bold'
                     : 'bg-slate-50 dark:bg-slate-950/50 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
@@ -312,7 +312,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
               <button
                 type="button"
                 onClick={() => handleTabClick('PO_ENTRY')}
-                className={`p-3 rounded-xl border text-left flex items-center justify-between gap-2 transition-all cursor-pointer ${
+                className={`p-3 rounded-lg border text-left flex items-center justify-between gap-2 transition-all cursor-pointer ${
                   activeTab === 'PO_ENTRY'
                     ? 'bg-orange-600/10 border-orange-500 text-orange-600 dark:text-orange-400 font-bold'
                     : 'bg-slate-50 dark:bg-slate-950/50 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
@@ -328,7 +328,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
               <button
                 type="button"
                 onClick={() => handleTabClick('WAREHOUSE')}
-                className={`p-3 rounded-xl border text-left flex items-center justify-between gap-2 transition-all cursor-pointer ${
+                className={`p-3 rounded-lg border text-left flex items-center justify-between gap-2 transition-all cursor-pointer ${
                   activeTab === 'WAREHOUSE'
                     ? 'bg-orange-600/10 border-orange-500 text-orange-600 dark:text-orange-400 font-bold'
                     : 'bg-slate-50 dark:bg-slate-950/50 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
@@ -344,7 +344,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
               <button
                 type="button"
                 onClick={() => handleTabClick('IN_TRANSIT')}
-                className={`p-3 rounded-xl border text-left flex items-center justify-between gap-2 transition-all cursor-pointer ${
+                className={`p-3 rounded-lg border text-left flex items-center justify-between gap-2 transition-all cursor-pointer ${
                   activeTab === 'IN_TRANSIT'
                     ? 'bg-orange-600/10 border-orange-500 text-orange-600 dark:text-orange-400 font-bold'
                     : 'bg-slate-50 dark:bg-slate-950/50 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
@@ -360,7 +360,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
               <button
                 type="button"
                 onClick={() => handleTabClick('DN_TRACKER')}
-                className={`p-3 rounded-xl border text-left flex items-center justify-between gap-2 transition-all cursor-pointer ${
+                className={`p-3 rounded-lg border text-left flex items-center justify-between gap-2 transition-all cursor-pointer ${
                   activeTab === 'DN_TRACKER'
                     ? 'bg-orange-600/10 border-orange-500 text-orange-600 dark:text-orange-400 font-bold'
                     : 'bg-slate-50 dark:bg-slate-950/50 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
@@ -376,7 +376,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
               <button
                 type="button"
                 onClick={() => handleTabClick('PAYMENTS')}
-                className={`p-3 rounded-xl border text-left flex items-center justify-between gap-2 transition-all cursor-pointer ${
+                className={`p-3 rounded-lg border text-left flex items-center justify-between gap-2 transition-all cursor-pointer ${
                   activeTab === 'PAYMENTS'
                     ? 'bg-orange-600/10 border-orange-500 text-orange-600 dark:text-orange-400 font-bold'
                     : 'bg-slate-50 dark:bg-slate-950/50 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
@@ -392,7 +392,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
               <button
                 type="button"
                 onClick={() => handleTabClick('POC_DIRECTORY')}
-                className={`p-3 rounded-xl border text-left flex items-center justify-between gap-2 transition-all cursor-pointer ${
+                className={`p-3 rounded-lg border text-left flex items-center justify-between gap-2 transition-all cursor-pointer ${
                   activeTab === 'POC_DIRECTORY'
                     ? 'bg-orange-600/10 border-orange-500 text-orange-600 dark:text-orange-400 font-bold'
                     : 'bg-slate-50 dark:bg-slate-950/50 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
@@ -408,7 +408,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
               <button
                 type="button"
                 onClick={() => handleTabClick('ADMIN_AUDIT')}
-                className={`col-span-2 p-3 rounded-xl border text-left flex items-center justify-between gap-2 transition-all cursor-pointer ${
+                className={`col-span-2 p-3 rounded-lg border text-left flex items-center justify-between gap-2 transition-all cursor-pointer ${
                   activeTab === 'ADMIN_AUDIT'
                     ? 'bg-orange-600/10 border-orange-500 text-orange-600 dark:text-orange-400 font-bold'
                     : 'bg-slate-50 dark:bg-slate-950/50 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'

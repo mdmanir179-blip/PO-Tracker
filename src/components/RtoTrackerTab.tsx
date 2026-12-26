@@ -143,7 +143,7 @@ export const RtoTrackerTab: React.FC<RtoTrackerTabProps> = ({
     <div className="space-y-4">
       {/* 1. Summary Metrics */}
       <div
-        className={`p-4 sm:p-5 rounded-xl border ${
+        className={`p-4 sm:p-5 rounded-lg border ${
           darkMode
             ? 'bg-slate-900 border-slate-800'
             : isGrey
@@ -154,47 +154,47 @@ export const RtoTrackerTab: React.FC<RtoTrackerTabProps> = ({
         {/* 2. Metrics 4-Cards Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
           <div className="p-3 rounded-lg border border-slate-200 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-950/50">
-            <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 flex items-center justify-between">
+            <div className="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center justify-between">
               <span>Total RTO Shipments</span>
               <RotateCcw className="w-3.5 h-3.5 text-orange-500" />
             </div>
             <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums mt-1 text-orange-600 dark:text-orange-400">
               {metrics.total}
             </div>
-            <div className="text-[10px] text-slate-400 mt-0.5">Total reverse orders</div>
+            <div className="text-xs text-slate-400 mt-0.5">Total reverse orders</div>
           </div>
 
           <div className="p-3 rounded-lg border border-slate-200 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-950/50">
-            <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 flex items-center justify-between">
+            <div className="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center justify-between">
               <span>Pending Hub Pickup</span>
               <Clock className="w-3.5 h-3.5 text-amber-500" />
             </div>
             <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums mt-1 text-amber-600 dark:text-amber-400">
               {metrics.pending}
             </div>
-            <div className="text-[10px] text-slate-400 mt-0.5">Awaiting courier pickup</div>
+            <div className="text-xs text-slate-400 mt-0.5">Awaiting courier pickup</div>
           </div>
 
           <div className="p-3 rounded-lg border border-slate-200 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-950/50">
-            <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 flex items-center justify-between">
+            <div className="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center justify-between">
               <span>In Return Transit</span>
               <Truck className="w-3.5 h-3.5 text-blue-500" />
             </div>
             <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums mt-1 text-blue-600 dark:text-blue-400">
               {metrics.pickedInTransit}
             </div>
-            <div className="text-[10px] text-slate-400 mt-0.5">Picked & en route to origin</div>
+            <div className="text-xs text-slate-400 mt-0.5">Picked & en route to origin</div>
           </div>
 
           <div className="p-3 rounded-lg border border-slate-200 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-950/50">
-            <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 flex items-center justify-between">
+            <div className="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center justify-between">
               <span>Received at WH</span>
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
             </div>
             <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums mt-1 text-emerald-600 dark:text-emerald-400">
               {metrics.received}
             </div>
-            <div className="text-[10px] text-slate-400 mt-0.5">Safely returned & inwarded</div>
+            <div className="text-xs text-slate-400 mt-0.5">Safely returned & inwarded</div>
           </div>
         </div>
       </div>
@@ -276,7 +276,7 @@ export const RtoTrackerTab: React.FC<RtoTrackerTabProps> = ({
 
       {/* 4. Table / Content Area */}
       <div
-        className={`rounded-xl border overflow-hidden ${
+        className={`rounded-lg border overflow-hidden ${
           darkMode
             ? 'bg-slate-900 border-slate-800'
             : isGrey
@@ -286,7 +286,7 @@ export const RtoTrackerTab: React.FC<RtoTrackerTabProps> = ({
       >
         {filteredList.length === 0 ? (
           <div className="p-8 sm:p-12 text-center space-y-3">
-            <div className="w-12 h-12 rounded-2xl bg-orange-500/10 text-orange-500 flex items-center justify-center mx-auto">
+            <div className="w-12 h-12 rounded-lg bg-orange-500/10 text-orange-500 flex items-center justify-center mx-auto">
               <RotateCcw className="w-6 h-6" />
             </div>
             <h3 className="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-200">
@@ -317,7 +317,7 @@ export const RtoTrackerTab: React.FC<RtoTrackerTabProps> = ({
         ) : (
           <>
             <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-xs">
+              <table className="w-full text-left border-collapse text-[13px]">
                 <thead>
                   <tr
                     className={`border-b font-semibold ${
@@ -326,15 +326,15 @@ export const RtoTrackerTab: React.FC<RtoTrackerTabProps> = ({
                         : 'bg-slate-50 border-slate-200 text-slate-600'
                     }`}
                   >
-                    <th className="py-3 px-4 whitespace-nowrap">PO Number & Date</th>
-                    <th className="py-3 px-4 whitespace-nowrap">Warehouse Destination</th>
-                    <th className="py-3 px-4 whitespace-nowrap">SKU & Total Qty</th>
-                    <th className="py-3 px-4 whitespace-nowrap">RTO Reason & Remarks</th>
-                    <th className="py-3 px-4 whitespace-nowrap">RTO Courier & Tracking ID</th>
-                    <th className="py-3 px-4 whitespace-nowrap">Pick Date</th>
-                    <th className="py-3 px-4 whitespace-nowrap text-center">RTO Picked Status</th>
-                    <th className="py-3 px-4 whitespace-nowrap text-center">Origin WH Received</th>
-                    <th className="py-3 px-4 whitespace-nowrap text-right">Actions</th>
+                    <th className="py-1.5 px-2.5 whitespace-nowrap">PO Number & Date</th>
+                    <th className="py-1.5 px-2.5 whitespace-nowrap">Warehouse Destination</th>
+                    <th className="py-1.5 px-2.5 whitespace-nowrap">SKU & Total Qty</th>
+                    <th className="py-1.5 px-2.5 whitespace-nowrap">RTO Reason & Remarks</th>
+                    <th className="py-1.5 px-2.5 whitespace-nowrap">RTO Courier & Tracking ID</th>
+                    <th className="py-1.5 px-2.5 whitespace-nowrap">Pick Date</th>
+                    <th className="py-1.5 px-2.5 whitespace-nowrap text-center">RTO Picked Status</th>
+                    <th className="py-1.5 px-2.5 whitespace-nowrap text-center">Origin WH Received</th>
+                    <th className="py-1.5 px-2.5 whitespace-nowrap text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -357,7 +357,7 @@ export const RtoTrackerTab: React.FC<RtoTrackerTabProps> = ({
                       }`}
                     >
                       {/* PO Number & Order Date */}
-                      <td className="py-3 px-4">
+                      <td className="py-1.5 px-2.5">
                         <div className="font-bold font-mono">
                           {onViewPoDetails ? (
                             <button
@@ -374,56 +374,56 @@ export const RtoTrackerTab: React.FC<RtoTrackerTabProps> = ({
                             </span>
                           )}
                         </div>
-                        <div className="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5">
+                        <div className="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
                           <Calendar className="w-3 h-3" />
                           <span>{po.orderDate}</span>
                         </div>
                         {po.invoiceNo && (
-                          <div className="text-[10px] text-slate-400 font-mono">
+                          <div className="text-xs text-slate-400 font-mono">
                             Inv: #{po.invoiceNo}
                           </div>
                         )}
                       </td>
 
                       {/* Warehouse Destination */}
-                      <td className="py-3 px-4">
+                      <td className="py-1.5 px-2.5">
                         <div className="font-semibold flex items-center gap-1.5">
                           <Building2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                           <span className="truncate max-w-[160px]">{po.warehouseName}</span>
                         </div>
                         {po.appointmentId && (
-                          <div className="text-[10px] text-slate-400 font-mono mt-0.5">
+                          <div className="text-xs text-slate-400 font-mono mt-0.5">
                             Appt: {po.appointmentId}
                           </div>
                         )}
                       </td>
 
                       {/* SKU & Total Qty */}
-                      <td className="py-3 px-4">
+                      <td className="py-1.5 px-2.5">
                         <div className="font-medium text-slate-800 dark:text-slate-200 truncate max-w-[180px]">
                           {po.itemName}
                         </div>
-                        <div className="text-[11px] text-slate-500 font-mono mt-0.5">
+                        <div className="text-xs text-slate-500 font-mono mt-0.5">
                           Qty: <span className="font-bold text-slate-700 dark:text-slate-300">{po.totalQty}</span> units
                           {po.noOfBoxes > 0 && ` (${po.noOfBoxes} boxes)`}
                         </div>
                       </td>
 
                       {/* RTO Reason */}
-                      <td className="py-3 px-4">
-                        <div className="px-2 py-0.5 rounded-md inline-flex items-center gap-1 text-[11px] font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 max-w-[200px] truncate">
+                      <td className="py-1.5 px-2.5">
+                        <div className="px-2 py-0.5 rounded-md inline-flex items-center gap-1 text-xs font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 max-w-[200px] truncate">
                           <AlertTriangle className="w-3 h-3 shrink-0" />
                           <span className="truncate">{po.rtoReason || 'Appointment Rejected'}</span>
                         </div>
                         {po.rtoRemarks && (
-                          <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 max-w-[200px] truncate" title={po.rtoRemarks}>
+                          <div className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-[200px] truncate" title={po.rtoRemarks}>
                             {po.rtoRemarks}
                           </div>
                         )}
                       </td>
 
                       {/* Courier & Tracking ID */}
-                      <td className="py-3 px-4">
+                      <td className="py-1.5 px-2.5">
                         {po.rtoTrackingId ? (
                           <div className="space-y-1">
                             <div className="flex items-center gap-1 font-mono font-bold text-slate-800 dark:text-slate-200">
@@ -441,35 +441,35 @@ export const RtoTrackerTab: React.FC<RtoTrackerTabProps> = ({
                                 )}
                               </button>
                             </div>
-                            <div className="text-[11px] text-slate-500 flex items-center gap-1">
+                            <div className="text-xs text-slate-500 flex items-center gap-1">
                               <Truck className="w-3 h-3 text-blue-500" />
                               <span>{po.rtoCourierPartner || 'Courier Carrier'}</span>
                             </div>
                           </div>
                         ) : (
-                          <span className="text-[11px] text-slate-400 italic">No Tracking ID</span>
+                          <span className="text-xs text-slate-400 italic">No Tracking ID</span>
                         )}
                       </td>
 
                       {/* Pick Date */}
-                      <td className="py-3 px-4 whitespace-nowrap">
+                      <td className="py-1.5 px-2.5 whitespace-nowrap">
                         {po.rtoPickDate ? (
                           <span className="font-mono text-slate-700 dark:text-slate-300">
                             {po.rtoPickDate}
                           </span>
                         ) : (
-                          <span className="text-slate-400 italic text-[11px]">Pending Date</span>
+                          <span className="text-slate-400 italic text-xs">Pending Date</span>
                         )}
                       </td>
 
                       {/* RTO Picked Status - Quick Click Buttons */}
-                      <td className="py-3 px-4 text-center">
+                      <td className="py-1.5 px-2.5 text-center">
                         <div className="inline-flex rounded-lg border border-slate-200 dark:border-slate-700 p-0.5 bg-slate-100 dark:bg-slate-800">
                           <button
                             type="button"
                             disabled={!canManage}
                             onClick={() => onQuickTogglePicked(po, 'PENDING')}
-                            className={`px-2 py-1 rounded text-[11px] font-bold transition-all cursor-pointer ${
+                            className={`px-2 py-1 rounded text-xs font-bold transition-all cursor-pointer ${
                               isPending
                                 ? 'bg-amber-500 text-white shadow-xs'
                                 : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
@@ -482,7 +482,7 @@ export const RtoTrackerTab: React.FC<RtoTrackerTabProps> = ({
                             type="button"
                             disabled={!canManage}
                             onClick={() => onQuickTogglePicked(po, 'YES')}
-                            className={`px-2 py-1 rounded text-[11px] font-bold transition-all cursor-pointer ${
+                            className={`px-2 py-1 rounded text-xs font-bold transition-all cursor-pointer ${
                               isPicked
                                 ? 'bg-emerald-600 text-white shadow-xs'
                                 : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
@@ -495,7 +495,7 @@ export const RtoTrackerTab: React.FC<RtoTrackerTabProps> = ({
                             type="button"
                             disabled={!canManage}
                             onClick={() => onQuickTogglePicked(po, 'NO')}
-                            className={`px-2 py-1 rounded text-[11px] font-bold transition-all cursor-pointer ${
+                            className={`px-2 py-1 rounded text-xs font-bold transition-all cursor-pointer ${
                               po.rtoPickedStatus === 'NO'
                                 ? 'bg-rose-600 text-white shadow-xs'
                                 : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
@@ -508,7 +508,7 @@ export const RtoTrackerTab: React.FC<RtoTrackerTabProps> = ({
                       </td>
 
                       {/* Origin WH Received - Quick Click Toggle */}
-                      <td className="py-3 px-4 text-center">
+                      <td className="py-1.5 px-2.5 text-center">
                         <button
                           type="button"
                           disabled={!canManage}
@@ -535,7 +535,7 @@ export const RtoTrackerTab: React.FC<RtoTrackerTabProps> = ({
                       </td>
 
                       {/* Actions */}
-                      <td className="py-3 px-4 text-right whitespace-nowrap">
+                      <td className="py-1.5 px-2.5 text-right whitespace-nowrap">
                         <div className="inline-flex items-center gap-1.5">
                           <button
                             type="button"
@@ -596,7 +596,7 @@ export const RtoTrackerTab: React.FC<RtoTrackerTabProps> = ({
       {isInitiateModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
           <div
-            className={`w-full max-w-lg rounded-2xl border shadow-2xl p-5 space-y-4 ${
+            className={`w-full max-w-lg rounded-lg border shadow-lg p-5 space-y-4 ${
               darkMode
                 ? 'bg-slate-900 border-slate-800 text-slate-100'
                 : 'bg-white border-slate-200 text-slate-900'
@@ -638,7 +638,7 @@ export const RtoTrackerTab: React.FC<RtoTrackerTabProps> = ({
                     </option>
                   ))}
                 </select>
-                <p className="text-[11px] text-slate-400 mt-1">
+                <p className="text-xs text-slate-400 mt-1">
                   Choose from any active PO in Entry, Logistics, or In-Transit.
                 </p>
               </div>

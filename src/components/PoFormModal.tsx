@@ -452,7 +452,7 @@ export const PoFormModal: React.FC<PoFormModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 overflow-y-auto">
       <div
-        className={`w-full max-w-5xl rounded-xl border overflow-hidden my-8 ${
+        className={`w-full max-w-5xl rounded-lg border overflow-hidden my-8 ${
           darkMode
             ? 'bg-slate-900 border-slate-800 text-slate-100'
             : 'bg-white border-slate-200 text-slate-900'
@@ -565,7 +565,7 @@ export const PoFormModal: React.FC<PoFormModalProps> = ({
 
           {/* 4, 5, 6: Multi-Item Product Section */}
           <div
-            className={`p-4 rounded-xl border space-y-3 ${
+            className={`p-4 rounded-lg border space-y-3 ${
               darkMode
                 ? 'bg-slate-950/60 border-slate-800'
                 : 'bg-slate-50 border-slate-200'
@@ -578,7 +578,7 @@ export const PoFormModal: React.FC<PoFormModalProps> = ({
                   {values.lineItems.length === 1 ? 'Item' : 'Items'} · Total Qty:{' '}
                   <span className="font-mono">{values.totalQty}</span>)
                 </h4>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   Type an Item ID (e.g. SKU-1001, SKU-1002) to auto-fill Product Name, or click "+ Add Another Item to PO" for multi-item POs.
                 </p>
               </div>
@@ -626,7 +626,7 @@ export const PoFormModal: React.FC<PoFormModalProps> = ({
                         Item Name (Auto-fills from Item ID) *
                       </label>
                       {autoMatchedRows[idx] && (
-                        <span className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+                        <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
                           <Sparkles className="w-3 h-3" />
                           Auto-filled
                         </span>
@@ -682,7 +682,7 @@ export const PoFormModal: React.FC<PoFormModalProps> = ({
 
           {/* PO Billing & Financial Tracking Card */}
           <div
-            className={`p-4 rounded-xl border ${
+            className={`p-4 rounded-lg border ${
               darkMode ? 'bg-slate-900/80 border-slate-800' : 'bg-orange-50/50 border-orange-200/80'
             } space-y-3.5`}
           >
@@ -695,7 +695,7 @@ export const PoFormModal: React.FC<PoFormModalProps> = ({
                   <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
                     PO Billing & Payment Tracking
                   </h4>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     Set PO invoice amount & payment terms · Auto-tracks overdue if unpaid after 1 month from GRN Date
                   </p>
                 </div>
@@ -709,7 +709,7 @@ export const PoFormModal: React.FC<PoFormModalProps> = ({
                     const est = (values.totalQty || 1) * 350;
                     handleChange('totalAmount', est);
                   }}
-                  className="px-2 py-1 rounded border border-orange-500/30 bg-orange-500/10 text-orange-600 dark:text-orange-400 text-[11px] font-semibold hover:bg-orange-500/20 cursor-pointer"
+                  className="px-2 py-1 rounded border border-orange-500/30 bg-orange-500/10 text-orange-600 dark:text-orange-400 text-xs font-semibold hover:bg-orange-500/20 cursor-pointer"
                 >
                   ⚡ Auto-Estimate (Qty × ₹350)
                 </button>
@@ -807,7 +807,7 @@ export const PoFormModal: React.FC<PoFormModalProps> = ({
                   Remaining Due: <strong>₹{Math.max(0, (values.totalAmount || 0) - (values.paidAmount || 0)).toLocaleString('en-IN')}</strong>
                 </span>
               </div>
-              <div className="text-[11px] text-slate-400">
+              <div className="text-xs text-slate-400">
                 {values.totalAmount && values.paidAmount
                   ? `${Math.min(100, Math.round(((values.paidAmount || 0) / (values.totalAmount || 1)) * 100))}% Paid`
                   : 'Awaiting Payment'}
@@ -1074,7 +1074,7 @@ export const PoFormModal: React.FC<PoFormModalProps> = ({
             </div>
 
             {/* Delivery Attempt / Missed Appt Detailed Tracking Box */}
-            <div className="sm:col-span-2 lg:col-span-4 p-4 rounded-xl border border-amber-500/30 bg-amber-500/5 space-y-3">
+            <div className="sm:col-span-2 lg:col-span-4 p-4 rounded-lg border border-amber-500/30 bg-amber-500/5 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
@@ -1110,7 +1110,7 @@ export const PoFormModal: React.FC<PoFormModalProps> = ({
                   </span>
                 </label>
                 {values.attemptFailed && (
-                  <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-red-500/20 text-red-600 dark:text-red-400">
+                  <span className="text-xs font-bold px-2 py-0.5 rounded bg-red-500/20 text-red-600 dark:text-red-400">
                     Active Attempt Failure Alert
                   </span>
                 )}

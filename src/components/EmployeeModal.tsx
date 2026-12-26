@@ -243,7 +243,7 @@ export const EmployeeModal: React.FC<EmployeeModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 overflow-y-auto">
       <div
-        className={`w-full max-w-2xl rounded-xl border overflow-hidden my-8 ${
+        className={`w-full max-w-2xl rounded-lg border overflow-hidden my-8 ${
           isDark
             ? 'bg-slate-900 border-slate-800 text-slate-100'
             : isGrey
@@ -403,7 +403,7 @@ export const EmployeeModal: React.FC<EmployeeModalProps> = ({
 
           {/* Granular Module Permissions */}
           <div
-            className={`p-4 rounded-xl border space-y-2.5 ${
+            className={`p-4 rounded-lg border space-y-2.5 ${
               isDark
                 ? 'bg-slate-950/60 border-slate-800'
                 : isGrey
@@ -428,7 +428,7 @@ export const EmployeeModal: React.FC<EmployeeModalProps> = ({
                 >
                   <div>
                     <div className="text-xs font-bold">{item.label}</div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                    <div className="text-xs text-slate-500 dark:text-slate-400">
                       {item.desc}
                     </div>
                   </div>

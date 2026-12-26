@@ -18,7 +18,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
   if (isInstalled) {
     return (
       <span
-        className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border ${
+        className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border ${
           darkMode
             ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
             : 'border-emerald-300 bg-emerald-50 text-emerald-800'
@@ -48,7 +48,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
       <button
         type="button"
         onClick={handleTrigger}
-        className={`px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-[11px] sm:text-xs font-semibold border flex items-center gap-1.5 transition-all whitespace-nowrap cursor-pointer shadow-xs active:scale-95 ${
+        className={`px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-xs font-semibold border flex items-center gap-1.5 transition-all whitespace-nowrap cursor-pointer shadow-xs active:scale-95 ${
           isInstallable
             ? darkMode
               ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 ring-1 ring-emerald-500/30'
@@ -60,7 +60,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
         title="Install Mobile App (Android / iOS) or Computer App (Windows / Mac)"
       >
         {isInstallable ? (
-          <Download className="w-3.5 h-3.5 text-emerald-500 shrink-0 animate-bounce" />
+          <Download className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
         ) : (
           <>
             <Smartphone className="w-3.5 h-3.5 text-blue-500 shrink-0" />
@@ -71,7 +71,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
           {compact ? 'Get App' : 'Mobile & PC App'}
         </span>
         {isInstallable && (
-          <span className="px-1 rounded bg-emerald-600 text-white text-[9px] font-extrabold uppercase">
+          <span className="px-1 rounded bg-emerald-600 text-white text-xs font-extrabold uppercase">
             1-Click
           </span>
         )}
@@ -101,7 +101,7 @@ export const FloatingInstallBanner: React.FC<{ darkMode?: boolean }> = ({
   return (
     <>
       <div
-        className={`fixed bottom-20 left-3 right-3 sm:bottom-4 sm:left-auto sm:right-4 sm:max-w-md z-40 p-3 sm:p-3.5 rounded-2xl border shadow-xl backdrop-blur-md transition-all ${
+        className={`fixed bottom-20 left-3 right-3 sm:bottom-4 sm:left-auto sm:right-4 sm:max-w-md z-40 p-3 rounded-lg border shadow-md backdrop-blur-md transition-all ${
           darkMode
             ? 'bg-slate-900/95 border-slate-700 text-slate-100'
             : 'bg-white/95 border-slate-200 text-slate-900 shadow-slate-300/40'
@@ -115,11 +115,11 @@ export const FloatingInstallBanner: React.FC<{ darkMode?: boolean }> = ({
             <div className="min-w-0">
               <div className="text-xs font-bold truncate flex items-center gap-1.5">
                 <span>{isDesktop ? 'Install Computer App' : 'Install Mobile App'}</span>
-                <span className="px-1.5 py-0.2 rounded-full text-[9px] font-extrabold bg-orange-500/20 text-orange-600 dark:text-orange-400">
+                <span className="px-1.5 py-0.2 rounded-full text-xs font-extrabold bg-orange-500/20 text-orange-600 dark:text-orange-400">
                   Fast
                 </span>
               </div>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+              <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
                 Full-screen, offline speed & instant alerts
               </p>
             </div>

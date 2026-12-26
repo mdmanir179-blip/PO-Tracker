@@ -496,7 +496,7 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
     <div className="space-y-6">
       {/* KPI Strip */}
       <div
-        className={`grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 p-4 rounded-xl border ${
+        className={`grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 p-4 rounded-lg border ${
           darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
         }`}
       >
@@ -507,7 +507,7 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
           <div className="text-2xl font-bold font-mono tabular-nums mt-1">
             {overallMetrics.activeWarehouses}
           </div>
-          <div className="text-[11px] text-slate-400 mt-0.5">
+          <div className="text-xs text-slate-400 mt-0.5">
             Total Ordered Units: <span className="font-mono">{overallMetrics.totalOrderQty}</span>
           </div>
         </div>
@@ -519,7 +519,7 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
           <div className="text-2xl font-bold font-mono tabular-nums mt-1 text-amber-600 dark:text-amber-400">
             {overallMetrics.inTransitCount}
           </div>
-          <div className="text-[11px] text-slate-400 mt-0.5">
+          <div className="text-xs text-slate-400 mt-0.5">
             Active shipments synced with In Transit
           </div>
         </div>
@@ -531,7 +531,7 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
           <div className="text-2xl font-bold font-mono tabular-nums mt-1 text-emerald-600 dark:text-emerald-400">
             {overallMetrics.avgInwardHoursGlobal} hrs
           </div>
-          <div className="text-[11px] text-slate-400 mt-0.5">
+          <div className="text-xs text-slate-400 mt-0.5">
             Order/Ship to GRN Completion
           </div>
         </div>
@@ -543,7 +543,7 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
           <div className="text-2xl font-bold font-mono tabular-nums mt-1 text-amber-600 dark:text-amber-400">
             {overallMetrics.fulfillmentRate}%
           </div>
-          <div className="text-[11px] text-slate-400 mt-0.5">
+          <div className="text-xs text-slate-400 mt-0.5">
             Share of POs inwarded to GRN
           </div>
         </div>
@@ -551,13 +551,13 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
         <div>
           <div className="text-xs font-semibold text-rose-600 dark:text-rose-400 flex items-center justify-between">
             <span>Instamart DN Tracker</span>
-            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-600 dark:text-rose-400">
+            <span className="text-xs font-bold px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-600 dark:text-rose-400">
               {overallMetrics.grnDnCount} DNs
             </span>
           </div>
           <div className="mt-1 flex flex-wrap items-baseline gap-2">
             <div className="flex items-baseline gap-1">
-              <span className="text-2xl font-black font-mono tabular-nums text-red-600 dark:text-red-400">
+              <span className="text-2xl font-semibold font-mono tabular-nums text-red-600 dark:text-red-400">
                 {overallMetrics.totalDnQty}
               </span>
               <span className="text-xs font-bold text-red-700 dark:text-red-300">Total DN Qty</span>
@@ -570,7 +570,7 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
               <span className="text-xs font-semibold text-slate-500">Accepted</span>
             </div>
           </div>
-          <div className="text-[11px] text-slate-400 mt-1">
+          <div className="text-xs text-slate-400 mt-1">
             {overallMetrics.totalDnAcceptedQty} pcs Accepted in GRN · {overallMetrics.totalDnQty} pcs DN across {overallMetrics.grnDnCount} DN(s)
           </div>
         </div>
@@ -580,7 +580,7 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Chart 1: Total POs by Warehouse */}
         <div
-          className={`p-5 rounded-xl border ${
+          className={`p-5 rounded-lg border ${
             darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
           }`}
         >
@@ -652,7 +652,7 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
 
         {/* Chart 2: Date-wise POs Trends Over Time */}
         <div
-          className={`p-5 rounded-xl border flex flex-col justify-between ${
+          className={`p-5 rounded-lg border flex flex-col justify-between ${
             darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
           }`}
         >
@@ -665,7 +665,7 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
                     <span>02. Date-wise POs Trends Over Time</span>
                   </h3>
                   {dateWisePoTrends.length > 0 && (
-                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-orange-500/10 text-orange-600 dark:text-orange-400">
+                    <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-orange-500/10 text-orange-600 dark:text-orange-400">
                       {dateWisePoTrends.length} Active Dates
                     </span>
                   )}
@@ -860,7 +860,7 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
 
           {/* Quick Footer Summary */}
           {dateWisePoTrends.length > 0 && (
-            <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+            <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
               <div className="flex items-center gap-1.5">
                 <TrendingUp className="w-3.5 h-3.5 text-emerald-500" />
                 <span>
@@ -877,7 +877,7 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
 
       {/* Chart 3: Average Inward Time by Warehouse */}
       <div
-        className={`p-5 rounded-xl border ${
+        className={`p-5 rounded-lg border ${
           darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
         }`}
       >
@@ -963,14 +963,14 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
 
       {/* SECTION 2: PO Financials & Payment Action Center */}
       <div
-        className={`p-5 rounded-2xl border ${
+        className={`p-5 rounded-lg border ${
           darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
         } space-y-6`}
       >
         {/* Section Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-4 dark:border-slate-800 border-slate-200">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-orange-500/15 text-orange-600 dark:text-orange-400">
+            <div className="p-2.5 rounded-lg bg-orange-500/15 text-orange-600 dark:text-orange-400">
               <CreditCard className="w-5 h-5" />
             </div>
             <div>
@@ -979,7 +979,7 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
                   04. PO Financials & Payment Action Analytics
                 </h3>
                 {paymentMetrics.overdueCount > 0 && (
-                  <span className="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-red-600 text-white animate-pulse">
+                  <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-red-600 text-white">
                     {paymentMetrics.overdueCount} Overdue
                   </span>
                 )}
@@ -994,7 +994,7 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
             <button
               type="button"
               onClick={onNavigateToPayments}
-              className="px-3.5 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-xs cursor-pointer transition-colors self-start sm:self-auto"
+              className="px-3.5 py-2 rounded-lg bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-xs cursor-pointer transition-colors self-start sm:self-auto"
             >
               <span>Manage in Payment Tracker</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -1004,33 +1004,33 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
 
         {/* Financial KPI Strip */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/50">
+          <div className="p-3.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/50">
             <div className="text-xs text-slate-500 font-medium">Total Invoiced Volume</div>
             <div className="text-xl sm:text-2xl font-bold font-mono text-slate-900 dark:text-white mt-1">
               {formatINR(paymentMetrics.totalBilled)}
             </div>
-            <div className="text-[11px] text-slate-400 mt-0.5">Across {purchaseOrders.length} POs</div>
+            <div className="text-xs text-slate-400 mt-0.5">Across {purchaseOrders.length} POs</div>
           </div>
 
-          <div className="p-3.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10">
+          <div className="p-3.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10">
             <div className="text-xs text-emerald-700 dark:text-emerald-300 font-medium">Total Paid / Cleared</div>
             <div className="text-xl sm:text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-1">
               {formatINR(paymentMetrics.totalCollected)}
             </div>
-            <div className="text-[11px] text-slate-400 mt-0.5">
+            <div className="text-xs text-slate-400 mt-0.5">
               {paymentMetrics.collectionRate}% Cleared · {paymentMetrics.fullyPaidCount} Settled
             </div>
           </div>
 
-          <div className="p-3.5 rounded-xl border border-amber-500/30 bg-amber-500/10">
+          <div className="p-3.5 rounded-lg border border-amber-500/30 bg-amber-500/10">
             <div className="text-xs text-amber-700 dark:text-amber-300 font-medium">Pending Term Balance</div>
             <div className="text-xl sm:text-2xl font-bold font-mono text-amber-600 dark:text-amber-400 mt-1">
               {formatINR(paymentMetrics.totalOutstanding - paymentMetrics.totalOverdueAmount)}
             </div>
-            <div className="text-[11px] text-slate-400 mt-0.5">Within 30-Day Normal Term</div>
+            <div className="text-xs text-slate-400 mt-0.5">Within 30-Day Normal Term</div>
           </div>
 
-          <div className="p-3.5 rounded-xl border border-red-500/40 bg-red-500/10">
+          <div className="p-3.5 rounded-lg border border-red-500/40 bg-red-500/10">
             <div className="text-xs text-red-700 dark:text-red-300 font-bold flex items-center gap-1">
               <AlertTriangle className="w-3.5 h-3.5" />
               <span>Overdue (&gt;30 Days)</span>
@@ -1038,7 +1038,7 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
             <div className="text-xl sm:text-2xl font-bold font-mono text-red-600 dark:text-red-400 mt-1">
               {formatINR(paymentMetrics.totalOverdueAmount)}
             </div>
-            <div className="text-[11px] text-red-500 font-medium mt-0.5">
+            <div className="text-xs text-red-500 font-medium mt-0.5">
               {paymentMetrics.overdueCount} POs Exceeded 30 Days
             </div>
           </div>
@@ -1048,7 +1048,7 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Chart A: Warehouse Financials (Paid vs Pending vs Overdue) */}
           <div
-            className={`p-4 rounded-xl border ${
+            className={`p-4 rounded-lg border ${
               darkMode ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50 border-slate-200'
             }`}
           >
@@ -1056,7 +1056,7 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
               <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
                 Payment Distribution by Warehouse (Paid vs Due vs Overdue)
               </h4>
-              <p className="text-[11px] text-slate-400 mt-0.5">
+              <p className="text-xs text-slate-400 mt-0.5">
                 Stacked monetary distribution in ₹ across active warehouse destinations
               </p>
             </div>
@@ -1105,7 +1105,7 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
 
           {/* Chart B: Payment Aging & Risk Analysis */}
           <div
-            className={`p-4 rounded-xl border ${
+            className={`p-4 rounded-lg border ${
               darkMode ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50 border-slate-200'
             }`}
           >
@@ -1113,7 +1113,7 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
               <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
                 Payment Aging Buckets &amp; Overdue Risk Breakdown
               </h4>
-              <p className="text-[11px] text-slate-400 mt-0.5">
+              <p className="text-xs text-slate-400 mt-0.5">
                 Outstanding balance aging across standard 30-day terms and overdue horizons
               </p>
             </div>
@@ -1158,7 +1158,7 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
         {urgentOverduePos.length > 0 && (
           <div className="space-y-3 pt-2">
             <div className="flex items-center justify-between">
-              <h4 className="text-xs font-extrabold uppercase tracking-wider text-red-600 dark:text-red-400 flex items-center gap-1.5">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-red-600 dark:text-red-400 flex items-center gap-1.5">
                 <AlertTriangle className="w-4 h-4" />
                 <span>Urgent Action Required: Top Overdue POs (&gt;30 Days Unpaid)</span>
               </h4>
@@ -1173,18 +1173,18 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
               )}
             </div>
 
-            <div className="overflow-x-auto rounded-xl border border-red-500/30">
-              <table className="w-full text-left text-xs">
+            <div className="overflow-x-auto rounded-lg border border-red-500/30">
+              <table className="w-full text-left text-[13px]">
                 <thead>
                   <tr className="bg-red-500/10 text-red-700 dark:text-red-300 border-b border-red-500/20 font-bold">
-                    <th className="py-2.5 px-3">PO Number</th>
-                    <th className="py-2.5 px-3">Order Date</th>
-                    <th className="py-2.5 px-3">Warehouse</th>
-                    <th className="py-2.5 px-3">Total Value</th>
-                    <th className="py-2.5 px-3">Paid Amount</th>
-                    <th className="py-2.5 px-3">Overdue Liability</th>
-                    <th className="py-2.5 px-3">Overdue Days</th>
-                    <th className="py-2.5 px-3 text-right">Action</th>
+                    <th className="py-1.5 px-2.5">PO Number</th>
+                    <th className="py-1.5 px-2.5">Order Date</th>
+                    <th className="py-1.5 px-2.5">Warehouse</th>
+                    <th className="py-1.5 px-2.5">Total Value</th>
+                    <th className="py-1.5 px-2.5">Paid Amount</th>
+                    <th className="py-1.5 px-2.5">Overdue Liability</th>
+                    <th className="py-1.5 px-2.5">Overdue Days</th>
+                    <th className="py-1.5 px-2.5 text-right">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-red-500/10 font-sans">
@@ -1193,33 +1193,33 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
                       key={po.id}
                       className="hover:bg-red-500/5 transition-colors"
                     >
-                      <td className="py-2.5 px-3 font-mono font-bold text-red-600 dark:text-red-400">
+                      <td className="py-1.5 px-2.5 font-mono font-bold text-red-600 dark:text-red-400">
                         {po.poNumber}
                       </td>
-                      <td className="py-2.5 px-3 font-mono text-slate-500">
+                      <td className="py-1.5 px-2.5 font-mono text-slate-500">
                         {po.orderDate}
                       </td>
-                      <td className="py-2.5 px-3 font-medium text-slate-800 dark:text-slate-200">
+                      <td className="py-1.5 px-2.5 font-medium text-slate-800 dark:text-slate-200">
                         {po.warehouseName}
                       </td>
-                      <td className="py-2.5 px-3 font-mono font-semibold">
+                      <td className="py-1.5 px-2.5 font-mono font-semibold">
                         {formatINR(details.totalAmount)}
                       </td>
-                      <td className="py-2.5 px-3 font-mono text-emerald-600">
+                      <td className="py-1.5 px-2.5 font-mono text-emerald-600">
                         {formatINR(details.paidAmount)}
                       </td>
-                      <td className="py-2.5 px-3 font-mono font-extrabold text-red-600 dark:text-red-400">
+                      <td className="py-1.5 px-2.5 font-mono font-semibold text-red-600 dark:text-red-400">
                         {formatINR(details.dueAmount)}
                       </td>
-                      <td className="py-2.5 px-3 font-bold text-red-600 dark:text-red-400">
+                      <td className="py-1.5 px-2.5 font-bold text-red-600 dark:text-red-400">
                         {details.overdueDays} days overdue
                       </td>
-                      <td className="py-2.5 px-3 text-right">
+                      <td className="py-1.5 px-2.5 text-right">
                         {onNavigateToPayments && (
                           <button
                             type="button"
                             onClick={onNavigateToPayments}
-                            className="px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-500 text-white text-[11px] font-bold cursor-pointer transition-colors"
+                            className="px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-bold cursor-pointer transition-colors"
                           >
                             Pay / Clear
                           </button>

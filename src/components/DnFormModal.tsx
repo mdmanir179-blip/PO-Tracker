@@ -229,7 +229,7 @@ export const DnFormModal: React.FC<DnFormModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 overflow-y-auto">
       <div
-        className={`w-full max-w-2xl rounded-xl border overflow-hidden my-8 ${
+        className={`w-full max-w-2xl rounded-lg border overflow-hidden my-8 ${
           darkMode
             ? 'bg-slate-900 border-slate-800 text-slate-100'
             : 'bg-white border-slate-200 text-slate-900'

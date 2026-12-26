@@ -56,22 +56,21 @@ export const Pagination: React.FC<PaginationProps> = ({
 
   return (
     <div
-      className={`px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 border-t text-xs select-none transition-colors ${
+      className={`px-3 py-2 flex flex-col sm:flex-row items-center justify-between gap-2 border-t text-[13px] select-none transition-colors ${
         darkMode
-          ? 'border-slate-800 bg-slate-900/50 text-slate-300'
-          : 'border-slate-200 bg-slate-50/60 text-slate-600'
+          ? 'border-slate-800 bg-slate-900/40 text-slate-300'
+          : 'border-slate-200 bg-slate-50/70 text-slate-600'
       }`}
     >
       {/* Item Range Info */}
       <div className="flex items-center gap-2">
         <span>
-          Showing <span className="font-semibold font-mono text-orange-600 dark:text-orange-400">{startItem}</span> to{' '}
-          <span className="font-semibold font-mono text-orange-600 dark:text-orange-400">{endItem}</span> of{' '}
-          <span className="font-bold font-mono text-slate-900 dark:text-slate-100">{totalItems}</span> {itemLabel}
+          Showing <span className="font-semibold font-mono tabular-nums text-slate-900 dark:text-slate-100">{startItem}</span>–<span className="font-semibold font-mono tabular-nums text-slate-900 dark:text-slate-100">{endItem}</span> of{' '}
+          <span className="font-semibold font-mono tabular-nums text-slate-900 dark:text-slate-100">{totalItems}</span> {itemLabel}
         </span>
         {onPageSizeChange && (
-          <div className="flex items-center gap-1 ml-2 text-[11px] text-slate-500">
-            <span>Per page:</span>
+          <div className="flex items-center gap-1 ml-2 text-xs text-slate-500">
+            <span>Rows:</span>
             <select
               value={pageSize}
               onChange={(e) => onPageSizeChange(Number(e.target.value))}
@@ -90,42 +89,39 @@ export const Pagination: React.FC<PaginationProps> = ({
       {/* Page Navigation Controls */}
       {totalPages > 1 && (
         <div className="flex items-center gap-1">
-          {/* First Page */}
           <button
             type="button"
             onClick={() => onPageChange(1)}
             disabled={safePage === 1}
             title="First Page"
-            className={`p-1.5 rounded-lg border transition-all cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed ${
+            className={`p-1 rounded-md border transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed ${
               darkMode
                 ? 'border-slate-700 hover:bg-slate-800 text-slate-300'
-                : 'border-slate-300 hover:bg-white text-slate-700 shadow-xs'
+                : 'border-slate-300 hover:bg-white text-slate-700'
             }`}
           >
             <ChevronsLeft className="w-3.5 h-3.5" />
           </button>
 
-          {/* Prev Page */}
           <button
             type="button"
             onClick={() => onPageChange(safePage - 1)}
             disabled={safePage === 1}
             title="Previous Page"
-            className={`p-1.5 rounded-lg border transition-all cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed ${
+            className={`p-1 rounded-md border transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed ${
               darkMode
                 ? 'border-slate-700 hover:bg-slate-800 text-slate-300'
-                : 'border-slate-300 hover:bg-white text-slate-700 shadow-xs'
+                : 'border-slate-300 hover:bg-white text-slate-700'
             }`}
           >
             <ChevronLeft className="w-3.5 h-3.5" />
           </button>
 
-          {/* Numeric Page Buttons */}
-          <div className="flex items-center gap-1 mx-1">
+          <div className="flex items-center gap-1 mx-0.5">
             {pages.map((p, idx) => {
               if (p === 'ellipsis') {
                 return (
-                  <span key={`ell-${idx}`} className="px-1.5 py-1 text-slate-400">
+                  <span key={`ell-${idx}`} className="px-1 text-slate-400">
                     …
                   </span>
                 );
@@ -136,12 +132,12 @@ export const Pagination: React.FC<PaginationProps> = ({
                   key={p}
                   type="button"
                   onClick={() => onPageChange(p)}
-                  className={`min-w-[28px] h-7 px-2 rounded-lg text-xs font-semibold font-mono transition-all cursor-pointer ${
+                  className={`min-w-[26px] h-6 px-1.5 rounded-md text-xs font-medium font-mono tabular-nums transition-colors cursor-pointer ${
                     isActive
-                      ? 'bg-gradient-to-r from-orange-600 to-amber-600 text-white shadow-xs'
+                      ? 'bg-orange-600 text-white'
                       : darkMode
                       ? 'border border-slate-700 hover:bg-slate-800 text-slate-300'
-                      : 'border border-slate-300 hover:bg-white text-slate-700 shadow-xs'
+                      : 'border border-slate-300 hover:bg-white text-slate-700'
                   }`}
                 >
                   {p}
@@ -150,31 +146,29 @@ export const Pagination: React.FC<PaginationProps> = ({
             })}
           </div>
 
-          {/* Next Page */}
           <button
             type="button"
             onClick={() => onPageChange(safePage + 1)}
             disabled={safePage === totalPages}
             title="Next Page"
-            className={`p-1.5 rounded-lg border transition-all cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed ${
+            className={`p-1 rounded-md border transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed ${
               darkMode
                 ? 'border-slate-700 hover:bg-slate-800 text-slate-300'
-                : 'border-slate-300 hover:bg-white text-slate-700 shadow-xs'
+                : 'border-slate-300 hover:bg-white text-slate-700'
             }`}
           >
             <ChevronRight className="w-3.5 h-3.5" />
           </button>
 
-          {/* Last Page */}
           <button
             type="button"
             onClick={() => onPageChange(totalPages)}
             disabled={safePage === totalPages}
             title="Last Page"
-            className={`p-1.5 rounded-lg border transition-all cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed ${
+            className={`p-1 rounded-md border transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed ${
               darkMode
                 ? 'border-slate-700 hover:bg-slate-800 text-slate-300'
-                : 'border-slate-300 hover:bg-white text-slate-700 shadow-xs'
+                : 'border-slate-300 hover:bg-white text-slate-700'
             }`}
           >
             <ChevronsRight className="w-3.5 h-3.5" />

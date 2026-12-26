@@ -61,7 +61,7 @@ export const RtoModal: React.FC<RtoModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs overflow-y-auto">
       <div
-        className={`w-full max-w-2xl rounded-2xl border shadow-2xl overflow-hidden my-auto ${
+        className={`w-full max-w-2xl rounded-lg border shadow-lg overflow-hidden my-auto ${
           darkMode
             ? 'bg-slate-900 border-slate-800 text-slate-100'
             : isGrey
@@ -72,7 +72,7 @@ export const RtoModal: React.FC<RtoModalProps> = ({
         {/* Modal Header */}
         <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-orange-600/10">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-orange-500/20 text-orange-600 dark:text-orange-400">
+            <div className="p-2 rounded-lg bg-orange-500/20 text-orange-600 dark:text-orange-400">
               <RotateCcw className="w-5 h-5" />
             </div>
             <div>
@@ -118,7 +118,7 @@ export const RtoModal: React.FC<RtoModalProps> = ({
         </div>
 
         {/* Modal Form */}
-        <form onSubmit={onSave} className="p-5 space-y-4 max-h-[75vh] overflow-y-auto">
+        <form onSubmit={onSave} className="p-3.5 space-y-3 max-h-[75vh] overflow-y-auto">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* 1. RTO Picked Status */}
             <div>
@@ -145,7 +145,7 @@ export const RtoModal: React.FC<RtoModalProps> = ({
                   </button>
                 ))}
               </div>
-              <p className="text-[11px] text-slate-400 mt-1">
+              <p className="text-xs text-slate-400 mt-1">
                 Mark YES once the carrier or vehicle physically takes possession from the hub.
               </p>
             </div>
@@ -173,7 +173,7 @@ export const RtoModal: React.FC<RtoModalProps> = ({
                   </button>
                 ))}
               </div>
-              <p className="text-[11px] text-slate-400 mt-1">
+              <p className="text-xs text-slate-400 mt-1">
                 Mark YES when goods have safely returned to your vendor origin warehouse.
               </p>
             </div>

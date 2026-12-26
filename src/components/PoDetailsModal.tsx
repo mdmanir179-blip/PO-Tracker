@@ -83,7 +83,7 @@ export const PoDetailsModal: React.FC<PoDetailsModalProps> = ({
       onClick={onClose}
     >
       <div
-        className={`w-full max-w-4xl max-h-[92vh] flex flex-col rounded-2xl shadow-2xl border my-auto overflow-hidden transition-all ${
+        className={`w-full max-w-4xl max-h-[92vh] flex flex-col rounded-lg shadow-lg border my-auto overflow-hidden transition-all ${
           darkMode
             ? 'bg-slate-900 border-slate-800 text-slate-100'
             : 'bg-white border-slate-200 text-slate-900'
@@ -95,16 +95,16 @@ export const PoDetailsModal: React.FC<PoDetailsModalProps> = ({
           className={`p-4 sm:p-5 border-b flex flex-wrap items-center justify-between gap-3 ${
             darkMode
               ? 'bg-slate-950/70 border-slate-800'
-              : 'bg-gradient-to-r from-orange-50 via-slate-50 to-white border-slate-200'
+              : 'bg-slate-50 border-slate-200'
           }`}
         >
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-orange-600/15 text-orange-600 dark:text-orange-400 flex items-center justify-center font-bold text-sm shrink-0 border border-orange-500/20">
+            <div className="w-10 h-10 rounded-lg bg-orange-600/15 text-orange-600 dark:text-orange-400 flex items-center justify-center font-bold text-sm shrink-0 border border-orange-500/20">
               <Package className="w-5 h-5" />
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-mono text-base sm:text-lg font-extrabold tracking-tight text-orange-600 dark:text-orange-400">
+                <span className="font-mono text-base sm:text-lg font-semibold tracking-tight text-orange-600 dark:text-orange-400">
                   {po.poNumber}
                 </span>
                 <button
@@ -122,7 +122,7 @@ export const PoDetailsModal: React.FC<PoDetailsModalProps> = ({
 
                 {/* Workflow Stage badge */}
                 <span
-                  className={`text-[11px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider ${
+                  className={`text-xs font-bold px-2 py-0.5 rounded-full uppercase tracking-wider ${
                     isRto
                       ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30'
                       : isGrn
@@ -143,7 +143,7 @@ export const PoDetailsModal: React.FC<PoDetailsModalProps> = ({
 
                 {/* Pickup Status badge */}
                 <span
-                  className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
+                  className={`text-xs font-bold px-2 py-0.5 rounded-full ${
                     po.pickupStatus === 'YES'
                       ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
                       : 'bg-slate-500/15 text-slate-600 dark:text-slate-400'
@@ -175,7 +175,7 @@ export const PoDetailsModal: React.FC<PoDetailsModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer"
               title="Close modal"
             >
               <X className="w-5 h-5" />
@@ -189,7 +189,7 @@ export const PoDetailsModal: React.FC<PoDetailsModalProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
             {/* Card 1: Order & Expiry */}
             <div
-              className={`p-3 rounded-xl border ${
+              className={`p-3 rounded-lg border ${
                 darkMode
                   ? 'bg-slate-950/50 border-slate-800'
                   : 'bg-slate-50 border-slate-200'
@@ -219,7 +219,7 @@ export const PoDetailsModal: React.FC<PoDetailsModalProps> = ({
 
             {/* Card 2: Warehouse Destination */}
             <div
-              className={`p-3 rounded-xl border ${
+              className={`p-3 rounded-lg border ${
                 darkMode
                   ? 'bg-slate-950/50 border-slate-800'
                   : 'bg-slate-50 border-slate-200'
@@ -239,7 +239,7 @@ export const PoDetailsModal: React.FC<PoDetailsModalProps> = ({
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-500">Appt ID:</span>
-                  <span className="font-mono text-[11px] text-slate-600 dark:text-slate-300">
+                  <span className="font-mono text-xs text-slate-600 dark:text-slate-300">
                     {po.appointmentId || 'N/A'}
                   </span>
                 </div>
@@ -248,7 +248,7 @@ export const PoDetailsModal: React.FC<PoDetailsModalProps> = ({
 
             {/* Card 3: Logistics & Packaging */}
             <div
-              className={`p-3 rounded-xl border ${
+              className={`p-3 rounded-lg border ${
                 darkMode
                   ? 'bg-slate-950/50 border-slate-800'
                   : 'bg-slate-50 border-slate-200'
@@ -280,7 +280,7 @@ export const PoDetailsModal: React.FC<PoDetailsModalProps> = ({
 
             {/* Card 4: Financial & Invoice */}
             <div
-              className={`p-3 rounded-xl border ${
+              className={`p-3 rounded-lg border ${
                 darkMode
                   ? 'bg-slate-950/50 border-slate-800'
                   : 'bg-slate-50 border-slate-200'
@@ -311,7 +311,7 @@ export const PoDetailsModal: React.FC<PoDetailsModalProps> = ({
 
           {/* Section: Products & Line Items with Individual Box Dimensions */}
           <div
-            className={`rounded-xl border overflow-hidden ${
+            className={`rounded-lg border overflow-hidden ${
               darkMode
                 ? 'bg-slate-950/40 border-slate-800'
                 : 'bg-white border-slate-200'
@@ -324,13 +324,13 @@ export const PoDetailsModal: React.FC<PoDetailsModalProps> = ({
                   Products &amp; Line Items Breakdown ({displayItems.length} SKUs · Total Qty: {po.totalQty})
                 </h3>
               </div>
-              <span className="text-[11px] text-slate-500">
+              <span className="text-xs text-slate-500">
                 Item ID: <strong className="font-mono text-orange-600 dark:text-orange-400">{po.itemId}</strong>
               </span>
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-xs">
+              <table className="w-full text-left border-collapse text-[13px]">
                 <thead>
                   <tr
                     className={`border-b font-semibold ${
@@ -339,13 +339,13 @@ export const PoDetailsModal: React.FC<PoDetailsModalProps> = ({
                         : 'bg-slate-100/70 border-slate-200 text-slate-600'
                     }`}
                   >
-                    <th className="py-2.5 px-3">#</th>
-                    <th className="py-2.5 px-3">Product SKU / Item ID</th>
-                    <th className="py-2.5 px-3">Product Name</th>
-                    <th className="py-2.5 px-3 text-right">Order Qty</th>
-                    <th className="py-2.5 px-3">Box Dimensions (L x W x H)</th>
-                    <th className="py-2.5 px-3 text-center">Boxes</th>
-                    <th className="py-2.5 px-3 text-center">Packing Status</th>
+                    <th className="py-1.5 px-2.5">#</th>
+                    <th className="py-1.5 px-2.5">Product SKU / Item ID</th>
+                    <th className="py-1.5 px-2.5">Product Name</th>
+                    <th className="py-1.5 px-2.5 text-right">Order Qty</th>
+                    <th className="py-1.5 px-2.5">Box Dimensions (L x W x H)</th>
+                    <th className="py-1.5 px-2.5 text-center">Boxes</th>
+                    <th className="py-1.5 px-2.5 text-center">Packing Status</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -354,25 +354,25 @@ export const PoDetailsModal: React.FC<PoDetailsModalProps> = ({
                       key={idx}
                       className="hover:bg-slate-50/60 dark:hover:bg-slate-900/60 transition-colors"
                     >
-                      <td className="py-2.5 px-3 text-slate-400 font-mono text-[11px]">
+                      <td className="py-1.5 px-2.5 text-slate-400 font-mono text-xs">
                         {idx + 1}
                       </td>
-                      <td className="py-2.5 px-3 font-mono font-bold text-orange-600 dark:text-orange-400 whitespace-nowrap">
+                      <td className="py-1.5 px-2.5 font-mono font-bold text-orange-600 dark:text-orange-400 whitespace-nowrap">
                         {item.itemId}
                       </td>
-                      <td className="py-2.5 px-3 font-medium min-w-[200px]">
+                      <td className="py-1.5 px-2.5 font-medium min-w-[200px]">
                         {item.itemName}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-mono font-bold tabular-nums">
+                      <td className="py-1.5 px-2.5 text-right font-mono font-bold tabular-nums">
                         {item.qty}
                       </td>
-                      <td className="py-2.5 px-3 font-mono text-slate-600 dark:text-slate-300">
+                      <td className="py-1.5 px-2.5 font-mono text-slate-600 dark:text-slate-300">
                         {Array.isArray(item.boxes) && item.boxes.length > 0 ? (
                           <div className="space-y-1">
                             {item.boxes.map((box, bIdx) => (
                               <div
                                 key={box.id || bIdx}
-                                className="px-2 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 font-semibold border border-amber-500/20 text-[11px] flex items-center justify-between gap-2"
+                                className="px-2 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 font-semibold border border-amber-500/20 text-xs flex items-center justify-between gap-2"
                               >
                                 <span>
                                   Box {bIdx + 1}
@@ -399,17 +399,17 @@ export const PoDetailsModal: React.FC<PoDetailsModalProps> = ({
                           <span className="text-slate-400 italic">Not set</span>
                         )}
                       </td>
-                      <td className="py-2.5 px-3 text-center font-mono">
+                      <td className="py-1.5 px-2.5 text-center font-mono">
                         <div>{item.noOfBoxes || (displayItems.length === 1 ? po.noOfBoxes : '-')}</div>
                         {item.boxWeight && (
-                          <div className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+                          <div className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
                             {item.boxWeight}
                           </div>
                         )}
                       </td>
-                      <td className="py-2.5 px-3 text-center">
+                      <td className="py-1.5 px-2.5 text-center">
                         <span
-                          className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                          className={`px-2 py-0.5 rounded text-xs font-bold ${
                             po.pickupStatus === 'YES' || item.packedStatus === 'PACKED'
                               ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
                               : 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
@@ -431,55 +431,55 @@ export const PoDetailsModal: React.FC<PoDetailsModalProps> = ({
 
           {/* Section: Dispatch, PUC, ASN & Carrier Details */}
           <div
-            className={`p-4 rounded-xl border ${
+            className={`p-4 rounded-lg border ${
               darkMode
                 ? 'bg-slate-950/40 border-slate-800'
                 : 'bg-slate-50/60 border-slate-200'
             }`}
           >
-            <div className="flex items-center gap-2 mb-3 text-slate-700 dark:text-slate-300 font-bold uppercase tracking-wider text-[11px]">
+            <div className="flex items-center gap-2 mb-3 text-slate-700 dark:text-slate-300 font-bold uppercase tracking-wider text-xs">
               <Truck className="w-4 h-4 text-emerald-500" />
               <span>Logistics, Dispatch &amp; Tracking Codes</span>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
               <div>
-                <span className="text-slate-500 block text-[11px]">Pickup Tracking ID / LR:</span>
+                <span className="text-slate-500 block text-xs">Pickup Tracking ID / LR:</span>
                 <span className="font-mono font-bold text-slate-800 dark:text-slate-200 select-all">
                   {po.pickupTrackingId || 'N/A'}
                 </span>
               </div>
               <div>
-                <span className="text-slate-500 block text-[11px]">PUC Number:</span>
+                <span className="text-slate-500 block text-xs">PUC Number:</span>
                 <span className="font-mono font-semibold text-slate-800 dark:text-slate-200 select-all">
                   {po.puc || 'N/A'}
                 </span>
               </div>
               <div>
-                <span className="text-slate-500 block text-[11px]">ASN Number:</span>
+                <span className="text-slate-500 block text-xs">ASN Number:</span>
                 <span className="font-mono font-semibold text-slate-800 dark:text-slate-200 select-all">
                   {po.asn || 'N/A'}
                 </span>
               </div>
               <div>
-                <span className="text-slate-500 block text-[11px]">Clear Bag No:</span>
+                <span className="text-slate-500 block text-xs">Clear Bag No:</span>
                 <span className="font-mono text-slate-800 dark:text-slate-200 select-all">
                   {po.clearBagNo || 'N/A'}
                 </span>
               </div>
               <div>
-                <span className="text-slate-500 block text-[11px]">Sales Order (SO):</span>
+                <span className="text-slate-500 block text-xs">Sales Order (SO):</span>
                 <span className="font-mono text-slate-800 dark:text-slate-200">
                   {po.so || 'N/A'}
                 </span>
               </div>
               <div>
-                <span className="text-slate-500 block text-[11px]">Logistics Status:</span>
+                <span className="text-slate-500 block text-xs">Logistics Status:</span>
                 <span className="font-semibold text-slate-800 dark:text-slate-200">
                   {po.logisticsStatus || (po.pickupStatus === 'YES' ? 'IN_TRANSIT' : 'PENDING_PICKUP')}
                 </span>
               </div>
               <div>
-                <span className="text-slate-500 block text-[11px]">Print Verification:</span>
+                <span className="text-slate-500 block text-xs">Print Verification:</span>
                 <span className="font-semibold">
                   {po.printVerified === 'YES' ? (
                     <span className="text-emerald-600 dark:text-emerald-400 font-bold">
@@ -491,7 +491,7 @@ export const PoDetailsModal: React.FC<PoDetailsModalProps> = ({
                 </span>
               </div>
               <div>
-                <span className="text-slate-500 block text-[11px]">Pickup Timestamp:</span>
+                <span className="text-slate-500 block text-xs">Pickup Timestamp:</span>
                 <span className="text-slate-600 dark:text-slate-300">
                   {po.pickupMarkedAt || (po.pickupStatus === 'YES' ? 'Marked Picked Up' : 'Not picked up yet')}
                 </span>
@@ -500,7 +500,7 @@ export const PoDetailsModal: React.FC<PoDetailsModalProps> = ({
 
             {po.comment && (
               <div className="mt-3 pt-3 border-t border-slate-200 dark:border-slate-800">
-                <span className="text-slate-500 block text-[11px] mb-0.5">Remarks / Comments:</span>
+                <span className="text-slate-500 block text-xs mb-0.5">Remarks / Comments:</span>
                 <p className="text-slate-700 dark:text-slate-300 italic">{po.comment}</p>
               </div>
             )}
@@ -509,7 +509,7 @@ export const PoDetailsModal: React.FC<PoDetailsModalProps> = ({
           {/* Section: GRN Details (if present) */}
           {po.grnNumber && (
             <div
-              className={`p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/5 ${
+              className={`p-4 rounded-lg border border-emerald-500/30 bg-emerald-500/5 ${
                 darkMode ? 'text-emerald-300' : 'text-emerald-900'
               }`}
             >
@@ -519,19 +519,19 @@ export const PoDetailsModal: React.FC<PoDetailsModalProps> = ({
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                 <div>
-                  <span className="text-slate-500 block text-[11px]">GRN Number:</span>
+                  <span className="text-slate-500 block text-xs">GRN Number:</span>
                   <span className="font-mono font-bold">{po.grnNumber}</span>
                 </div>
                 <div>
-                  <span className="text-slate-500 block text-[11px]">GRN Date:</span>
+                  <span className="text-slate-500 block text-xs">GRN Date:</span>
                   <span className="font-mono">{po.grnDate || 'N/A'}</span>
                 </div>
                 <div>
-                  <span className="text-slate-500 block text-[11px]">Accepted Qty:</span>
+                  <span className="text-slate-500 block text-xs">Accepted Qty:</span>
                   <span className="font-mono font-bold text-emerald-600">{po.acceptedQty ?? po.totalQty}</span>
                 </div>
                 <div>
-                  <span className="text-slate-500 block text-[11px]">Discrepancy (DN):</span>
+                  <span className="text-slate-500 block text-xs">Discrepancy (DN):</span>
                   <span className="font-mono font-bold text-rose-600">
                     {po.hasDn ? `${po.dnQty} pcs (-${formatINR(po.dnAmount || 0)})` : 'None'}
                   </span>
@@ -543,7 +543,7 @@ export const PoDetailsModal: React.FC<PoDetailsModalProps> = ({
           {/* Section: RTO Details (if present) */}
           {isRto && (
             <div
-              className={`p-4 rounded-xl border border-rose-500/30 bg-rose-500/5 ${
+              className={`p-4 rounded-lg border border-rose-500/30 bg-rose-500/5 ${
                 darkMode ? 'text-rose-300' : 'text-rose-900'
               }`}
             >
@@ -553,19 +553,19 @@ export const PoDetailsModal: React.FC<PoDetailsModalProps> = ({
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                 <div>
-                  <span className="text-slate-500 block text-[11px]">RTO Tracking ID:</span>
+                  <span className="text-slate-500 block text-xs">RTO Tracking ID:</span>
                   <span className="font-mono font-bold">{po.rtoTrackingId || 'Pending'}</span>
                 </div>
                 <div>
-                  <span className="text-slate-500 block text-[11px]">Reverse Courier:</span>
+                  <span className="text-slate-500 block text-xs">Reverse Courier:</span>
                   <span>{po.rtoCourierPartner || 'N/A'}</span>
                 </div>
                 <div>
-                  <span className="text-slate-500 block text-[11px]">RTO Reason:</span>
+                  <span className="text-slate-500 block text-xs">RTO Reason:</span>
                   <span className="font-medium text-rose-600 dark:text-rose-400">{po.rtoReason || 'Rejected'}</span>
                 </div>
                 <div>
-                  <span className="text-slate-500 block text-[11px]">Received at Origin WH:</span>
+                  <span className="text-slate-500 block text-xs">Received at Origin WH:</span>
                   <span className="font-bold">{po.rtoReceivedAtWh || 'NO'}</span>
                 </div>
               </div>
@@ -573,7 +573,7 @@ export const PoDetailsModal: React.FC<PoDetailsModalProps> = ({
           )}
 
           {/* Section: Audit & Metadata */}
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-[11px] text-slate-500 dark:text-slate-400 border-t border-slate-200 dark:border-slate-800">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-xs text-slate-500 dark:text-slate-400 border-t border-slate-200 dark:border-slate-800">
             <div className="flex items-center gap-2">
               <User className="w-3.5 h-3.5" />
               <span>Created by: {po.createdByName || 'N/A'} (ID: {po.createdByEmpId || '-'})</span>

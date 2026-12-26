@@ -125,7 +125,7 @@ export const ProductCatalogModal: React.FC<ProductCatalogModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 overflow-y-auto">
       <div
-        className={`w-full max-w-4xl rounded-xl border overflow-hidden my-8 ${
+        className={`w-full max-w-4xl rounded-lg border overflow-hidden my-8 ${
           isDark
             ? 'bg-slate-900 border-slate-800 text-slate-100'
             : isGrey
@@ -174,7 +174,7 @@ export const ProductCatalogModal: React.FC<ProductCatalogModalProps> = ({
           {canManageCatalog ? (
             <form
               onSubmit={handleAdd}
-              className={`p-4 rounded-xl border space-y-3 ${
+              className={`p-4 rounded-lg border space-y-3 ${
                 isDark
                   ? 'bg-slate-950/60 border-slate-800'
                   : isGrey
@@ -187,7 +187,7 @@ export const ProductCatalogModal: React.FC<ProductCatalogModalProps> = ({
                   <Sparkles className="w-3.5 h-3.5" />
                   <span>Add or Update Master Item ID & Product Name</span>
                 </div>
-                <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
                   Catalog Write Permission Active
                 </span>
               </div>
@@ -232,7 +232,7 @@ export const ProductCatalogModal: React.FC<ProductCatalogModalProps> = ({
               </div>
             </form>
           ) : (
-            <div className="p-3.5 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-xs flex items-center gap-2.5">
+            <div className="p-3.5 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-xs flex items-center gap-2.5">
               <Lock className="w-4 h-4 shrink-0" />
               <span>
                 <strong>Read-Only Catalog View:</strong> Only Admin or Backoffice employees granted <strong>"Item ID & Product Name Master (Add / Delete)"</strong> permission by Admin can add or delete items here.
@@ -253,9 +253,9 @@ export const ProductCatalogModal: React.FC<ProductCatalogModalProps> = ({
           </div>
 
           {/* Catalog Table */}
-          <div className="border rounded-xl overflow-hidden border-slate-200 dark:border-slate-800">
+          <div className="border rounded-lg overflow-hidden border-slate-200 dark:border-slate-800">
             <div className="max-h-[380px] overflow-y-auto">
-              <table className="w-full text-left border-collapse text-xs">
+              <table className="w-full text-left border-collapse text-[13px]">
                 <thead>
                   <tr
                     className={`border-b font-semibold ${
@@ -266,10 +266,10 @@ export const ProductCatalogModal: React.FC<ProductCatalogModalProps> = ({
                         : 'bg-slate-50 border-slate-200 text-slate-600'
                     }`}
                   >
-                    <th className="py-2.5 px-4">Item ID (SKU)</th>
-                    <th className="py-2.5 px-4">Product / Item Name</th>
-                    <th className="py-2.5 px-4">Added / Updated By</th>
-                    <th className="py-2.5 px-4 text-right">Action</th>
+                    <th className="py-1.5 px-2.5">Item ID (SKU)</th>
+                    <th className="py-1.5 px-2.5">Product / Item Name</th>
+                    <th className="py-1.5 px-2.5">Added / Updated By</th>
+                    <th className="py-1.5 px-2.5 text-right">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -278,14 +278,14 @@ export const ProductCatalogModal: React.FC<ProductCatalogModalProps> = ({
                       key={item.itemId}
                       className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40"
                     >
-                      <td className="py-2.5 px-4 font-mono font-bold text-orange-600 dark:text-orange-400">
+                      <td className="py-1.5 px-2.5 font-mono font-bold text-orange-600 dark:text-orange-400">
                         {item.itemId}
                       </td>
-                      <td className="py-2.5 px-4 font-medium">{item.itemName}</td>
-                      <td className="py-2.5 px-4 text-slate-500">
+                      <td className="py-1.5 px-2.5 font-medium">{item.itemName}</td>
+                      <td className="py-1.5 px-2.5 text-slate-500">
                         {item.updatedByName}
                       </td>
-                      <td className="py-2.5 px-4 text-right">
+                      <td className="py-1.5 px-2.5 text-right">
                         {item.isCustom && item.rawDoc ? (
                           canManageCatalog ? (
                             <button
@@ -295,16 +295,16 @@ export const ProductCatalogModal: React.FC<ProductCatalogModalProps> = ({
                               title="Delete Item ID from Catalog"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
-                              <span className="text-[11px] font-semibold">Delete</span>
+                              <span className="text-xs font-semibold">Delete</span>
                             </button>
                           ) : (
-                            <span className="text-[11px] text-slate-400 inline-flex items-center gap-1">
+                            <span className="text-xs text-slate-400 inline-flex items-center gap-1">
                               <Lock className="w-3 h-3" />
                               Locked
                             </span>
                           )
                         ) : (
-                          <span className="text-[11px] text-slate-400">Default SKU</span>
+                          <span className="text-xs text-slate-400">Default SKU</span>
                         )}
                       </td>
                     </tr>

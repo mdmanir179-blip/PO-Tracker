@@ -309,15 +309,15 @@ export const PaymentTrackerTab: React.FC<PaymentTrackerTabProps> = ({
     <div className="space-y-5 animate-in fade-in duration-200">
       {/* 2. Critical Overdue Notice Banner (if any POs > 30 days overdue) */}
       {metrics.overdueCount > 0 && (
-        <div className="p-4 rounded-xl border border-red-500/40 bg-red-500/10 text-red-700 dark:text-red-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+        <div className="p-4 rounded-lg border border-red-500/40 bg-red-500/10 text-red-700 dark:text-red-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-red-500 text-white shrink-0 animate-pulse">
+            <div className="p-2 rounded-lg bg-red-500 text-white shrink-0">
               <AlertTriangle className="w-5 h-5" />
             </div>
             <div>
-              <div className="text-xs font-extrabold uppercase tracking-wider flex items-center gap-2">
+              <div className="text-xs font-semibold uppercase tracking-wider flex items-center gap-2">
                 <span>Immediate Payment Action Required:</span>
-                <span className="px-2 py-0.5 rounded bg-red-600 text-white text-[11px] font-mono">
+                <span className="px-2 py-0.5 rounded bg-red-600 text-white text-xs font-mono">
                   {metrics.overdueCount} POs OVERDUE (&gt;30 Days)
                 </span>
               </div>
@@ -338,7 +338,7 @@ export const PaymentTrackerTab: React.FC<PaymentTrackerTabProps> = ({
 
       {/* 3. Financial KPI Metrics Strip */}
       <div
-        className={`grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4 p-4 rounded-2xl border ${
+        className={`grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4 p-4 rounded-lg border ${
           darkMode ? 'bg-slate-900 border-slate-800' : isGrey ? 'bg-zinc-100 border-zinc-300' : 'bg-white border-slate-200'
         }`}
       >
@@ -348,7 +348,7 @@ export const PaymentTrackerTab: React.FC<PaymentTrackerTabProps> = ({
           <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-white mt-1">
             {formatINR(metrics.totalBilled)}
           </div>
-          <div className="text-[11px] text-slate-400 mt-0.5">Across {purchaseOrders.length} POs</div>
+          <div className="text-xs text-slate-400 mt-0.5">Across {purchaseOrders.length} POs</div>
         </div>
 
         {/* Metric 2: Total Paid / Collected */}
@@ -360,7 +360,7 @@ export const PaymentTrackerTab: React.FC<PaymentTrackerTabProps> = ({
           <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-400 mt-1">
             {formatINR(metrics.totalCollected)}
           </div>
-          <div className="text-[11px] text-slate-400 mt-0.5">
+          <div className="text-xs text-slate-400 mt-0.5">
             {metrics.collectionRate}% Recovered · {metrics.fullyPaidCount} Fully Paid
           </div>
         </div>
@@ -371,7 +371,7 @@ export const PaymentTrackerTab: React.FC<PaymentTrackerTabProps> = ({
           <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-amber-600 dark:text-amber-400 mt-1">
             {formatINR(metrics.totalOutstanding)}
           </div>
-          <div className="text-[11px] text-slate-400 mt-0.5">
+          <div className="text-xs text-slate-400 mt-0.5">
             {metrics.pendingCount} Pending + {metrics.partialCount} Partial
           </div>
         </div>
@@ -385,7 +385,7 @@ export const PaymentTrackerTab: React.FC<PaymentTrackerTabProps> = ({
           <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-red-600 dark:text-red-400 mt-1">
             {formatINR(metrics.totalOverdueAmount)}
           </div>
-          <div className="text-[11px] text-red-500 font-medium mt-0.5">
+          <div className="text-xs text-red-500 font-medium mt-0.5">
             {metrics.overdueCount} POs Exceeded 30-Day Term
           </div>
         </div>
@@ -396,7 +396,7 @@ export const PaymentTrackerTab: React.FC<PaymentTrackerTabProps> = ({
           <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-purple-600 dark:text-purple-400 mt-1">
             {formatINR(metrics.partialDueAmount)}
           </div>
-          <div className="text-[11px] text-slate-400 mt-0.5">
+          <div className="text-xs text-slate-400 mt-0.5">
             {metrics.partialCount} POs in Installment Plans
           </div>
         </div>
@@ -404,7 +404,7 @@ export const PaymentTrackerTab: React.FC<PaymentTrackerTabProps> = ({
 
       {/* 4. Search & Filter Bar */}
       <div
-        className={`p-3.5 sm:p-4 rounded-2xl border space-y-3 ${
+        className={`p-3.5 sm:p-4 rounded-lg border space-y-3 ${
           darkMode ? 'bg-slate-900 border-slate-800' : isGrey ? 'bg-zinc-100 border-zinc-300' : 'bg-white border-slate-200'
         }`}
       >
@@ -417,7 +417,7 @@ export const PaymentTrackerTab: React.FC<PaymentTrackerTabProps> = ({
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search PO number, invoice, warehouse, SKU item..."
-              className={`w-full pl-9 pr-3 py-2 rounded-xl text-xs border transition-colors outline-hidden ${
+              className={`w-full pl-9 pr-3 py-2 rounded-lg text-xs border transition-colors outline-hidden ${
                 darkMode
                   ? 'bg-slate-950 border-slate-800 text-slate-100 placeholder-slate-500 focus:border-orange-500'
                   : 'bg-white border-slate-300 text-slate-900 placeholder-slate-400 focus:border-orange-500'
@@ -430,7 +430,7 @@ export const PaymentTrackerTab: React.FC<PaymentTrackerTabProps> = ({
             <select
               value={warehouseFilter}
               onChange={(e) => setWarehouseFilter(e.target.value)}
-              className={`px-3 py-2 rounded-xl text-xs border font-medium outline-hidden cursor-pointer ${
+              className={`px-3 py-2 rounded-lg text-xs border font-medium outline-hidden cursor-pointer ${
                 darkMode ? 'bg-slate-950 border-slate-800 text-slate-200' : 'bg-white border-slate-300 text-slate-700'
               }`}
             >
@@ -446,7 +446,7 @@ export const PaymentTrackerTab: React.FC<PaymentTrackerTabProps> = ({
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
-              className={`px-3 py-2 rounded-xl text-xs border font-medium outline-hidden cursor-pointer ${
+              className={`px-3 py-2 rounded-lg text-xs border font-medium outline-hidden cursor-pointer ${
                 darkMode ? 'bg-slate-950 border-slate-800 text-slate-200' : 'bg-white border-slate-300 text-slate-700'
               }`}
             >
@@ -524,7 +524,7 @@ export const PaymentTrackerTab: React.FC<PaymentTrackerTabProps> = ({
 
       {/* 5. PO Payments Data Table & Cards */}
       <div
-        className={`rounded-2xl border overflow-hidden ${
+        className={`rounded-lg border overflow-hidden ${
           darkMode ? 'bg-slate-900 border-slate-800' : isGrey ? 'bg-zinc-100 border-zinc-300' : 'bg-white border-slate-200'
         }`}
       >
@@ -541,7 +541,7 @@ export const PaymentTrackerTab: React.FC<PaymentTrackerTabProps> = ({
         ) : (
           <>
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs border-collapse">
+              <table className="w-full text-left text-[13px] border-collapse">
                 <thead>
                   <tr
                     className={`border-b ${
@@ -550,14 +550,14 @@ export const PaymentTrackerTab: React.FC<PaymentTrackerTabProps> = ({
                         : 'bg-slate-50 border-slate-200 text-slate-600'
                     }`}
                   >
-                    <th className="py-3 px-4 font-bold">PO Number &amp; Age</th>
-                    <th className="py-3 px-4 font-bold">Warehouse / Hub</th>
-                    <th className="py-3 px-4 font-bold">Total PO Value (₹)</th>
-                    <th className="py-3 px-4 font-bold">Paid Amount (₹)</th>
-                    <th className="py-3 px-4 font-bold">Outstanding Due (₹)</th>
-                    <th className="py-3 px-4 font-bold">Payment Status</th>
-                    <th className="py-3 px-4 font-bold">Term / Aging</th>
-                    <th className="py-3 px-4 font-bold text-right">Payment Actions</th>
+                    <th className="py-1.5 px-2.5 font-bold">PO Number &amp; Age</th>
+                    <th className="py-1.5 px-2.5 font-bold">Warehouse / Hub</th>
+                    <th className="py-1.5 px-2.5 font-bold">Total PO Value (₹)</th>
+                    <th className="py-1.5 px-2.5 font-bold">Paid Amount (₹)</th>
+                    <th className="py-1.5 px-2.5 font-bold">Outstanding Due (₹)</th>
+                    <th className="py-1.5 px-2.5 font-bold">Payment Status</th>
+                    <th className="py-1.5 px-2.5 font-bold">Term / Aging</th>
+                    <th className="py-1.5 px-2.5 font-bold text-right">Payment Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200 dark:divide-slate-800 font-sans">
@@ -580,7 +580,7 @@ export const PaymentTrackerTab: React.FC<PaymentTrackerTabProps> = ({
                       }`}
                     >
                       {/* PO Number & Order Date */}
-                      <td className="py-3.5 px-4">
+                      <td className="py-1.5 px-2.5">
                         <div className="flex items-center gap-2">
                           <button
                             type="button"
@@ -591,28 +591,28 @@ export const PaymentTrackerTab: React.FC<PaymentTrackerTabProps> = ({
                             {po.poNumber}
                           </button>
                         </div>
-                        <div className="text-[11px] text-slate-400 font-mono mt-0.5">
+                        <div className="text-xs text-slate-400 font-mono mt-0.5">
                           Order: {po.orderDate} · {details.daysElapsed}d ago
                         </div>
                         {po.invoiceNo && (
-                          <div className="text-[10px] text-slate-500 font-mono">
+                          <div className="text-xs text-slate-500 font-mono">
                             Inv: {po.invoiceNo}
                           </div>
                         )}
                       </td>
 
                       {/* Warehouse / Hub */}
-                      <td className="py-3.5 px-4">
+                      <td className="py-1.5 px-2.5">
                         <div className="font-semibold text-slate-900 dark:text-white truncate max-w-[150px]">
                           {po.warehouseName}
                         </div>
-                        <div className="text-[11px] text-slate-400 truncate max-w-[160px]">
+                        <div className="text-xs text-slate-400 truncate max-w-[160px]">
                           {po.itemName} ({details.acceptedQty ?? po.totalQty} accepted{po.hasDn && (po.dnQty || 0) > 0 ? `, -${po.dnQty} DN` : ''})
                         </div>
                       </td>
 
                       {/* Total PO Value */}
-                      <td className="py-3.5 px-4 font-mono font-bold text-slate-900 dark:text-white">
+                      <td className="py-1.5 px-2.5 font-mono font-bold text-slate-900 dark:text-white">
                         <div className="flex items-center gap-1.5">
                           <span>{formatINR(details.totalAmount)}</span>
                           <button
@@ -629,22 +629,22 @@ export const PaymentTrackerTab: React.FC<PaymentTrackerTabProps> = ({
                         </div>
                         {details.hasDnDeduction ? (
                           <div className="mt-1 space-y-0.5">
-                            <span className="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                            <span className="inline-block px-1.5 py-0.5 rounded text-xs font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400">
                               DN: -{formatINR(details.dnAmount || 0)}
                             </span>
-                            <div className="text-[10px] text-slate-400 font-normal">
+                            <div className="text-xs text-slate-400 font-normal">
                               Orig: {formatINR(details.originalAmount || 0)}
                             </div>
                           </div>
                         ) : !details.hasExplicitAmount ? (
-                          <span className="text-[9px] font-normal text-amber-500 uppercase tracking-wide block">
+                          <span className="text-xs font-normal text-amber-500 uppercase tracking-wide block">
                             (Estimated by Qty)
                           </span>
                         ) : null}
                       </td>
 
                       {/* Paid Amount & Progress Bar */}
-                      <td className="py-3.5 px-4">
+                      <td className="py-1.5 px-2.5">
                         <div className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
                           {formatINR(details.paidAmount)}
                         </div>
@@ -660,18 +660,18 @@ export const PaymentTrackerTab: React.FC<PaymentTrackerTabProps> = ({
                             style={{ width: `${details.progressPercent}%` }}
                           />
                         </div>
-                        <div className="text-[10px] text-slate-400 mt-0.5">
+                        <div className="text-xs text-slate-400 mt-0.5">
                           {details.progressPercent}% Cleared
                         </div>
                       </td>
 
                       {/* Outstanding Due / Overdue Amount */}
-                      <td className="py-3.5 px-4 font-mono font-bold">
+                      <td className="py-1.5 px-2.5 font-mono font-bold">
                         {details.dueAmount > 0 ? (
                           <span
                             className={
                               details.isOverdue
-                                ? 'text-red-600 dark:text-red-400 text-sm font-extrabold'
+                                ? 'text-red-600 dark:text-red-400 text-sm font-semibold'
                                 : 'text-amber-600 dark:text-amber-400'
                             }
                           >
@@ -683,36 +683,36 @@ export const PaymentTrackerTab: React.FC<PaymentTrackerTabProps> = ({
                           </span>
                         )}
                         {details.isOverdue && (
-                          <div className="text-[10px] font-extrabold text-red-600 dark:text-red-400 uppercase tracking-wide">
+                          <div className="text-xs font-semibold text-red-600 dark:text-red-400 uppercase tracking-wide">
                             🚨 Overdue Due!
                           </div>
                         )}
                       </td>
 
                       {/* Payment Status Badge */}
-                      <td className="py-3.5 px-4">
+                      <td className="py-1.5 px-2.5">
                         {details.isPaid ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                             <CheckCircle2 className="w-3.5 h-3.5" />
                             <span>Fully Paid</span>
                           </span>
                         ) : details.isOverdue ? (
                           <div className="space-y-0.5">
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-red-600 text-white shadow-xs">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-red-600 text-white shadow-xs">
                               <AlertTriangle className="w-3.5 h-3.5" />
                               <span>OVERDUE</span>
                             </span>
-                            <div className="text-[10px] text-red-600 dark:text-red-400 font-bold">
+                            <div className="text-xs text-red-600 dark:text-red-400 font-bold">
                               {details.overdueDays} days past term
                             </div>
                           </div>
                         ) : details.isPartial ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/30">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/30">
                             <TrendingUp className="w-3.5 h-3.5" />
                             <span>Partition Paid</span>
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
                             <Clock className="w-3.5 h-3.5" />
                             <span>Pending</span>
                           </span>
@@ -720,9 +720,9 @@ export const PaymentTrackerTab: React.FC<PaymentTrackerTabProps> = ({
                       </td>
 
                       {/* Term & Aging */}
-                      <td className="py-3.5 px-4 font-mono text-xs">
+                      <td className="py-1.5 px-2.5 font-mono text-xs">
                         {details.hasGrn && (
-                          <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                          <div className="text-xs text-slate-500 dark:text-slate-400">
                             GRN: {details.grnDate}
                           </div>
                         )}
@@ -730,7 +730,7 @@ export const PaymentTrackerTab: React.FC<PaymentTrackerTabProps> = ({
                           Due: {details.dueDate}
                         </div>
                         <div
-                          className={`text-[11px] font-medium ${
+                          className={`text-xs font-medium ${
                             details.isOverdue
                               ? 'text-red-600 dark:text-red-400 font-bold'
                               : 'text-slate-400'
@@ -745,7 +745,7 @@ export const PaymentTrackerTab: React.FC<PaymentTrackerTabProps> = ({
                       </td>
 
                       {/* Payment Actions */}
-                      <td className="py-3.5 px-4 text-right">
+                      <td className="py-1.5 px-2.5 text-right">
                         <div className="flex items-center justify-end gap-1.5">
                           {/* Record Payment Button */}
                           {details.dueAmount > 0 && (
@@ -810,7 +810,7 @@ export const PaymentTrackerTab: React.FC<PaymentTrackerTabProps> = ({
       {activePaymentPo && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
           <div
-            className={`w-full max-w-md rounded-2xl border shadow-2xl overflow-hidden ${
+            className={`w-full max-w-md rounded-lg border shadow-lg overflow-hidden ${
               darkMode ? 'bg-slate-900 border-slate-800 text-slate-100' : 'bg-white border-slate-200 text-slate-900'
             }`}
           >
@@ -821,12 +821,12 @@ export const PaymentTrackerTab: React.FC<PaymentTrackerTabProps> = ({
               }`}
             >
               <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                <div className="p-2 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
                   <CreditCard className="w-5 h-5" />
                 </div>
                 <div>
                   <h3 className="text-sm font-bold">Record Payment</h3>
-                  <p className="text-[11px] text-slate-400 font-mono">PO: {activePaymentPo.poNumber}</p>
+                  <p className="text-xs text-slate-400 font-mono">PO: {activePaymentPo.poNumber}</p>
                 </div>
               </div>
               <button
@@ -839,7 +839,7 @@ export const PaymentTrackerTab: React.FC<PaymentTrackerTabProps> = ({
             </div>
 
             {/* Modal Body */}
-            <form onSubmit={handleSubmitPayment} className="p-5 space-y-4">
+            <form onSubmit={handleSubmitPayment} className="p-3.5 space-y-3">
               {/* Financial Summary Card */}
               {(() => {
                 const det = calculatePaymentDetails(activePaymentPo);
@@ -848,7 +848,7 @@ export const PaymentTrackerTab: React.FC<PaymentTrackerTabProps> = ({
 
                 return (
                   <div
-                    className={`p-3.5 rounded-xl border text-xs space-y-2 ${
+                    className={`p-3.5 rounded-lg border text-xs space-y-2 ${
                       darkMode ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50 border-slate-200'
                     }`}
                   >
@@ -893,7 +893,7 @@ export const PaymentTrackerTab: React.FC<PaymentTrackerTabProps> = ({
                     required
                     value={paymentFormAmount || ''}
                     onChange={(e) => setPaymentFormAmount(Number(e.target.value))}
-                    className={`w-full pl-7 pr-3 py-2 rounded-xl text-xs border font-mono font-bold text-emerald-600 dark:text-emerald-400 outline-hidden ${
+                    className={`w-full pl-7 pr-3 py-2 rounded-lg text-xs border font-mono font-bold text-emerald-600 dark:text-emerald-400 outline-hidden ${
                       darkMode ? 'bg-slate-950 border-slate-800 focus:border-emerald-500' : 'bg-white border-slate-300 focus:border-emerald-500'
                     }`}
                   />
@@ -903,7 +903,7 @@ export const PaymentTrackerTab: React.FC<PaymentTrackerTabProps> = ({
                 {(() => {
                   const det = calculatePaymentDetails(activePaymentPo);
                   return (
-                    <div className="flex items-center gap-1.5 mt-2 text-[11px]">
+                    <div className="flex items-center gap-1.5 mt-2 text-xs">
                       <button
                         type="button"
                         onClick={() => setPaymentFormAmount(det.dueAmount)}
@@ -938,7 +938,7 @@ export const PaymentTrackerTab: React.FC<PaymentTrackerTabProps> = ({
                 <select
                   value={paymentFormMethod}
                   onChange={(e) => setPaymentFormMethod(e.target.value as any)}
-                  className={`w-full px-3 py-2 rounded-xl text-xs border font-medium outline-hidden cursor-pointer ${
+                  className={`w-full px-3 py-2 rounded-lg text-xs border font-medium outline-hidden cursor-pointer ${
                     darkMode ? 'bg-slate-950 border-slate-800 text-slate-200' : 'bg-white border-slate-300 text-slate-800'
                   }`}
                 >
@@ -961,7 +961,7 @@ export const PaymentTrackerTab: React.FC<PaymentTrackerTabProps> = ({
                     value={paymentFormRef}
                     onChange={(e) => setPaymentFormRef(e.target.value)}
                     placeholder="e.g. UTR-992140"
-                    className={`w-full px-3 py-2 rounded-xl text-xs border font-mono outline-hidden ${
+                    className={`w-full px-3 py-2 rounded-lg text-xs border font-mono outline-hidden ${
                       darkMode ? 'bg-slate-950 border-slate-800 text-slate-100' : 'bg-white border-slate-300 text-slate-900'
                     }`}
                   />
@@ -975,7 +975,7 @@ export const PaymentTrackerTab: React.FC<PaymentTrackerTabProps> = ({
                     required
                     value={paymentFormDate}
                     onChange={(e) => setPaymentFormDate(e.target.value)}
-                    className={`w-full px-3 py-2 rounded-xl text-xs border font-mono outline-hidden ${
+                    className={`w-full px-3 py-2 rounded-lg text-xs border font-mono outline-hidden ${
                       darkMode ? 'bg-slate-950 border-slate-800 text-slate-100' : 'bg-white border-slate-300 text-slate-900'
                     }`}
                   />
@@ -992,7 +992,7 @@ export const PaymentTrackerTab: React.FC<PaymentTrackerTabProps> = ({
                   value={paymentFormNotes}
                   onChange={(e) => setPaymentFormNotes(e.target.value)}
                   placeholder="e.g. 1st installment paid via HDFC Bank"
-                  className={`w-full px-3 py-2 rounded-xl text-xs border outline-hidden ${
+                  className={`w-full px-3 py-2 rounded-lg text-xs border outline-hidden ${
                     darkMode ? 'bg-slate-950 border-slate-800 text-slate-100' : 'bg-white border-slate-300 text-slate-900'
                   }`}
                 />
@@ -1003,14 +1003,14 @@ export const PaymentTrackerTab: React.FC<PaymentTrackerTabProps> = ({
                 <button
                   type="button"
                   onClick={() => setActivePaymentPo(null)}
-                  className="px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 cursor-pointer"
+                  className="px-3.5 py-2 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700 cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmittingPayment}
-                  className="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white flex items-center gap-1.5 shadow-xs cursor-pointer transition-colors"
+                  className="px-4 py-2 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white flex items-center gap-1.5 shadow-xs cursor-pointer transition-colors"
                 >
                   <Check className="w-4 h-4" />
                   <span>{isSubmittingPayment ? 'Saving...' : 'Confirm & Save Payment'}</span>
@@ -1025,7 +1025,7 @@ export const PaymentTrackerTab: React.FC<PaymentTrackerTabProps> = ({
       {editingAmountPo && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
           <div
-            className={`w-full max-w-sm rounded-2xl border shadow-2xl p-5 space-y-4 ${
+            className={`w-full max-w-sm rounded-lg border shadow-lg p-5 space-y-4 ${
               darkMode ? 'bg-slate-900 border-slate-800 text-slate-100' : 'bg-white border-slate-200 text-slate-900'
             }`}
           >
@@ -1051,7 +1051,7 @@ export const PaymentTrackerTab: React.FC<PaymentTrackerTabProps> = ({
                   min={0}
                   value={editTotalAmountValue}
                   onChange={(e) => setEditTotalAmountValue(Number(e.target.value))}
-                  className={`w-full pl-7 pr-3 py-2 rounded-xl text-xs border font-mono font-bold text-slate-900 dark:text-white outline-hidden ${
+                  className={`w-full pl-7 pr-3 py-2 rounded-lg text-xs border font-mono font-bold text-slate-900 dark:text-white outline-hidden ${
                     darkMode ? 'bg-slate-950 border-slate-800 focus:border-orange-500' : 'bg-white border-slate-300 focus:border-orange-500'
                   }`}
                 />
@@ -1082,7 +1082,7 @@ export const PaymentTrackerTab: React.FC<PaymentTrackerTabProps> = ({
       {historyPo && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
           <div
-            className={`w-full max-w-lg rounded-2xl border shadow-2xl overflow-hidden ${
+            className={`w-full max-w-lg rounded-lg border shadow-lg overflow-hidden ${
               darkMode ? 'bg-slate-900 border-slate-800 text-slate-100' : 'bg-white border-slate-200 text-slate-900'
             }`}
           >
@@ -1115,7 +1115,7 @@ export const PaymentTrackerTab: React.FC<PaymentTrackerTabProps> = ({
                   {historyPo.paymentHistory.map((tx, idx) => (
                     <div
                       key={tx.id || idx}
-                      className={`p-3 rounded-xl border text-xs flex items-center justify-between gap-3 ${
+                      className={`p-3 rounded-lg border text-xs flex items-center justify-between gap-3 ${
                         darkMode ? 'bg-slate-950/60 border-slate-800' : 'bg-slate-50 border-slate-200'
                       }`}
                     >
@@ -1124,17 +1124,17 @@ export const PaymentTrackerTab: React.FC<PaymentTrackerTabProps> = ({
                           <span className="font-mono text-emerald-600 dark:text-emerald-400">
                             +{formatINR(tx.amount)}
                           </span>
-                          <span className="px-1.5 py-0.5 rounded text-[10px] font-mono bg-slate-200 dark:bg-slate-800">
+                          <span className="px-1.5 py-0.5 rounded text-xs font-mono bg-slate-200 dark:bg-slate-800">
                             {tx.paymentMethod}
                           </span>
                         </div>
-                        <div className="text-[11px] text-slate-400 mt-0.5">
+                        <div className="text-xs text-slate-400 mt-0.5">
                           Date: {tx.date} {tx.referenceNo ? `· Ref: ${tx.referenceNo}` : ''}
                         </div>
-                        {tx.notes && <p className="text-[11px] text-slate-500 mt-0.5">{tx.notes}</p>}
+                        {tx.notes && <p className="text-xs text-slate-500 mt-0.5">{tx.notes}</p>}
                       </div>
                       {tx.recordedByName && (
-                        <div className="text-[10px] text-slate-400 font-mono text-right">
+                        <div className="text-xs text-slate-400 font-mono text-right">
                           by {tx.recordedByName}
                         </div>
                       )}

@@ -78,7 +78,7 @@ export function NotificationCenter({
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-end p-2 sm:p-4 bg-black/40 backdrop-blur-xs animate-in fade-in duration-150">
       <div
-        className={`w-full max-w-lg mt-14 sm:mt-16 rounded-2xl border shadow-2xl flex flex-col max-h-[85vh] overflow-hidden ${
+        className={`w-full max-w-lg mt-14 sm:mt-16 rounded-lg border shadow-lg flex flex-col max-h-[85vh] overflow-hidden ${
           darkMode
             ? 'bg-slate-900 border-slate-800 text-slate-100'
             : isGrey
@@ -93,17 +93,17 @@ export function NotificationCenter({
           }`}
         >
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-orange-500/15 text-orange-600 dark:text-orange-400">
-              <BellRing className="w-5 h-5 animate-bounce" />
+            <div className="p-2 rounded-lg bg-orange-500/15 text-orange-600 dark:text-orange-400">
+              <BellRing className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="text-sm font-bold tracking-tight">Ops Alerts & Notifications</h3>
-                <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-orange-600 text-white">
+                <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-orange-600 text-white">
                   {notifications.length}
                 </span>
               </div>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Live Date Expiry Warnings & Today's Warehouse Appointments
               </p>
             </div>
@@ -145,13 +145,13 @@ export function NotificationCenter({
             <button
               type="button"
               onClick={onRequestBrowserNotification}
-              className="text-[11px] font-semibold text-orange-600 dark:text-orange-400 hover:underline inline-flex items-center gap-1 cursor-pointer"
+              className="text-xs font-semibold text-orange-600 dark:text-orange-400 hover:underline inline-flex items-center gap-1 cursor-pointer"
             >
               <Bell className="w-3.5 h-3.5" />
               <span>Enable Desktop Push Alerts</span>
             </button>
           ) : (
-            <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium inline-flex items-center gap-1">
+            <span className="text-xs text-emerald-600 dark:text-emerald-400 font-medium inline-flex items-center gap-1">
               <CheckCircle2 className="w-3.5 h-3.5" />
               <span>Desktop Alerts Active</span>
             </span>
@@ -161,7 +161,7 @@ export function NotificationCenter({
             <button
               type="button"
               onClick={onDismissAll}
-              className="text-[11px] text-slate-500 hover:text-slate-800 dark:hover:text-slate-300 cursor-pointer font-medium"
+              className="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-300 cursor-pointer font-medium"
             >
               Dismiss All ({notifications.length})
             </button>
@@ -254,7 +254,7 @@ export function NotificationCenter({
               return (
                 <div
                   key={n.id}
-                  className={`p-3.5 rounded-xl border transition-all ${
+                  className={`p-3.5 rounded-lg border transition-all ${
                     isPayment
                       ? 'border-red-500/50 bg-red-500/10 shadow-xs'
                       : isExpired
@@ -277,13 +277,13 @@ export function NotificationCenter({
                       <div
                         className={`p-1.5 rounded-lg shrink-0 mt-0.5 ${
                           isPayment
-                            ? 'bg-red-600 text-white animate-pulse'
+                            ? 'bg-red-600 text-white'
                             : isExpired
                             ? 'bg-red-500 text-white'
                             : isTodayApt
-                            ? 'bg-amber-500 text-white animate-pulse'
+                            ? 'bg-amber-500 text-white'
                             : isTodayShip
-                            ? 'bg-emerald-600 text-white animate-pulse'
+                            ? 'bg-emerald-600 text-white'
                             : isShipment
                             ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'
                             : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
@@ -304,15 +304,15 @@ export function NotificationCenter({
                       <div>
                         <div className="flex flex-wrap items-center gap-1.5">
                           <span
-                            className={`text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider ${
+                            className={`text-xs font-bold px-2 py-0.5 rounded uppercase tracking-wider ${
                               isPayment
-                                ? 'bg-red-600 text-white font-extrabold'
+                                ? 'bg-red-600 text-white font-semibold'
                                 : isExpired
                                 ? 'bg-red-500/20 text-red-600 dark:text-red-400'
                                 : isTodayApt
-                                ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300 font-extrabold'
+                                ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300 font-semibold'
                                 : isTodayShip
-                                ? 'bg-emerald-600 text-white font-extrabold'
+                                ? 'bg-emerald-600 text-white font-semibold'
                                 : isShipment
                                 ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-bold'
                                 : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
@@ -345,7 +345,7 @@ export function NotificationCenter({
 
                   {/* Action Buttons */}
                   <div className="mt-3 pt-2.5 border-t border-slate-200/60 dark:border-slate-800/60 flex items-center justify-between gap-2 text-xs">
-                    <span className="text-[11px] text-slate-500 dark:text-slate-400 font-mono truncate max-w-[200px]">
+                    <span className="text-xs text-slate-500 dark:text-slate-400 font-mono truncate max-w-[200px]">
                       {n.warehouseName}
                     </span>
 
