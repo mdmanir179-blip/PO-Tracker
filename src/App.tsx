@@ -3709,39 +3709,39 @@ export default function App() {
           >
             <div
               onClick={() => setActiveTab('PO_ENTRY')}
-              className="px-3 py-2 cursor-pointer transition-colors hover:bg-slate-500/5"
+              className="px-3.5 py-2.5 cursor-pointer transition-colors hover:bg-slate-500/5"
             >
-              <div className="text-xs font-medium text-slate-500 dark:text-slate-400 truncate">
+              <div className="text-sm font-medium text-slate-600 dark:text-slate-300 truncate">
                 PO Entry Queue
               </div>
-              <div className="flex items-baseline justify-between gap-2 mt-0.5">
-                <span className="text-xl font-semibold font-mono tabular-nums text-slate-900 dark:text-slate-100">
+              <div className="flex items-baseline justify-between gap-2 mt-1">
+                <span className="text-2xl sm:text-3xl font-semibold font-mono tabular-nums text-slate-900 dark:text-slate-100">
                   {purchaseOrders.filter((p) => p.workflowStage === 'PO_ENTRY').length}
                 </span>
-                <span className="text-xs text-slate-400 truncate">Awaiting pickup</span>
+                <span className="text-[13px] text-slate-500 dark:text-slate-400 truncate">Awaiting pickup</span>
               </div>
             </div>
 
             <div
               onClick={() => setActiveTab('IN_TRANSIT')}
-              className="px-3 py-2 cursor-pointer transition-colors hover:bg-slate-500/5"
+              className="px-3.5 py-2.5 cursor-pointer transition-colors hover:bg-slate-500/5"
             >
-              <div className="text-xs font-medium text-slate-500 dark:text-slate-400 truncate">
+              <div className="text-sm font-medium text-slate-600 dark:text-slate-300 truncate">
                 In Transit
               </div>
-              <div className="flex items-baseline justify-between gap-2 mt-0.5">
-                <span className="text-xl font-semibold font-mono tabular-nums text-amber-600 dark:text-amber-400">
+              <div className="flex items-baseline justify-between gap-2 mt-1">
+                <span className="text-2xl sm:text-3xl font-semibold font-mono tabular-nums text-amber-600 dark:text-amber-400">
                   {actualInTransitPos.length}
                 </span>
-                <span className="text-xs text-slate-400 truncate">Active shipments</span>
+                <span className="text-[13px] text-slate-500 dark:text-slate-400 truncate">Active shipments</span>
               </div>
             </div>
 
             <div
               onClick={() => setIsNotificationOpen(true)}
-              className="px-3 py-2 cursor-pointer transition-colors hover:bg-slate-500/5"
+              className="px-3.5 py-2.5 cursor-pointer transition-colors hover:bg-slate-500/5"
             >
-              <div className="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center justify-between gap-1">
+              <div className="text-sm font-medium text-slate-600 dark:text-slate-300 flex items-center justify-between gap-1">
                 <span className="truncate">Today's Appointments</span>
                 {todayAppointmentNotifications.length > 0 && (
                   <span className="text-xs font-semibold text-amber-600 dark:text-amber-400 shrink-0">
@@ -3749,9 +3749,9 @@ export default function App() {
                   </span>
                 )}
               </div>
-              <div className="flex items-baseline justify-between gap-2 mt-0.5">
+              <div className="flex items-baseline justify-between gap-2 mt-1">
                 <span
-                  className={`text-xl font-semibold font-mono tabular-nums ${
+                  className={`text-2xl sm:text-3xl font-semibold font-mono tabular-nums ${
                     todayAppointmentNotifications.length > 0
                       ? 'text-amber-600 dark:text-amber-400'
                       : 'text-slate-900 dark:text-slate-100'
@@ -3759,7 +3759,7 @@ export default function App() {
                 >
                   {todayAppointmentNotifications.length}
                 </span>
-                <span className="text-xs text-slate-400 truncate">
+                <span className="text-[13px] text-slate-500 dark:text-slate-400 truncate">
                   {todayAppointmentNotifications.length > 0 ? 'Scheduled today' : 'None today'}
                 </span>
               </div>
@@ -3767,28 +3767,28 @@ export default function App() {
 
             <div
               onClick={() => setActiveTab('RTO_TRACKER')}
-              className="px-3 py-2 cursor-pointer transition-colors hover:bg-slate-500/5"
+              className="px-3.5 py-2.5 cursor-pointer transition-colors hover:bg-slate-500/5"
             >
-              <div className="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center justify-between gap-1">
+              <div className="text-sm font-medium text-slate-600 dark:text-slate-300 flex items-center justify-between gap-1">
                 <span className="truncate">Total RTO Qty</span>
                 {allRtoOrders.length > 0 && (
-                  <span className="text-xs font-mono text-orange-600 dark:text-orange-400 shrink-0">
+                  <span className="text-[13px] font-mono text-orange-600 dark:text-orange-400 shrink-0">
                     {allRtoOrders.length} orders
                   </span>
                 )}
               </div>
-              <div className="flex items-baseline justify-between gap-2 mt-0.5">
+              <div className="flex items-baseline justify-between gap-2 mt-1">
                 <span
-                  className={`text-xl font-semibold font-mono tabular-nums ${
+                  className={`text-2xl sm:text-3xl font-semibold font-mono tabular-nums ${
                     totalRtoQty > 0
                       ? 'text-orange-600 dark:text-orange-400'
                       : 'text-slate-900 dark:text-slate-100'
                   }`}
                 >
                   {totalRtoQty}
-                  <span className="text-xs font-normal text-slate-400 ml-1">pcs</span>
+                  <span className="text-sm font-normal text-slate-400 ml-1">pcs</span>
                 </span>
-                <span className="text-xs text-slate-400 truncate">
+                <span className="text-[13px] text-slate-500 dark:text-slate-400 truncate">
                   {allRtoOrders.length > 0 ? 'Returned' : 'No RTOs'}
                 </span>
               </div>
@@ -3796,19 +3796,19 @@ export default function App() {
 
             <div
               onClick={() => setActiveTab('DN_TRACKER')}
-              className="px-3 py-2 cursor-pointer transition-colors hover:bg-slate-500/5 col-span-2 sm:col-span-1"
+              className="px-3.5 py-2.5 cursor-pointer transition-colors hover:bg-slate-500/5 col-span-2 sm:col-span-1"
             >
-              <div className="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center justify-between gap-1">
+              <div className="text-sm font-medium text-slate-600 dark:text-slate-300 flex items-center justify-between gap-1">
                 <span className="truncate">DN Qty</span>
-                <span className="text-xs font-mono text-rose-600 dark:text-rose-400 shrink-0">
+                <span className="text-[13px] font-mono text-rose-600 dark:text-rose-400 shrink-0">
                   {totalDnCount} DNs
                 </span>
               </div>
-              <div className="flex items-baseline justify-between gap-2 mt-0.5">
-                <span className="text-xl font-semibold font-mono tabular-nums text-rose-600 dark:text-rose-400">
+              <div className="flex items-baseline justify-between gap-2 mt-1">
+                <span className="text-2xl sm:text-3xl font-semibold font-mono tabular-nums text-rose-600 dark:text-rose-400">
                   {totalDnQty}
                 </span>
-                <span className="text-xs text-slate-400 truncate">
+                <span className="text-[13px] text-slate-500 dark:text-slate-400 truncate">
                   {totalDnAcceptedQty} accepted
                 </span>
               </div>

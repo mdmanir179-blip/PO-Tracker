@@ -153,48 +153,48 @@ export const RtoTrackerTab: React.FC<RtoTrackerTabProps> = ({
       >
         {/* 2. Metrics 4-Cards Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
-          <div className="p-3 rounded-lg border border-slate-200 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-950/50">
-            <div className="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center justify-between">
+          <div className="p-3.5 rounded-lg border border-slate-200 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-950/50">
+            <div className="text-sm font-medium text-slate-600 dark:text-slate-300 flex items-center justify-between">
               <span>Total RTO Shipments</span>
-              <RotateCcw className="w-3.5 h-3.5 text-orange-500" />
+              <RotateCcw className="w-4 h-4 text-orange-500" />
             </div>
-            <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums mt-1 text-orange-600 dark:text-orange-400">
+            <div className="text-2xl sm:text-3xl font-bold font-mono tabular-nums mt-1 text-orange-600 dark:text-orange-400">
               {metrics.total}
             </div>
-            <div className="text-xs text-slate-400 mt-0.5">Total reverse orders</div>
+            <div className="text-[13px] text-slate-500 dark:text-slate-400 mt-0.5">Total reverse orders</div>
           </div>
 
-          <div className="p-3 rounded-lg border border-slate-200 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-950/50">
-            <div className="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center justify-between">
+          <div className="p-3.5 rounded-lg border border-slate-200 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-950/50">
+            <div className="text-sm font-medium text-slate-600 dark:text-slate-300 flex items-center justify-between">
               <span>Pending Hub Pickup</span>
-              <Clock className="w-3.5 h-3.5 text-amber-500" />
+              <Clock className="w-4 h-4 text-amber-500" />
             </div>
-            <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums mt-1 text-amber-600 dark:text-amber-400">
+            <div className="text-2xl sm:text-3xl font-bold font-mono tabular-nums mt-1 text-amber-600 dark:text-amber-400">
               {metrics.pending}
             </div>
-            <div className="text-xs text-slate-400 mt-0.5">Awaiting courier pickup</div>
+            <div className="text-[13px] text-slate-500 dark:text-slate-400 mt-0.5">Awaiting courier pickup</div>
           </div>
 
-          <div className="p-3 rounded-lg border border-slate-200 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-950/50">
-            <div className="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center justify-between">
+          <div className="p-3.5 rounded-lg border border-slate-200 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-950/50">
+            <div className="text-sm font-medium text-slate-600 dark:text-slate-300 flex items-center justify-between">
               <span>In Return Transit</span>
-              <Truck className="w-3.5 h-3.5 text-blue-500" />
+              <Truck className="w-4 h-4 text-blue-500" />
             </div>
-            <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums mt-1 text-blue-600 dark:text-blue-400">
+            <div className="text-2xl sm:text-3xl font-bold font-mono tabular-nums mt-1 text-blue-600 dark:text-blue-400">
               {metrics.pickedInTransit}
             </div>
-            <div className="text-xs text-slate-400 mt-0.5">Picked & en route to origin</div>
+            <div className="text-[13px] text-slate-500 dark:text-slate-400 mt-0.5">Picked & en route to origin</div>
           </div>
 
-          <div className="p-3 rounded-lg border border-slate-200 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-950/50">
-            <div className="text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center justify-between">
+          <div className="p-3.5 rounded-lg border border-slate-200 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-950/50">
+            <div className="text-sm font-medium text-slate-600 dark:text-slate-300 flex items-center justify-between">
               <span>Received at WH</span>
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+              <CheckCircle2 className="w-4 h-4 text-emerald-500" />
             </div>
-            <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums mt-1 text-emerald-600 dark:text-emerald-400">
+            <div className="text-2xl sm:text-3xl font-bold font-mono tabular-nums mt-1 text-emerald-600 dark:text-emerald-400">
               {metrics.received}
             </div>
-            <div className="text-xs text-slate-400 mt-0.5">Safely returned & inwarded</div>
+            <div className="text-[13px] text-slate-500 dark:text-slate-400 mt-0.5">Safely returned & inwarded</div>
           </div>
         </div>
       </div>

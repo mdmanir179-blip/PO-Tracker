@@ -559,12 +559,12 @@ export const WarehouseTab: React.FC<WarehouseTabProps> = ({
           }`}
           onClick={() => setStatusFilter('ALL_ACTIVE')}
         >
-          <div className="flex items-center justify-between text-slate-500 mb-1">
-            <span className="text-xs font-semibold">Active Warehouse</span>
+          <div className="flex items-center justify-between text-slate-600 dark:text-slate-300 mb-1">
+            <span className="text-sm font-semibold">Active Warehouse</span>
             <Boxes className="w-4 h-4 text-orange-500" />
           </div>
-          <div className="text-xl font-bold font-mono">{metrics.totalActive}</div>
-          <span className="text-xs text-slate-400">Total in WH Queue</span>
+          <div className="text-2xl sm:text-3xl font-bold font-mono">{metrics.totalActive}</div>
+          <span className="text-[13px] text-slate-500 dark:text-slate-400">Total in WH Queue</span>
         </div>
 
         <div
@@ -578,13 +578,13 @@ export const WarehouseTab: React.FC<WarehouseTabProps> = ({
           onClick={() => setStatusFilter(statusFilter === 'PENDING' ? 'ALL_ACTIVE' : 'PENDING')}
         >
           <div className="flex items-center justify-between text-amber-600 dark:text-amber-400 mb-1">
-            <span className="text-xs font-semibold">Pending</span>
+            <span className="text-sm font-semibold">Pending</span>
             <AlertTriangle className="w-4 h-4" />
           </div>
-          <div className="text-xl font-bold font-mono text-amber-600 dark:text-amber-400">
+          <div className="text-2xl sm:text-3xl font-bold font-mono text-amber-600 dark:text-amber-400">
             {metrics.pending}
           </div>
-          <span className="text-xs text-slate-400">Awaiting packaging</span>
+          <span className="text-[13px] text-slate-500 dark:text-slate-400">Awaiting packaging</span>
         </div>
 
         <div
@@ -598,13 +598,13 @@ export const WarehouseTab: React.FC<WarehouseTabProps> = ({
           onClick={() => setStatusFilter(statusFilter === 'PROCESSING' ? 'ALL_ACTIVE' : 'PROCESSING')}
         >
           <div className="flex items-center justify-between text-blue-600 dark:text-blue-400 mb-1">
-            <span className="text-xs font-semibold">Processing</span>
+            <span className="text-sm font-semibold">Processing</span>
             <Boxes className="w-4 h-4 text-blue-500" />
           </div>
-          <div className="text-xl font-bold font-mono text-blue-600 dark:text-blue-400">
+          <div className="text-2xl sm:text-3xl font-bold font-mono text-blue-600 dark:text-blue-400">
             {metrics.processing}
           </div>
-          <span className="text-xs text-slate-400">Box packing in progress</span>
+          <span className="text-[13px] text-slate-500 dark:text-slate-400">Box packing in progress</span>
         </div>
 
         <div
@@ -618,13 +618,13 @@ export const WarehouseTab: React.FC<WarehouseTabProps> = ({
           onClick={() => setStatusFilter(statusFilter === 'READY_FOR_DISPATCH' ? 'ALL_ACTIVE' : 'READY_FOR_DISPATCH')}
         >
           <div className="flex items-center justify-between text-purple-600 dark:text-purple-400 mb-1">
-            <span className="text-xs font-semibold">Ready for Dispatch</span>
+            <span className="text-sm font-semibold">Ready for Dispatch</span>
             <Clock className="w-4 h-4 text-purple-500" />
           </div>
-          <div className="text-xl font-bold font-mono text-purple-600 dark:text-purple-400">
+          <div className="text-2xl sm:text-3xl font-bold font-mono text-purple-600 dark:text-purple-400">
             {metrics.readyForDispatch}
           </div>
-          <span className="text-xs text-slate-400">Packed &amp; staged</span>
+          <span className="text-[13px] text-slate-500 dark:text-slate-400">Packed &amp; staged</span>
         </div>
 
         <div
@@ -638,13 +638,13 @@ export const WarehouseTab: React.FC<WarehouseTabProps> = ({
           onClick={() => setStatusFilter(statusFilter === 'PICKED_UP' ? 'ALL_ACTIVE' : 'PICKED_UP')}
         >
           <div className="flex items-center justify-between text-emerald-600 dark:text-emerald-400 mb-1">
-            <span className="text-xs font-semibold">Picked Up</span>
+            <span className="text-sm font-semibold">Picked Up</span>
             <CheckCircle2 className="w-4 h-4" />
           </div>
-          <div className="text-xl font-bold font-mono text-emerald-600 dark:text-emerald-400">
+          <div className="text-2xl sm:text-3xl font-bold font-mono text-emerald-600 dark:text-emerald-400">
             {metrics.pickedUp}
           </div>
-          <span className="text-xs text-slate-400">Moved to Logistics</span>
+          <span className="text-[13px] text-slate-500 dark:text-slate-400">Moved to Logistics</span>
         </div>
       </div>
 

@@ -501,55 +501,55 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
         }`}
       >
         <div className="pr-4 border-r border-slate-200 dark:border-slate-800">
-          <div className="text-xs text-slate-500 dark:text-slate-400">
+          <div className="text-sm font-medium text-slate-600 dark:text-slate-300">
             Active Instamart Hubs
           </div>
-          <div className="text-2xl font-bold font-mono tabular-nums mt-1">
+          <div className="text-3xl font-bold font-mono tabular-nums mt-1">
             {overallMetrics.activeWarehouses}
           </div>
-          <div className="text-xs text-slate-400 mt-0.5">
+          <div className="text-[13px] text-slate-500 dark:text-slate-400 mt-0.5">
             Total Ordered Units: <span className="font-mono">{overallMetrics.totalOrderQty}</span>
           </div>
         </div>
 
         <div className="pr-4 border-r border-slate-200 dark:border-slate-800">
-          <div className="text-xs text-slate-500 dark:text-slate-400">
+          <div className="text-sm font-medium text-slate-600 dark:text-slate-300">
             In Transit Shipments
           </div>
-          <div className="text-2xl font-bold font-mono tabular-nums mt-1 text-amber-600 dark:text-amber-400">
+          <div className="text-3xl font-bold font-mono tabular-nums mt-1 text-amber-600 dark:text-amber-400">
             {overallMetrics.inTransitCount}
           </div>
-          <div className="text-xs text-slate-400 mt-0.5">
+          <div className="text-[13px] text-slate-500 dark:text-slate-400 mt-0.5">
             Active shipments synced with In Transit
           </div>
         </div>
 
         <div className="pr-4 sm:border-r border-slate-200 dark:border-slate-800">
-          <div className="text-xs text-slate-500 dark:text-slate-400">
+          <div className="text-sm font-medium text-slate-600 dark:text-slate-300">
             Average Inward Time
           </div>
-          <div className="text-2xl font-bold font-mono tabular-nums mt-1 text-emerald-600 dark:text-emerald-400">
+          <div className="text-3xl font-bold font-mono tabular-nums mt-1 text-emerald-600 dark:text-emerald-400">
             {overallMetrics.avgInwardHoursGlobal} hrs
           </div>
-          <div className="text-xs text-slate-400 mt-0.5">
+          <div className="text-[13px] text-slate-500 dark:text-slate-400 mt-0.5">
             Order/Ship to GRN Completion
           </div>
         </div>
 
         <div className="pr-4 border-r border-slate-200 dark:border-slate-800">
-          <div className="text-xs text-slate-500 dark:text-slate-400">
+          <div className="text-sm font-medium text-slate-600 dark:text-slate-300">
             GRN Conversion Rate
           </div>
-          <div className="text-2xl font-bold font-mono tabular-nums mt-1 text-amber-600 dark:text-amber-400">
+          <div className="text-3xl font-bold font-mono tabular-nums mt-1 text-amber-600 dark:text-amber-400">
             {overallMetrics.fulfillmentRate}%
           </div>
-          <div className="text-xs text-slate-400 mt-0.5">
+          <div className="text-[13px] text-slate-500 dark:text-slate-400 mt-0.5">
             Share of POs inwarded to GRN
           </div>
         </div>
 
         <div>
-          <div className="text-xs font-semibold text-rose-600 dark:text-rose-400 flex items-center justify-between">
+          <div className="text-sm font-semibold text-rose-600 dark:text-rose-400 flex items-center justify-between">
             <span>Instamart DN Tracker</span>
             <span className="text-xs font-bold px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-600 dark:text-rose-400">
               {overallMetrics.grnDnCount} DNs
@@ -557,20 +557,20 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
           </div>
           <div className="mt-1 flex flex-wrap items-baseline gap-2">
             <div className="flex items-baseline gap-1">
-              <span className="text-2xl font-semibold font-mono tabular-nums text-red-600 dark:text-red-400">
+              <span className="text-3xl font-semibold font-mono tabular-nums text-red-600 dark:text-red-400">
                 {overallMetrics.totalDnQty}
               </span>
-              <span className="text-xs font-bold text-red-700 dark:text-red-300">Total DN Qty</span>
+              <span className="text-[13px] font-bold text-red-700 dark:text-red-300">Total DN Qty</span>
             </div>
-            <span className="text-xs text-slate-400 font-normal">/</span>
+            <span className="text-sm text-slate-400 font-normal">/</span>
             <div className="flex items-baseline gap-1">
-              <span className="text-lg font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
+              <span className="text-xl font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
                 {overallMetrics.totalDnAcceptedQty}
               </span>
-              <span className="text-xs font-semibold text-slate-500">Accepted</span>
+              <span className="text-[13px] font-semibold text-slate-500">Accepted</span>
             </div>
           </div>
-          <div className="text-xs text-slate-400 mt-1">
+          <div className="text-[13px] text-slate-500 dark:text-slate-400 mt-1">
             {overallMetrics.totalDnAcceptedQty} pcs Accepted in GRN · {overallMetrics.totalDnQty} pcs DN across {overallMetrics.grnDnCount} DN(s)
           </div>
         </div>
@@ -1005,40 +1005,40 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
         {/* Financial KPI Strip */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="p-3.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/50">
-            <div className="text-xs text-slate-500 font-medium">Total Invoiced Volume</div>
-            <div className="text-xl sm:text-2xl font-bold font-mono text-slate-900 dark:text-white mt-1">
+            <div className="text-sm text-slate-600 dark:text-slate-300 font-medium">Total Invoiced Volume</div>
+            <div className="text-2xl sm:text-3xl font-bold font-mono text-slate-900 dark:text-white mt-1">
               {formatINR(paymentMetrics.totalBilled)}
             </div>
-            <div className="text-xs text-slate-400 mt-0.5">Across {purchaseOrders.length} POs</div>
+            <div className="text-[13px] text-slate-500 dark:text-slate-400 mt-0.5">Across {purchaseOrders.length} POs</div>
           </div>
 
           <div className="p-3.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10">
-            <div className="text-xs text-emerald-700 dark:text-emerald-300 font-medium">Total Paid / Cleared</div>
-            <div className="text-xl sm:text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-1">
+            <div className="text-sm text-emerald-700 dark:text-emerald-300 font-medium">Total Paid / Cleared</div>
+            <div className="text-2xl sm:text-3xl font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-1">
               {formatINR(paymentMetrics.totalCollected)}
             </div>
-            <div className="text-xs text-slate-400 mt-0.5">
+            <div className="text-[13px] text-slate-500 dark:text-slate-400 mt-0.5">
               {paymentMetrics.collectionRate}% Cleared · {paymentMetrics.fullyPaidCount} Settled
             </div>
           </div>
 
           <div className="p-3.5 rounded-lg border border-amber-500/30 bg-amber-500/10">
-            <div className="text-xs text-amber-700 dark:text-amber-300 font-medium">Pending Term Balance</div>
-            <div className="text-xl sm:text-2xl font-bold font-mono text-amber-600 dark:text-amber-400 mt-1">
+            <div className="text-sm text-amber-700 dark:text-amber-300 font-medium">Pending Term Balance</div>
+            <div className="text-2xl sm:text-3xl font-bold font-mono text-amber-600 dark:text-amber-400 mt-1">
               {formatINR(paymentMetrics.totalOutstanding - paymentMetrics.totalOverdueAmount)}
             </div>
-            <div className="text-xs text-slate-400 mt-0.5">Within 30-Day Normal Term</div>
+            <div className="text-[13px] text-slate-500 dark:text-slate-400 mt-0.5">Within 30-Day Normal Term</div>
           </div>
 
           <div className="p-3.5 rounded-lg border border-red-500/40 bg-red-500/10">
-            <div className="text-xs text-red-700 dark:text-red-300 font-bold flex items-center gap-1">
-              <AlertTriangle className="w-3.5 h-3.5" />
+            <div className="text-sm text-red-700 dark:text-red-300 font-bold flex items-center gap-1">
+              <AlertTriangle className="w-4 h-4" />
               <span>Overdue (&gt;30 Days)</span>
             </div>
-            <div className="text-xl sm:text-2xl font-bold font-mono text-red-600 dark:text-red-400 mt-1">
+            <div className="text-2xl sm:text-3xl font-bold font-mono text-red-600 dark:text-red-400 mt-1">
               {formatINR(paymentMetrics.totalOverdueAmount)}
             </div>
-            <div className="text-xs text-red-500 font-medium mt-0.5">
+            <div className="text-[13px] text-red-600 dark:text-red-400 font-medium mt-0.5">
               {paymentMetrics.overdueCount} POs Exceeded 30 Days
             </div>
           </div>

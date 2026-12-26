@@ -344,59 +344,59 @@ export const PaymentTrackerTab: React.FC<PaymentTrackerTabProps> = ({
       >
         {/* Metric 1: Total Billed */}
         <div className="pr-3 border-r border-slate-200 dark:border-slate-800">
-          <div className="text-xs text-slate-500 dark:text-slate-400 font-medium">Total Invoiced Amount</div>
-          <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-white mt-1">
+          <div className="text-sm text-slate-600 dark:text-slate-300 font-medium">Total Invoiced Amount</div>
+          <div className="text-2xl sm:text-3xl font-bold font-mono tabular-nums text-slate-900 dark:text-white mt-1">
             {formatINR(metrics.totalBilled)}
           </div>
-          <div className="text-xs text-slate-400 mt-0.5">Across {purchaseOrders.length} POs</div>
+          <div className="text-[13px] text-slate-500 dark:text-slate-400 mt-0.5">Across {purchaseOrders.length} POs</div>
         </div>
 
         {/* Metric 2: Total Paid / Collected */}
         <div className="pr-3 sm:border-r border-slate-200 dark:border-slate-800">
-          <div className="text-xs text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-1">
-            <CheckCircle2 className="w-3.5 h-3.5" />
+          <div className="text-sm text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-1">
+            <CheckCircle2 className="w-4 h-4" />
             <span>Total Paid / Cleared</span>
           </div>
-          <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-400 mt-1">
+          <div className="text-2xl sm:text-3xl font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-400 mt-1">
             {formatINR(metrics.totalCollected)}
           </div>
-          <div className="text-xs text-slate-400 mt-0.5">
+          <div className="text-[13px] text-slate-500 dark:text-slate-400 mt-0.5">
             {metrics.collectionRate}% Recovered · {metrics.fullyPaidCount} Fully Paid
           </div>
         </div>
 
         {/* Metric 3: Total Outstanding Balance */}
         <div className="pr-3 border-r border-slate-200 dark:border-slate-800">
-          <div className="text-xs text-slate-500 dark:text-slate-400 font-medium">Total Pending Due</div>
-          <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-amber-600 dark:text-amber-400 mt-1">
+          <div className="text-sm text-slate-600 dark:text-slate-300 font-medium">Total Pending Due</div>
+          <div className="text-2xl sm:text-3xl font-bold font-mono tabular-nums text-amber-600 dark:text-amber-400 mt-1">
             {formatINR(metrics.totalOutstanding)}
           </div>
-          <div className="text-xs text-slate-400 mt-0.5">
+          <div className="text-[13px] text-slate-500 dark:text-slate-400 mt-0.5">
             {metrics.pendingCount} Pending + {metrics.partialCount} Partial
           </div>
         </div>
 
         {/* Metric 4: Overdue Liability (> 30 Days) */}
         <div className="pr-3 lg:border-r border-slate-200 dark:border-slate-800">
-          <div className="text-xs text-red-600 dark:text-red-400 font-bold flex items-center gap-1">
-            <AlertTriangle className="w-3.5 h-3.5" />
+          <div className="text-sm text-red-600 dark:text-red-400 font-bold flex items-center gap-1">
+            <AlertTriangle className="w-4 h-4" />
             <span>Overdue (&gt;30 Days)</span>
           </div>
-          <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-red-600 dark:text-red-400 mt-1">
+          <div className="text-2xl sm:text-3xl font-bold font-mono tabular-nums text-red-600 dark:text-red-400 mt-1">
             {formatINR(metrics.totalOverdueAmount)}
           </div>
-          <div className="text-xs text-red-500 font-medium mt-0.5">
+          <div className="text-[13px] text-red-600 dark:text-red-400 font-medium mt-0.5">
             {metrics.overdueCount} POs Exceeded 30-Day Term
           </div>
         </div>
 
         {/* Metric 5: Partition / Partial Pay POs */}
         <div className="col-span-2 lg:col-span-1">
-          <div className="text-xs text-purple-600 dark:text-purple-400 font-medium">Partial (Partition) Pay</div>
-          <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-purple-600 dark:text-purple-400 mt-1">
+          <div className="text-sm text-purple-600 dark:text-purple-400 font-medium">Partial (Partition) Pay</div>
+          <div className="text-2xl sm:text-3xl font-bold font-mono tabular-nums text-purple-600 dark:text-purple-400 mt-1">
             {formatINR(metrics.partialDueAmount)}
           </div>
-          <div className="text-xs text-slate-400 mt-0.5">
+          <div className="text-[13px] text-slate-500 dark:text-slate-400 mt-0.5">
             {metrics.partialCount} POs in Installment Plans
           </div>
         </div>
