@@ -12,6 +12,12 @@ import {
   Lock,
   Save,
   AlertCircle,
+  Eye,
+  EyeOff,
+  KeyRound,
+  Copy,
+  Check,
+  RefreshCw,
 } from 'lucide-react';
 import {
   EmployeeProfile,
@@ -25,6 +31,7 @@ export interface EmployeeFormValues {
   employeeName: string;
   employeeId: string;
   email: string;
+  initialPassword?: string;
   role: TeamRole;
   accessStatus: 'APPROVED' | 'RESTRICTED';
   permissions: EmployeePermissions;
@@ -34,6 +41,7 @@ interface EmployeeModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSave: (values: EmployeeFormValues) => Promise<void>;
+  onSendPasswordReset?: (email: string, employeeName: string) => Promise<void>;
   initialEmployee: EmployeeProfile | null;
   themeMode: ThemeMode;
 }
@@ -98,12 +106,18 @@ export const EmployeeModal: React.FC<EmployeeModalProps> = ({
   isOpen,
   onClose,
   onSave,
+  onSendPasswordReset,
   initialEmployee,
   themeMode,
 }) => {
   const [employeeName, setEmployeeName] = useState('');
   const [employeeId, setEmployeeId] = useState('');
   const [email, setEmail] = useState('');
+  const [initialPassword, setInitialPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(true);
+  const [copiedCreds, setCopiedCreds] = useState(false);
+  const [isSendingReset, setIsSendingReset] = useState(false);
+  const [resetNotice, setResetNotice] = useState<string | null>(null);
   const [role, setRole] = useState<TeamRole>('backoffice');
   const [accessStatus, setAccessStatus] = useState<'APPROVED' | 'RESTRICTED'>('APPROVED');
   const [permissions, setPermissions] = useState<EmployeePermissions>(
@@ -115,12 +129,58 @@ export const EmployeeModal: React.FC<EmployeeModalProps> = ({
   const isDark = themeMode === 'dark';
   const isGrey = themeMode === 'grey';
 
+  const generateStrongPassword = () => {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789@#$';
+    const arr = new Uint32Array(10);
+    if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+      crypto.getRandomValues(arr);
+    } else {
+      for (let i = 0; i < arr.length; i++) arr[i] = Math.floor(Math.random() * 1e6);
+    }
+    let out = '';
+    for (let i = 0; i < arr.length; i++) {
+      out += chars[arr[i] % chars.length];
+    }
+    setInitialPassword(out);
+    setShowPassword(true);
+    setCopiedCreds(false);
+  };
+
+  const handleCopyCredentials = async () => {
+    if (!email.trim() || !initialPassword) return;
+    try {
+      await navigator.clipboard.writeText(
+        `Email: ${email.trim()}\nPassword: ${initialPassword}`
+      );
+      setCopiedCreds(true);
+      setTimeout(() => setCopiedCreds(false), 2000);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
+
+  const handleResetPasswordClick = async () => {
+    if (!onSendPasswordReset || !email.trim()) return;
+    setIsSendingReset(true);
+    setResetNotice(null);
+    setError(null);
+    try {
+      await onSendPasswordReset(email.trim(), employeeName.trim() || 'Employee');
+      setResetNotice(`Password reset link sent to ${email.trim()}.`);
+    } catch (err: any) {
+      setError(err?.message || 'Failed to send password reset email.');
+    } finally {
+      setIsSendingReset(false);
+    }
+  };
+
   useEffect(() => {
     if (initialEmployee) {
       const defaults = getDefaultPermissionsForRole(initialEmployee.role || 'backoffice');
       setEmployeeName(initialEmployee.employeeName || '');
       setEmployeeId(initialEmployee.employeeId || '');
       setEmail(initialEmployee.email || '');
+      setInitialPassword('');
       setRole(initialEmployee.role || 'backoffice');
       setAccessStatus(initialEmployee.accessStatus || 'APPROVED');
       setPermissions({
@@ -131,10 +191,14 @@ export const EmployeeModal: React.FC<EmployeeModalProps> = ({
       setEmployeeName('');
       setEmployeeId('');
       setEmail('');
+      setInitialPassword('');
       setRole('backoffice');
       setAccessStatus('APPROVED');
       setPermissions(getDefaultPermissionsForRole('backoffice'));
     }
+    setShowPassword(true);
+    setCopiedCreds(false);
+    setResetNotice(null);
     setError(null);
   }, [initialEmployee, isOpen]);
 
@@ -165,6 +229,16 @@ export const EmployeeModal: React.FC<EmployeeModalProps> = ({
       setError('Employee ID is required (e.g. EMP-105).');
       return;
     }
+    const trimmedEmail = email.trim().toLowerCase();
+    const trimmedPassword = initialPassword.trim();
+    if (!initialEmployee && trimmedPassword && !trimmedEmail) {
+      setError('Email ID is required when setting a login password.');
+      return;
+    }
+    if (!initialEmployee && trimmedPassword && trimmedPassword.length < 6) {
+      setError('Initial password must be at least 6 characters.');
+      return;
+    }
 
     setIsSaving(true);
     setError(null);
@@ -173,7 +247,8 @@ export const EmployeeModal: React.FC<EmployeeModalProps> = ({
         uid: initialEmployee?.uid,
         employeeName: trimmedName,
         employeeId: trimmedId,
-        email: email.trim(),
+        email: trimmedEmail,
+        initialPassword: !initialEmployee && trimmedPassword ? trimmedPassword : undefined,
         role,
         accessStatus,
         permissions,
@@ -335,6 +410,108 @@ export const EmployeeModal: React.FC<EmployeeModalProps> = ({
                 className={inputClass}
               />
             </div>
+          </div>
+
+          {/* Login Password Setup (New Employee) / Secure Reset (Existing Employee) */}
+          <div
+            className={`p-3.5 rounded-lg border space-y-2.5 ${
+              isDark
+                ? 'bg-slate-950/60 border-slate-800'
+                : isGrey
+                ? 'bg-zinc-200/70 border-zinc-300'
+                : 'bg-slate-50 border-slate-200'
+            }`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-200">
+                <KeyRound className="w-3.5 h-3.5 text-orange-500" />
+                <span>
+                  {initialEmployee ? 'Password Reset' : 'Set Login Password (Optional)'}
+                </span>
+              </div>
+              {!initialEmployee && (
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={generateStrongPassword}
+                    className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-200/70 dark:hover:bg-slate-800 text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <RefreshCw className="w-3 h-3" />
+                    <span>Generate</span>
+                  </button>
+                  {email.trim() && initialPassword && (
+                    <button
+                      type="button"
+                      onClick={handleCopyCredentials}
+                      className="px-2 py-1 rounded bg-emerald-600/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      {copiedCreds ? (
+                        <Check className="w-3 h-3" />
+                      ) : (
+                        <Copy className="w-3 h-3" />
+                      )}
+                      <span>{copiedCreds ? 'Copied' : 'Copy Login'}</span>
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {!initialEmployee ? (
+              <div className="space-y-1.5">
+                <div className="relative">
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    value={initialPassword}
+                    onChange={(e) => {
+                      setInitialPassword(e.target.value);
+                      setCopiedCreds(false);
+                    }}
+                    placeholder="Min 6 characters to create login account immediately"
+                    className={`${inputClass} pr-10 font-mono`}
+                    autoComplete="new-password"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+                    title={showPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showPassword ? (
+                      <EyeOff className="w-4 h-4" />
+                    ) : (
+                      <Eye className="w-4 h-4" />
+                    )}
+                  </button>
+                </div>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  Copy and share this password now. For security, saved passwords are encrypted by Firebase Auth and cannot be viewed again later.
+                </p>
+              </div>
+            ) : (
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Existing passwords are encrypted and cannot be viewed directly. Send a secure reset link to update this staff member&apos;s password.
+                </p>
+                {onSendPasswordReset && email.trim() && (
+                  <button
+                    type="button"
+                    disabled={isSendingReset}
+                    onClick={handleResetPasswordClick}
+                    className="px-3 py-1.5 rounded-lg bg-orange-600 hover:bg-orange-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+                  >
+                    <KeyRound className="w-3.5 h-3.5" />
+                    <span>{isSendingReset ? 'Sending...' : 'Send Reset Link'}</span>
+                  </button>
+                )}
+              </div>
+            )}
+
+            {resetNotice && (
+              <div className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                {resetNotice}
+              </div>
+            )}
           </div>
 
           {/* Select Department */}

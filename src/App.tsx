@@ -51,6 +51,7 @@ import {
   PanelLeftOpen,
   LayoutDashboard,
   Archive,
+  KeyRound,
   Warehouse as WarehouseIcon,
 } from 'lucide-react';
 import {
@@ -59,6 +60,8 @@ import {
   emailSignUp,
   emailSignIn,
   logout,
+  adminCreateEmployeeAuthAccount,
+  sendEmployeePasswordReset,
   handleFirestoreError,
   OperationType,
   AppUser,
@@ -222,6 +225,10 @@ export default function App() {
 
   const [isEmployeeModalOpen, setIsEmployeeModalOpen] = useState(false);
   const [editingEmployee, setEditingEmployee] = useState<EmployeeProfile | null>(null);
+  const [adminPasswordNotice, setAdminPasswordNotice] = useState<{
+    type: 'success' | 'error';
+    message: string;
+  } | null>(null);
 
   const [isCatalogModalOpen, setIsCatalogModalOpen] = useState(false);
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
@@ -1016,9 +1023,43 @@ export default function App() {
     }
   };
 
+  // Admin: Send secure password reset link to a staff member's email
+  const handleSendEmployeePasswordReset = async (email: string, employeeName: string) => {
+    if (!firebaseUser || !employeeProfile || employeeProfile.role !== 'admin') return;
+    setAdminPasswordNotice(null);
+    await sendEmployeePasswordReset(email);
+    setAdminPasswordNotice({
+      type: 'success',
+      message: `Password reset email sent to ${employeeName} (${email}).`,
+    });
+    void recordActivity(
+      'Admin Sent Password Reset Link',
+      'ADMIN_IAM',
+      email,
+      `Admin ${employeeProfile.employeeName} sent a password reset link to ${employeeName} (${email}).`
+    );
+  };
+
   // Admin: Create or Edit Employee & Permissions (updates all matching UID/email/employeeId records)
   const handleSaveEmployee = async (values: EmployeeFormValues) => {
     if (!firebaseUser || !employeeProfile || employeeProfile.role !== 'admin') return;
+    setAdminPasswordNotice(null);
+
+    let createdAuthUid: string | null = null;
+    if (!values.uid && values.email.trim() && values.initialPassword) {
+      // Create real Firebase Auth login account using secondary app so Admin stays signed in
+      const created = await adminCreateEmployeeAuthAccount(
+        values.email,
+        values.initialPassword,
+        values.employeeName
+      );
+      createdAuthUid = created.uid;
+      setAdminPasswordNotice({
+        type: 'success',
+        message: `Login account created for ${values.employeeName} (${values.email}). Please share the password you set with the employee.`,
+      });
+    }
+
     const allMatched = employeesList.filter(
       (e) =>
         (values.uid && e.uid === values.uid) ||
@@ -1034,6 +1075,7 @@ export default function App() {
     const realAuthDoc = allMatched.find((e) => !e.uid.startsWith('emp_')) || allMatched[0];
 
     const targetUid =
+      createdAuthUid ||
       realAuthDoc?.uid ||
       values.uid ||
       `emp_${values.employeeId.replace(/[^a-zA-Z0-9_-]/g, '')}_${Date.now()}`;
@@ -6968,6 +7010,26 @@ export default function App() {
         {/* TAB 5: ADMIN MASTER CONTROLLER FOR ALL BACKOFFICE & ALL STAFF + AUDIT LOG */}
         {activeTab === 'ADMIN_AUDIT' && (
           <div className="space-y-6">
+            {/* Password Security & Status Banner */}
+            {adminPasswordNotice && (
+              <div
+                className={`px-3.5 py-2.5 rounded-lg border text-xs font-medium flex items-center justify-between gap-2 ${
+                  adminPasswordNotice.type === 'success'
+                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                    : 'border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400'
+                }`}
+              >
+                <span>{adminPasswordNotice.message}</span>
+                <button
+                  type="button"
+                  onClick={() => setAdminPasswordNotice(null)}
+                  className="text-xs font-bold underline cursor-pointer shrink-0"
+                >
+                  Dismiss
+                </button>
+              </div>
+            )}
+
             {/* Admin Master Controller Panel */}
             <div
               className={`rounded-lg border overflow-hidden ${
@@ -6978,6 +7040,12 @@ export default function App() {
                   : 'bg-white border-slate-200'
               }`}
             >
+              <div className="px-3.5 py-2 border-b border-slate-200 dark:border-slate-800 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                <KeyRound className="w-3.5 h-3.5 text-orange-500 shrink-0" />
+                <span>
+                  Set &amp; view initial passwords when adding a new employee. Existing passwords are encrypted by Firebase Auth—use Reset Password to send a secure update link anytime.
+                </span>
+              </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-[13px]">
                   <thead>
@@ -7158,6 +7226,25 @@ export default function App() {
                                   <Edit3 className="w-3.5 h-3.5" />
                                   <span>Full Edit</span>
                                 </button>
+                                {emp.email && (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      handleSendEmployeePasswordReset(emp.email || '', emp.employeeName).catch(
+                                        (err: any) =>
+                                          setAdminPasswordNotice({
+                                            type: 'error',
+                                            message: err?.message || 'Failed to send reset link.',
+                                          })
+                                      );
+                                    }}
+                                    className="px-2 py-1 rounded border border-blue-500/40 bg-blue-500/10 text-blue-600 dark:text-blue-400 text-xs font-semibold inline-flex items-center gap-1 cursor-pointer hover:bg-blue-500/20"
+                                    title={`Send password reset link to ${emp.email}`}
+                                  >
+                                    <KeyRound className="w-3 h-3" />
+                                    <span>Reset Password</span>
+                                  </button>
+                                )}
                                 {emp.uid !== firebaseUser.uid && (
                                   <button
                                     type="button"
@@ -7503,6 +7590,7 @@ export default function App() {
         isOpen={isEmployeeModalOpen}
         onClose={() => setIsEmployeeModalOpen(false)}
         onSave={handleSaveEmployee}
+        onSendPasswordReset={handleSendEmployeePasswordReset}
         initialEmployee={editingEmployee}
         themeMode={themeMode}
       />

@@ -21,6 +21,7 @@ import {
   ProductCatalogItem,
   PoLineItem,
 } from '../types';
+import { parsePoPdfInBrowser } from '../utils/clientPoParser';
 import {
   DEFAULT_PRODUCT_CATALOG,
   lookupProductNameByItemId,
@@ -373,48 +374,82 @@ export const PoFormModal: React.FC<PoFormModalProps> = ({
         poCopyFileDataUrl: canStoreInline ? dataUrl : '',
       }));
 
-      const res = await fetch('/api/parse-po', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          mimeType,
-          fileName: file.name,
-          dataBase64: dataUrl,
-        }),
-      });
+      let extracted: {
+        poNumber?: string;
+        orderDate?: string;
+        expectedDeliveryDate?: string;
+        poExpiryDate?: string;
+        paymentTerms?: string;
+        warehouseName?: string;
+        warehouseAddress?: string;
+        vendorName?: string;
+        invoiceNo?: string;
+        grandTotal?: number;
+        lineItems?: Array<{
+          itemId?: string;
+          itemName?: string;
+          qty?: number;
+        }>;
+      } | null = null;
 
-      const payload = (await res.json().catch(() => ({}))) as {
-        error?: string;
-        extracted?: {
-          poNumber?: string;
-          orderDate?: string;
-          expectedDeliveryDate?: string;
-          poExpiryDate?: string;
-          paymentTerms?: string;
-          warehouseName?: string;
-          warehouseAddress?: string;
-          vendorName?: string;
-          invoiceNo?: string;
-          grandTotal?: number;
-          lineItems?: Array<{
-            itemId?: string;
-            itemName?: string;
-            qty?: number;
-          }>;
-        };
-      };
+      // 1. Parse digital PDFs directly in the browser (works on Vercel, Netlify, offline & local dev)
+      if (mimeType === 'application/pdf') {
+        try {
+          extracted = await parsePoPdfInBrowser(file);
+        } catch (pdfErr) {
+          console.warn('Browser PDF text parse notice:', pdfErr);
+        }
+      }
 
-      if (!res.ok || !payload.extracted) {
+      // 2. Fallback to backend API for scanned PDFs or images (if available on host)
+      let fallbackError = '';
+      if (!extracted) {
+        try {
+          const res = await fetch('/api/parse-po', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              mimeType,
+              fileName: file.name,
+              dataBase64: dataUrl,
+            }),
+          });
+          const contentType = (res.headers.get('content-type') || '').toLowerCase();
+          if (contentType.includes('application/json')) {
+            const payload = (await res.json().catch(() => ({}))) as {
+              error?: string;
+              extracted?: typeof extracted;
+            };
+            if (res.ok && payload.extracted) {
+              extracted = payload.extracted;
+            } else {
+              fallbackError = payload.error || '';
+            }
+          } else {
+            fallbackError =
+              mimeType === 'application/pdf'
+                ? 'This PDF looks like a scanned image with no selectable text. Please upload a digital PDF or enter details manually.'
+                : 'Image auto-fill needs a server OCR API endpoint. You can upload a digital PDF or enter details manually.';
+          }
+        } catch {
+          fallbackError =
+            mimeType === 'application/pdf'
+              ? 'Could not auto-read this PDF. Please check if it is a digital PDF or enter details manually.'
+              : 'Image auto-fill is unavailable right now. Please enter details manually.';
+        }
+      }
+
+      if (!extracted) {
         setParseNotice({
           type: 'warning',
           message:
-            payload.error ||
+            fallbackError ||
             'PO copy attached, but auto-fill could not read the fields. You can enter them manually.',
         });
         return;
       }
 
-      const ex = payload.extracted;
+      const ex = extracted;
       const extractedLines: PoLineItem[] =
         Array.isArray(ex.lineItems) && ex.lineItems.length > 0
           ? ex.lineItems.map((li) => ({

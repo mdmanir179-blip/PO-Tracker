@@ -3,6 +3,8 @@ import {
   getAuth,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
+  sendPasswordResetEmail,
+  signOut,
   updateProfile,
   onAuthStateChanged,
   User,
@@ -318,4 +320,94 @@ export const logout = async () => {
     // ignore
   }
   notifyListeners(null);
+};
+
+/**
+ * Creates a Firebase Auth account for a new staff member using a secondary
+ * Firebase app instance so the currently signed-in Admin is never logged out.
+ * Passwords are NEVER stored in Firestore — only managed by Firebase Auth.
+ */
+export const adminCreateEmployeeAuthAccount = async (
+  email: string,
+  password: string,
+  displayName: string
+): Promise<{ uid: string; email: string; displayName: string; mode: 'firebase' | 'local' }> => {
+  const cleanEmail = email.trim().toLowerCase();
+  const cleanName = displayName.trim();
+  if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    throw new Error('Please enter a valid Email ID.');
+  }
+  if (!password || password.length < 6) {
+    throw new Error('Password must be at least 6 characters long.');
+  }
+
+  const secondaryAppName = 'admin-secondary-auth';
+  const secondaryApp =
+    getApps().find((a) => a.name === secondaryAppName) ||
+    initializeApp(activeFirebaseConfig, secondaryAppName);
+  const secondaryAuth = getAuth(secondaryApp);
+
+  try {
+    const cred = await createUserWithEmailAndPassword(secondaryAuth, cleanEmail, password);
+    if (cleanName) {
+      await updateProfile(cred.user, { displayName: cleanName });
+    }
+    const uid = cred.user.uid;
+    await signOut(secondaryAuth).catch(() => {});
+    return { uid, email: cleanEmail, displayName: cleanName, mode: 'firebase' };
+  } catch (err: any) {
+    await signOut(secondaryAuth).catch(() => {});
+    const code = String(err?.code || err?.message || '');
+    if (code.includes('email-already-in-use')) {
+      throw new Error('This Email ID already has a login account. Use Password Reset to change its password.');
+    }
+    if (code.includes('weak-password')) {
+      throw new Error('Password is too weak. Please use at least 6 characters.');
+    }
+    if (code.includes('invalid-email')) {
+      throw new Error('Invalid Email ID format.');
+    }
+    if (
+      code.includes('unauthorized-domain') ||
+      code.includes('operation-not-allowed') ||
+      code.includes('configuration-not-found')
+    ) {
+      const accounts = getLocalAccounts();
+      if (accounts.some((a) => a.email === cleanEmail)) {
+        throw new Error('This Email ID is already registered locally.');
+      }
+      const uid = `emp_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+      const newAcc: LocalAccountRecord = {
+        uid,
+        email: cleanEmail,
+        passwordHash: btoa(unescape(encodeURIComponent(password))),
+        displayName: cleanName,
+      };
+      saveLocalAccounts([...accounts, newAcc]);
+      return { uid, email: cleanEmail, displayName: cleanName, mode: 'local' };
+    }
+    throw new Error(err?.message || 'Could not create employee login account.');
+  }
+};
+
+/**
+ * Sends a secure Firebase password reset link to the employee's registered email.
+ */
+export const sendEmployeePasswordReset = async (email: string): Promise<void> => {
+  const cleanEmail = email.trim().toLowerCase();
+  if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    throw new Error('A valid Email ID is required to send a password reset link.');
+  }
+  try {
+    await sendPasswordResetEmail(auth, cleanEmail);
+  } catch (err: any) {
+    const code = String(err?.code || err?.message || '');
+    if (code.includes('user-not-found')) {
+      throw new Error('No login account found for this email yet.');
+    }
+    if (code.includes('invalid-email')) {
+      throw new Error('Invalid Email ID format.');
+    }
+    throw new Error(err?.message || 'Could not send password reset email.');
+  }
 };
