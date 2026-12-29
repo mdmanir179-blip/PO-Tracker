@@ -129,6 +129,11 @@
           "maxLength": 120,
           "description": "Destination Instamart Warehouse Name"
         },
+        "warehouseAddress": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "Auto-filled destination warehouse/pod shipping address"
+        },
         "itemId": {
           "type": "string",
           "minLength": 1,
@@ -423,6 +428,41 @@
           "type": "boolean",
           "description": "Purchase Order Copy print verified"
         },
+        "poCopyFileName": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Original uploaded PO copy file name"
+        },
+        "poCopyFileType": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "MIME type of uploaded PO copy (PDF/PNG/JPEG/WEBP)"
+        },
+        "poCopyFileSize": {
+          "type": "number",
+          "description": "File size in bytes of uploaded PO copy"
+        },
+        "poCopyFileDataUrl": {
+          "type": "string",
+          "maxLength": 750000,
+          "description": "Safe data URL of uploaded PO copy (stored inline when under Firestore doc limit)"
+        },
+        "scannedBoxes": {
+          "type": "number",
+          "description": "Count of boxes scanned using barcode scanner gun"
+        },
+        "scannedBoxCodes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "List of scanned barcode/box values recorded for this PO"
+        },
+        "lastScannedAt": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "ISO timestamp of most recent barcode scan"
+        },
         "confirmedByName": {
           "type": "string",
           "maxLength": 100,
@@ -679,7 +719,7 @@
         },
         "module": {
           "type": "string",
-          "enum": ["PO_ENTRY", "IN_TRANSIT", "RTO_TRACKER", "GRN", "DN_TRACKER", "LOGISTICS", "PRINT_TEAM", "POC_DIRECTORY", "ADMIN_IAM"],
+          "enum": ["PO_ENTRY", "WAREHOUSE", "IN_TRANSIT", "RTO_TRACKER", "GRN", "DN_TRACKER", "LOGISTICS", "PRINT_TEAM", "POC_DIRECTORY", "ADMIN_IAM", "SHEETS_SYNC", "PAYMENT_TRACKER"],
           "maxLength": 30,
           "description": "System module where action occurred"
         },

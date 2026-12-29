@@ -76,6 +76,7 @@ export interface PurchaseOrder {
   orderDate: string;
   poExpiryDate?: string;
   warehouseName: string;
+  warehouseAddress?: string;
   itemId: string;
   itemName: string;
   totalQty: number;
@@ -105,6 +106,13 @@ export interface PurchaseOrder {
   dcVerified?: boolean;
   invoiceVerified?: boolean;
   poCopyVerified?: boolean;
+  poCopyFileName?: string;
+  poCopyFileType?: string;
+  poCopyFileSize?: number;
+  poCopyFileDataUrl?: string;
+  scannedBoxes?: number;
+  scannedBoxCodes?: string[];
+  lastScannedAt?: string;
   confirmedByName?: string;
   confirmedByEmpId?: string;
   workflowStage: WorkflowStage;
@@ -245,6 +253,7 @@ export type ActiveTab =
   | 'IN_TRANSIT'
   | 'RTO_TRACKER'
   | 'GRN'
+  | 'ARCHIVE'
   | 'DN_TRACKER'
   | 'POC_DIRECTORY'
   | 'ADMIN_AUDIT';

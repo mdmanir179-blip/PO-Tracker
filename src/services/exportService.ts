@@ -283,6 +283,9 @@ export async function parseExcelForPoEntries(file: File): Promise<PoFormValues[]
         warehouseName: String(
           row['Warehouse Name'] ?? row['warehouseName'] ?? row['Warehouse'] ?? 'General Hub'
         ).trim(),
+        warehouseAddress: String(
+          row['Warehouse Address'] ?? row['warehouseAddress'] ?? row['Shipping Address'] ?? ''
+        ).trim(),
         itemId,
         itemName,
         totalQty: rowQty,

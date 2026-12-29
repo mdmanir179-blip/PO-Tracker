@@ -1,5 +1,20 @@
-import React, { useState, useEffect } from 'react';
-import { X, Save, Truck, AlertCircle, Sparkles, Plus, Trash2, CreditCard, CheckCircle2, Printer } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import {
+  X,
+  Save,
+  Truck,
+  AlertCircle,
+  Sparkles,
+  Plus,
+  Trash2,
+  CreditCard,
+  Printer,
+  Upload,
+  FileText,
+  Loader2,
+  CheckCircle2,
+  MapPin,
+} from 'lucide-react';
 import {
   PurchaseOrder,
   TeamRole,
@@ -10,12 +25,24 @@ import {
   DEFAULT_PRODUCT_CATALOG,
   lookupProductNameByItemId,
 } from '../constants/productCatalog';
+import {
+  buildWarehouseDirectoryMap,
+  lookupWarehouseAddress,
+  saveWarehouseAddress,
+} from '../constants/warehouseDirectory';
+import {
+  ALLOWED_PO_FILE_TYPES,
+  MAX_PO_INLINE_DATA_URL_CHARS,
+  MAX_PO_PARSE_BYTES,
+  isSafePoCopyDataUrl,
+} from '../utils/poFileUtils';
 
 export interface PoFormValues {
   poNumber: string;
   orderDate: string;
   poExpiryDate: string;
   warehouseName: string;
+  warehouseAddress: string;
   itemId: string;
   itemName: string;
   totalQty: number;
@@ -49,6 +76,10 @@ export interface PoFormValues {
   rescheduledApptDate?: string;
   targetStage?: 'PO_ENTRY' | 'PRINT_LOGISTICS' | 'WAREHOUSE' | 'IN_TRANSIT' | 'GRN' | 'RTO';
   isConfirmed?: boolean;
+  poCopyFileName?: string;
+  poCopyFileType?: string;
+  poCopyFileSize?: number;
+  poCopyFileDataUrl?: string;
 }
 
 interface PoFormModalProps {
@@ -67,6 +98,7 @@ const DEFAULT_VALUES: PoFormValues = {
   orderDate: new Date().toISOString().slice(0, 10),
   poExpiryDate: '',
   warehouseName: '',
+  warehouseAddress: '',
   itemId: '',
   itemName: '',
   totalQty: 0,
@@ -98,6 +130,10 @@ const DEFAULT_VALUES: PoFormValues = {
   attemptCount: 0,
   attemptFailRemarks: '',
   rescheduledApptDate: '',
+  poCopyFileName: '',
+  poCopyFileType: '',
+  poCopyFileSize: 0,
+  poCopyFileDataUrl: '',
 };
 
 export const PoFormModal: React.FC<PoFormModalProps> = ({
@@ -114,6 +150,16 @@ export const PoFormModal: React.FC<PoFormModalProps> = ({
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [autoMatchedRows, setAutoMatchedRows] = useState<Record<number, boolean>>({});
+  const [isParsingFile, setIsParsingFile] = useState(false);
+  const [parseNotice, setParseNotice] = useState<{ type: 'success' | 'warning' | 'error'; message: string } | null>(null);
+  const [addressAutoFilled, setAddressAutoFilled] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Build suggestions list for Warehouse Name / Pod datalist
+  const warehouseSuggestions = React.useMemo(() => {
+    const map = buildWarehouseDirectoryMap(existingPos || []);
+    return Array.from(map.values());
+  }, [existingPos]);
 
   // Build suggestions list for Item ID datalist (called unconditionally before early return)
   const allCatalogSuggestions = React.useMemo(() => {
@@ -163,6 +209,10 @@ export const PoFormModal: React.FC<PoFormModalProps> = ({
         orderDate: initialPo.orderDate,
         poExpiryDate: initialPo.poExpiryDate || '',
         warehouseName: initialPo.warehouseName,
+        warehouseAddress:
+          initialPo.warehouseAddress ||
+          lookupWarehouseAddress(initialPo.warehouseName, existingPos) ||
+          '',
         itemId: initialPo.itemId,
         itemName: initialPo.itemName,
         totalQty: initialPo.totalQty,
@@ -194,6 +244,10 @@ export const PoFormModal: React.FC<PoFormModalProps> = ({
         attemptCount: initialPo.attemptCount || 0,
         attemptFailRemarks: initialPo.attemptFailRemarks || '',
         rescheduledApptDate: initialPo.rescheduledApptDate || '',
+        poCopyFileName: initialPo.poCopyFileName || '',
+        poCopyFileType: initialPo.poCopyFileType || '',
+        poCopyFileSize: initialPo.poCopyFileSize || 0,
+        poCopyFileDataUrl: initialPo.poCopyFileDataUrl || '',
       });
     } else {
       const today = new Date().toISOString().slice(0, 10);
@@ -207,6 +261,9 @@ export const PoFormModal: React.FC<PoFormModalProps> = ({
       });
     }
     setAutoMatchedRows({});
+    setParseNotice(null);
+    setAddressAutoFilled(false);
+    setIsParsingFile(false);
     setError(null);
   }, [initialPo, isOpen]);
 
@@ -241,6 +298,213 @@ export const PoFormModal: React.FC<PoFormModalProps> = ({
     val: PoFormValues[K]
   ) => {
     setValues((prev) => ({ ...prev, [field]: val }));
+    if (field === 'warehouseAddress') {
+      setAddressAutoFilled(false);
+    }
+  };
+
+  const handleWarehouseNameChange = (newName: string) => {
+    const matchedAddress = lookupWarehouseAddress(newName, existingPos);
+    setValues((prev) => ({
+      ...prev,
+      warehouseName: newName,
+      warehouseAddress: matchedAddress ? matchedAddress : prev.warehouseAddress,
+    }));
+    setAddressAutoFilled(Boolean(matchedAddress));
+  };
+
+  const handlePoCopyUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    const rawMime = (file.type || '').toLowerCase();
+    const ext = (file.name.split('.').pop() || '').toLowerCase();
+    const inferredMime =
+      rawMime ||
+      (ext === 'pdf'
+        ? 'application/pdf'
+        : ext === 'png'
+        ? 'image/png'
+        : ext === 'jpg' || ext === 'jpeg'
+        ? 'image/jpeg'
+        : ext === 'webp'
+        ? 'image/webp'
+        : '');
+    const mimeType = inferredMime === 'image/jpg' ? 'image/jpeg' : inferredMime;
+    const isAllowed = (ALLOWED_PO_FILE_TYPES as readonly string[]).includes(mimeType);
+    if (!isAllowed) {
+      setParseNotice({
+        type: 'error',
+        message: 'Unsupported file format. Please upload a PDF, PNG, JPG, or WEBP PO copy.',
+      });
+      return;
+    }
+
+    if (file.size > MAX_PO_PARSE_BYTES) {
+      setParseNotice({
+        type: 'error',
+        message: 'File size exceeds 10 MB limit. Please upload a smaller PO file.',
+      });
+      return;
+    }
+
+    setError(null);
+    setIsParsingFile(true);
+    setParseNotice(null);
+
+    try {
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+        reader.onerror = () => reject(new Error('Failed to read selected file.'));
+        reader.readAsDataURL(file);
+      });
+
+      const canStoreInline =
+        isSafePoCopyDataUrl(dataUrl) && dataUrl.length <= MAX_PO_INLINE_DATA_URL_CHARS;
+
+      // Always attach file metadata immediately (and full dataUrl when within Firestore size limit)
+      setValues((prev) => ({
+        ...prev,
+        poCopyFileName: file.name.slice(0, 200),
+        poCopyFileType: mimeType.slice(0, 100),
+        poCopyFileSize: file.size,
+        poCopyFileDataUrl: canStoreInline ? dataUrl : '',
+      }));
+
+      const res = await fetch('/api/parse-po', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          mimeType,
+          fileName: file.name,
+          dataBase64: dataUrl,
+        }),
+      });
+
+      const payload = (await res.json().catch(() => ({}))) as {
+        error?: string;
+        extracted?: {
+          poNumber?: string;
+          orderDate?: string;
+          expectedDeliveryDate?: string;
+          poExpiryDate?: string;
+          paymentTerms?: string;
+          warehouseName?: string;
+          warehouseAddress?: string;
+          vendorName?: string;
+          invoiceNo?: string;
+          grandTotal?: number;
+          lineItems?: Array<{
+            itemId?: string;
+            itemName?: string;
+            qty?: number;
+          }>;
+        };
+      };
+
+      if (!res.ok || !payload.extracted) {
+        setParseNotice({
+          type: 'warning',
+          message:
+            payload.error ||
+            'PO copy attached, but auto-fill could not read the fields. You can enter them manually.',
+        });
+        return;
+      }
+
+      const ex = payload.extracted;
+      const extractedLines: PoLineItem[] =
+        Array.isArray(ex.lineItems) && ex.lineItems.length > 0
+          ? ex.lineItems.map((li) => ({
+              itemId: (li.itemId || '').trim(),
+              itemName: (li.itemName || '').trim(),
+              qty: Math.max(1, Number(li.qty) || 1),
+            }))
+          : [];
+
+      const resolvedWhName = (ex.warehouseName || '').trim();
+      const resolvedWhAddr =
+        (ex.warehouseAddress || '').trim() ||
+        lookupWarehouseAddress(resolvedWhName, existingPos);
+
+      if (resolvedWhName && resolvedWhAddr) {
+        saveWarehouseAddress(resolvedWhName, resolvedWhAddr);
+      }
+
+      setValues((prev) => {
+        const nextLines = extractedLines.length > 0 ? extractedLines : prev.lineItems;
+        const summary = recomputeSummary(nextLines);
+
+        // Compute payment due date if payment terms contains day count
+        let nextDueDate = prev.paymentDueDate;
+        if (ex.orderDate && ex.paymentTerms) {
+          const daysMatch = ex.paymentTerms.match(/(\d+)/);
+          if (daysMatch) {
+            const parsedDate = new Date(`${ex.orderDate}T00:00:00`);
+            if (!Number.isNaN(parsedDate.getTime())) {
+              parsedDate.setDate(parsedDate.getDate() + Number(daysMatch[1]));
+              nextDueDate = parsedDate.toISOString().slice(0, 10);
+            }
+          }
+        }
+
+        return {
+          ...prev,
+          poNumber: ex.poNumber || prev.poNumber,
+          orderDate: ex.orderDate || prev.orderDate,
+          poExpiryDate: ex.poExpiryDate || prev.poExpiryDate,
+          appointmentDate: prev.appointmentDate || ex.expectedDeliveryDate || '',
+          warehouseName: resolvedWhName || prev.warehouseName,
+          warehouseAddress: resolvedWhAddr || prev.warehouseAddress,
+          invoiceNo: ex.invoiceNo || prev.invoiceNo,
+          totalAmount:
+            typeof ex.grandTotal === 'number' && ex.grandTotal > 0
+              ? ex.grandTotal
+              : prev.totalAmount,
+          paymentDueDate: nextDueDate,
+          lineItems: nextLines,
+          ...summary,
+        };
+      });
+
+      if (resolvedWhAddr) {
+        setAddressAutoFilled(true);
+      }
+
+      const itemCountMsg =
+        extractedLines.length > 0 ? ` (${extractedLines.length} item${extractedLines.length > 1 ? 's' : ''})` : '';
+      const storageWarn = canStoreInline
+        ? ' Attached for Print Team.'
+        : ' File is over 550 KB so extracted fields were filled, but please compress under 550 KB to attach for direct Print Team printing.';
+
+      setParseNotice({
+        type: canStoreInline ? 'success' : 'warning',
+        message: `Auto-filled from ${file.name}${ex.poNumber ? ` — PO ${ex.poNumber}` : ''}${itemCountMsg}.${storageWarn}`,
+      });
+    } catch (err) {
+      setParseNotice({
+        type: 'error',
+        message:
+          err instanceof Error
+            ? err.message
+            : 'Failed to process uploaded PO copy. Please enter details manually.',
+      });
+    } finally {
+      setIsParsingFile(false);
+    }
+  };
+
+  const handleRemoveAttachedPoCopy = () => {
+    setValues((prev) => ({
+      ...prev,
+      poCopyFileName: '',
+      poCopyFileType: '',
+      poCopyFileSize: 0,
+      poCopyFileDataUrl: '',
+    }));
+    setParseNotice(null);
   };
 
   const handleLineItemIdChange = (index: number, newItemId: string) => {
@@ -351,11 +615,16 @@ export const PoFormModal: React.FC<PoFormModalProps> = ({
 
     const summary = recomputeSummary(cleanedLines);
 
+    if (values.warehouseName.trim() && values.warehouseAddress.trim()) {
+      saveWarehouseAddress(values.warehouseName, values.warehouseAddress);
+    }
+
     setIsSaving(true);
     setError(null);
     try {
       await onSave({
         ...values,
+        warehouseAddress: values.warehouseAddress.trim().slice(0, 400),
         lineItems: cleanedLines,
         itemId: summary.itemId,
         itemName: summary.itemName,
@@ -395,6 +664,10 @@ export const PoFormModal: React.FC<PoFormModalProps> = ({
 
     const summary = recomputeSummary(cleanedLines);
 
+    if (values.warehouseName.trim() && values.warehouseAddress.trim()) {
+      saveWarehouseAddress(values.warehouseName, values.warehouseAddress);
+    }
+
     setIsSaving(true);
     setError(null);
     try {
@@ -423,6 +696,7 @@ export const PoFormModal: React.FC<PoFormModalProps> = ({
 
       await onSave({
         ...values,
+        warehouseAddress: values.warehouseAddress.trim().slice(0, 400),
         targetStage: isDelivered ? 'GRN' : isRto ? 'RTO' : values.pickupStatus === 'YES' ? 'IN_TRANSIT' : stage,
         isConfirmed,
         status: finalStatus,
@@ -467,11 +741,8 @@ export const PoFormModal: React.FC<PoFormModalProps> = ({
             <h3 className="text-base font-bold">
               {initialPo
                 ? `Edit Purchase Order — ${initialPo.poNumber}`
-                : 'New Instamart PO Entry (Multi-Item & Expiry Enabled)'}
+                : 'New Instamart PO Entry'}
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Add multiple items under a single PO · Entering an Item ID auto-fills the Product Name · Pickup Status YES shifts PO to In-Transit.
-            </p>
           </div>
           <button
             type="button"
@@ -507,6 +778,107 @@ export const PoFormModal: React.FC<PoFormModalProps> = ({
             ))}
           </datalist>
 
+          <datalist id="instamart-warehouse-directory">
+            {warehouseSuggestions.map((w) => (
+              <option key={w.warehouseName} value={w.warehouseName}>
+                {w.address}
+              </option>
+            ))}
+          </datalist>
+
+          {/* PO Copy Upload & Auto-Fill Panel */}
+          <div
+            className={`p-3.5 rounded-lg border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+              darkMode
+                ? 'bg-slate-950/60 border-slate-700'
+                : 'bg-orange-50/60 border-orange-200'
+            }`}
+          >
+            <div className="flex items-start gap-2.5 min-w-0">
+              <div className="p-2 rounded-lg bg-orange-600/15 text-orange-600 dark:text-orange-400 shrink-0">
+                {isParsingFile ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Upload className="w-4 h-4" />
+                )}
+              </div>
+              <div className="min-w-0">
+                <div className="text-xs font-bold text-slate-900 dark:text-white">
+                  Upload PO Copy (PDF / Image) — Auto-Fill &amp; Send to Print Team
+                </div>
+                {values.poCopyFileName ? (
+                  <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+                    <span className="inline-flex items-center gap-1 font-medium truncate max-w-[260px]">
+                      <FileText className="w-3.5 h-3.5 text-orange-500 shrink-0" />
+                      {values.poCopyFileName}
+                    </span>
+                    <span className="text-slate-400">
+                      ({Math.max(1, Math.round((values.poCopyFileSize || 0) / 1024))} KB)
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleRemoveAttachedPoCopy}
+                      className="text-red-500 hover:underline font-medium cursor-pointer"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ) : (
+                  <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    Attach a PO copy to fill form automatically or continue with manual entry below.
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="application/pdf,image/png,image/jpeg,image/webp"
+                onChange={handlePoCopyUpload}
+                className="hidden"
+              />
+              <button
+                type="button"
+                disabled={isParsingFile}
+                onClick={() => fileInputRef.current?.click()}
+                className="px-3.5 py-2 rounded-lg bg-orange-600 hover:bg-orange-500 disabled:opacity-60 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+              >
+                {isParsingFile ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <span>Reading PO...</span>
+                  </>
+                ) : (
+                  <>
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>{values.poCopyFileName ? 'Replace PO Copy' : 'Upload PO Copy'}</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+
+          {parseNotice && (
+            <div
+              className={`px-3 py-2 rounded-lg border text-xs flex items-center gap-2 ${
+                parseNotice.type === 'success'
+                  ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
+                  : parseNotice.type === 'warning'
+                  ? 'bg-amber-500/10 border-amber-500/30 text-amber-700 dark:text-amber-300'
+                  : 'bg-red-500/10 border-red-500/30 text-red-700 dark:text-red-300'
+              }`}
+            >
+              {parseNotice.type === 'success' ? (
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+              ) : (
+                <AlertCircle className="w-4 h-4 shrink-0" />
+              )}
+              <span>{parseNotice.message}</span>
+            </div>
+          )}
+
           {/* PO Header Fields */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {/* 1. PO Number */}
@@ -518,7 +890,7 @@ export const PoFormModal: React.FC<PoFormModalProps> = ({
                 disabled={isLockedInTransit}
                 value={values.poNumber}
                 onChange={(e) => handleChange('poNumber', e.target.value)}
-                placeholder="e.g. PO-IM-88412"
+                placeholder="e.g. MBIPO413011"
                 className={`${inputClass} font-mono`}
               />
             </div>
@@ -550,14 +922,39 @@ export const PoFormModal: React.FC<PoFormModalProps> = ({
 
             {/* 3. Warehouse Name */}
             <div>
-              <label className={labelClass}>3. Warehouse Name *</label>
+              <label className={labelClass}>3. Warehouse Name / Pod *</label>
               <input
                 type="text"
+                list="instamart-warehouse-directory"
                 required
                 disabled={isLockedInTransit}
                 value={values.warehouseName}
-                onChange={(e) => handleChange('warehouseName', e.target.value)}
-                placeholder="e.g. BLR-Whitefield-Hub1"
+                onChange={(e) => handleWarehouseNameChange(e.target.value)}
+                placeholder="e.g. BLR IM1"
+                className={inputClass}
+              />
+            </div>
+
+            {/* 3B. Warehouse Shipping Address (auto-fills from Warehouse Name or PO Copy) */}
+            <div className="sm:col-span-2 lg:col-span-4">
+              <div className="flex items-center justify-between mb-1">
+                <label className="text-xs font-semibold flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
+                  <MapPin className="w-3.5 h-3.5 text-orange-500" />
+                  <span>Warehouse Shipping Address</span>
+                </label>
+                {addressAutoFilled && (
+                  <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 inline-flex items-center gap-1">
+                    <Sparkles className="w-3 h-3" />
+                    Auto-filled
+                  </span>
+                )}
+              </div>
+              <input
+                type="text"
+                disabled={isLockedInTransit}
+                value={values.warehouseAddress}
+                onChange={(e) => handleChange('warehouseAddress', e.target.value)}
+                placeholder="Select a warehouse above to auto-fill address, or enter full shipping address..."
                 className={inputClass}
               />
             </div>
@@ -578,9 +975,6 @@ export const PoFormModal: React.FC<PoFormModalProps> = ({
                   {values.lineItems.length === 1 ? 'Item' : 'Items'} · Total Qty:{' '}
                   <span className="font-mono">{values.totalQty}</span>)
                 </h4>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Type an Item ID (e.g. SKU-1001, SKU-1002) to auto-fill Product Name, or click "+ Add Another Item to PO" for multi-item POs.
-                </p>
               </div>
               {!isLockedInTransit && (
                 <button
@@ -695,9 +1089,6 @@ export const PoFormModal: React.FC<PoFormModalProps> = ({
                   <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
                     PO Billing & Payment Tracking
                   </h4>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Set PO invoice amount & payment terms · Auto-tracks overdue if unpaid after 1 month from GRN Date
-                  </p>
                 </div>
               </div>
 

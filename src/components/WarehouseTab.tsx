@@ -32,6 +32,7 @@ import {
   compareLastAddedFirst,
 } from '../types';
 import { Pagination } from './Pagination';
+import { BarcodeScannerBar } from './BarcodeScannerBar';
 
 function createBoxId(): string {
   return `box_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
@@ -167,6 +168,7 @@ interface WarehouseTabProps {
   onMarkPickup: (payload: WarehousePickupPayload) => Promise<void>;
   onWarehouseStatusChange: (po: PurchaseOrder, status: WarehouseStatus) => Promise<void>;
   onMarkPackagingReady?: (po: PurchaseOrder) => Promise<void>;
+  onScanBox?: (po: PurchaseOrder, scannedCode: string) => Promise<void>;
   onDeletePo?: (po: PurchaseOrder) => void;
   onViewPoDetails: (po: PurchaseOrder) => void;
   onEditPo?: (po: PurchaseOrder) => void;
@@ -184,6 +186,7 @@ export const WarehouseTab: React.FC<WarehouseTabProps> = ({
   onMarkPickup,
   onWarehouseStatusChange,
   onMarkPackagingReady,
+  onScanBox,
   onDeletePo,
   onViewPoDetails,
   onEditPo,
@@ -192,6 +195,7 @@ export const WarehouseTab: React.FC<WarehouseTabProps> = ({
   userRole,
   isAdmin = false,
 }) => {
+  const [lastScannedPoId, setLastScannedPoId] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState<'ALL_ACTIVE' | 'PENDING' | 'PROCESSING' | 'READY_FOR_DISPATCH' | 'PICKED_UP'>('ALL_ACTIVE');
   
   // Modal state for editing individual product box dimensions & multi-box weights
@@ -648,6 +652,22 @@ export const WarehouseTab: React.FC<WarehouseTabProps> = ({
         </div>
       </div>
 
+      {/* Barcode / Scanning Gun Support for Warehouse Boxes */}
+      <BarcodeScannerBar
+        mode="WAREHOUSE"
+        purchaseOrders={purchaseOrders}
+        onScanMatch={async (po, code) => {
+          setLastScannedPoId(po.id);
+          onSearchChange(po.poNumber);
+          if (onScanBox) {
+            await onScanBox(po, code);
+          }
+        }}
+        onViewPo={onViewPoDetails}
+        darkMode={darkMode}
+        isGrey={isGrey}
+      />
+
       {/* Filter Tabs & Search Bar */}
       <div
         className={`p-3 rounded-lg border flex flex-wrap items-center justify-between gap-3 ${
@@ -807,7 +827,11 @@ export const WarehouseTab: React.FC<WarehouseTabProps> = ({
                   return (
                     <tr
                       key={po.id}
-                      className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors"
+                      className={`transition-colors ${
+                        lastScannedPoId === po.id
+                          ? 'bg-emerald-500/10 hover:bg-emerald-500/15'
+                          : 'hover:bg-slate-50/70 dark:hover:bg-slate-800/40'
+                      }`}
                     >
                       {/* PO Number & Dates */}
                       <td className="py-1.5 px-2.5 whitespace-nowrap">
@@ -910,6 +934,11 @@ export const WarehouseTab: React.FC<WarehouseTabProps> = ({
                       {/* Total Boxes & Total Weight */}
                       <td className="py-1.5 px-2.5 text-center whitespace-nowrap font-mono font-bold text-amber-600 dark:text-amber-400">
                         <div>{po.noOfBoxes || 1} Box(es)</div>
+                        {(po.scannedBoxes || 0) > 0 && (
+                          <div className="text-xs font-bold text-blue-600 dark:text-blue-400 mt-0.5">
+                            Scanned: {po.scannedBoxes}/{po.noOfBoxes || 1}
+                          </div>
+                        )}
                         {(() => {
                           const poTotalWt = lineItems.reduce(
                             (sum, li) => sum + computeLineItemBoxSummary(li).totalChargeableKg,

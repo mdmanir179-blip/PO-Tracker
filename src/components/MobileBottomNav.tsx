@@ -15,6 +15,7 @@ import {
   ChevronRight,
   Clock,
   AlertTriangle,
+  Archive,
   Warehouse as WarehouseIcon,
 } from 'lucide-react';
 import { ActiveTab, PurchaseOrder, DnRecord } from '../types';
@@ -26,6 +27,7 @@ interface MobileBottomNavProps {
   purchaseOrders: PurchaseOrder[];
   rtoCount: number;
   grnCount: number;
+  archiveCount?: number;
   logisticsAlertCount: number;
   darkMode: boolean;
   isGrey: boolean;
@@ -40,6 +42,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
   purchaseOrders,
   rtoCount,
   grnCount,
+  archiveCount = 0,
   logisticsAlertCount,
   darkMode,
   isGrey,
@@ -401,6 +404,22 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
                 <div className="flex items-center gap-2">
                   <Users className="w-4 h-4 text-indigo-500" />
                   <span>POC Team</span>
+                </div>
+                <ChevronRight className="w-3.5 h-3.5 opacity-40" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleTabClick('ARCHIVE')}
+                className={`col-span-2 p-3 rounded-lg border text-left flex items-center justify-between gap-2 transition-all cursor-pointer ${
+                  activeTab === 'ARCHIVE'
+                    ? 'bg-orange-600/10 border-orange-500 text-orange-600 dark:text-orange-400 font-bold'
+                    : 'bg-slate-50 dark:bg-slate-950/50 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  <Archive className="w-4 h-4 text-emerald-600" />
+                  <span>Archive — Delivered &amp; GRN Saved ({archiveCount})</span>
                 </div>
                 <ChevronRight className="w-3.5 h-3.5 opacity-40" />
               </button>

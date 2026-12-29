@@ -643,10 +643,12 @@ export const GrnUpdateModal: React.FC<GrnUpdateModalProps> = ({
               <CheckCircle2 className="w-4 h-4" />
               <span>
                 {isSaving
-                  ? 'Processing GRN & DN Sync...'
+                  ? 'Processing GRN & Sync...'
+                  : status.toUpperCase().includes('RECONCILIATION')
+                  ? 'Save in GRN & Inward'
                   : mode === 'INWARD_TO_GRN'
-                  ? 'Confirm Inward & Shift to GRN'
-                  : 'Save GRN & DN Updates'}
+                  ? 'Confirm GRN & Move to Archive'
+                  : 'Save GRN & Keep in Archive'}
               </span>
             </button>
           </div>

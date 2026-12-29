@@ -71,7 +71,7 @@ service cloud.firestore {
           'createdAt', 'updatedAt'
         ]) &&
         data.keys().hasOnly([
-          'poNumber', 'orderDate', 'poExpiryDate', 'warehouseName', 'itemId', 'itemName',
+          'poNumber', 'orderDate', 'poExpiryDate', 'warehouseName', 'warehouseAddress', 'itemId', 'itemName',
           'totalQty', 'lineItems', 'invoiceNo', 'shipDate', 'appointmentId', 'appointmentDate',
           'so', 'status', 'noOfBoxes', 'boxDimensions', 'logisticsPortal',
           'pickupTrackingId', 'puc', 'asn', 'clearBagNo', 'comment',
@@ -84,6 +84,8 @@ service cloud.firestore {
           'paymentHistory', 'paymentNotes', 'lastPaymentDate',
           'logisticsStatus', 'attemptFailed', 'attemptFailReason', 'attemptFailDate', 'attemptCount', 'attemptFailRemarks', 'rescheduledApptDate',
           'isConfirmed', 'packagingStatus', 'warehouseStatus', 'dcVerified', 'invoiceVerified', 'poCopyVerified',
+          'poCopyFileName', 'poCopyFileType', 'poCopyFileSize', 'poCopyFileDataUrl',
+          'scannedBoxes', 'scannedBoxCodes', 'lastScannedAt',
           'confirmedByName', 'confirmedByEmpId',
           'orgScope',
           'createdByUid', 'createdByName', 'createdByEmpId',
@@ -118,6 +120,14 @@ service cloud.firestore {
         data.hasDn is bool &&
         (!('dnNumber' in data) || (data.dnNumber is string && data.dnNumber.size() <= 80)) &&
         (!('dnReason' in data) || (data.dnReason is string && data.dnReason.size() <= 200)) &&
+        (!('warehouseAddress' in data) || (data.warehouseAddress is string && data.warehouseAddress.size() <= 400)) &&
+        (!('poCopyFileName' in data) || (data.poCopyFileName is string && data.poCopyFileName.size() <= 200)) &&
+        (!('poCopyFileType' in data) || (data.poCopyFileType is string && data.poCopyFileType.size() <= 100)) &&
+        (!('poCopyFileSize' in data) || (data.poCopyFileSize is number && data.poCopyFileSize >= 0 && data.poCopyFileSize <= 10485760)) &&
+        (!('poCopyFileDataUrl' in data) || (data.poCopyFileDataUrl is string && data.poCopyFileDataUrl.size() <= 750000)) &&
+        (!('scannedBoxes' in data) || (data.scannedBoxes is number && data.scannedBoxes >= 0 && data.scannedBoxes <= 10000)) &&
+        (!('scannedBoxCodes' in data) || (data.scannedBoxCodes is list && data.scannedBoxCodes.size() <= 500)) &&
+        (!('lastScannedAt' in data) || (data.lastScannedAt is string && data.lastScannedAt.size() <= 40)) &&
         data.orgScope is string && data.orgScope.size() <= 30 && data.orgScope == 'instamart_ops' &&
         data.createdByUid is string && data.createdByUid.size() <= 128 && data.createdByUid.matches('^[a-zA-Z0-9_\\-]+$') &&
         data.createdByName is string && data.createdByName.size() >= 1 && data.createdByName.size() <= 100 &&
@@ -184,7 +194,7 @@ service cloud.firestore {
           'orgScope', 'createdAt'
         ]) &&
         data.action is string && data.action.size() >= 1 && data.action.size() <= 120 &&
-        data.module is string && data.module.size() <= 30 && data.module in ['PO_ENTRY', 'IN_TRANSIT', 'RTO_TRACKER', 'GRN', 'DN_TRACKER', 'LOGISTICS', 'PRINT_TEAM', 'POC_DIRECTORY', 'ADMIN_IAM', 'SHEETS_SYNC', 'PAYMENT_TRACKER'] &&
+        data.module is string && data.module.size() <= 30 && data.module in ['PO_ENTRY', 'WAREHOUSE', 'IN_TRANSIT', 'RTO_TRACKER', 'GRN', 'DN_TRACKER', 'LOGISTICS', 'PRINT_TEAM', 'POC_DIRECTORY', 'ADMIN_IAM', 'SHEETS_SYNC', 'PAYMENT_TRACKER'] &&
         data.referenceNo is string && data.referenceNo.size() <= 100 &&
         data.details is string && data.details.size() <= 400 &&
         data.employeeUid is string && data.employeeUid.size() <= 128 && data.employeeUid.matches('^[a-zA-Z0-9_\\-]+$') &&

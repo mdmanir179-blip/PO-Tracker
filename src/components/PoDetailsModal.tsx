@@ -20,8 +20,12 @@ import {
   CheckCircle2,
   User,
   ShieldAlert,
+  MapPin,
+  Printer,
+  ScanBarcode,
 } from 'lucide-react';
 import { PurchaseOrder } from '../types';
+import { isSafePoCopyDataUrl } from '../utils/poFileUtils';
 import { formatINR } from '../utils/paymentUtils';
 import { exportSinglePoToPdf, exportSinglePoToExcel } from '../services/exportService';
 
@@ -30,6 +34,7 @@ interface PoDetailsModalProps {
   onClose: () => void;
   po: PurchaseOrder | null;
   onEditPo?: (po: PurchaseOrder) => void;
+  onPreviewPoCopy?: (po: PurchaseOrder) => void;
   darkMode: boolean;
   canEdit?: boolean;
 }
@@ -39,6 +44,7 @@ export const PoDetailsModal: React.FC<PoDetailsModalProps> = ({
   onClose,
   po,
   onEditPo,
+  onPreviewPoCopy,
   darkMode,
   canEdit = false,
 }) => {
@@ -243,6 +249,12 @@ export const PoDetailsModal: React.FC<PoDetailsModalProps> = ({
                     {po.appointmentId || 'N/A'}
                   </span>
                 </div>
+                {po.warehouseAddress && (
+                  <div className="pt-1.5 mt-1.5 border-t border-slate-200 dark:border-slate-800 text-[11px] text-slate-600 dark:text-slate-300 flex items-start gap-1">
+                    <MapPin className="w-3 h-3 text-orange-500 shrink-0 mt-0.5" />
+                    <span className="leading-snug break-words">{po.warehouseAddress}</span>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -275,6 +287,17 @@ export const PoDetailsModal: React.FC<PoDetailsModalProps> = ({
                   <span className="text-slate-500">Carrier / Portal:</span>
                   <span className="truncate max-w-[120px] font-medium">{po.logisticsPortal || 'N/A'}</span>
                 </div>
+                {(po.scannedBoxes || 0) > 0 && (
+                  <div className="flex justify-between pt-1 mt-1 border-t border-slate-200 dark:border-slate-800">
+                    <span className="text-slate-500 inline-flex items-center gap-1">
+                      <ScanBarcode className="w-3 h-3 text-emerald-500" />
+                      Scanned:
+                    </span>
+                    <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                      {po.scannedBoxes}{po.noOfBoxes > 0 ? ` / ${po.noOfBoxes}` : ''}
+                    </span>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -592,7 +615,17 @@ export const PoDetailsModal: React.FC<PoDetailsModalProps> = ({
               : 'bg-slate-50 border-slate-200'
           }`}
         >
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {isSafePoCopyDataUrl(po.poCopyFileDataUrl) && onPreviewPoCopy && (
+              <button
+                type="button"
+                onClick={() => onPreviewPoCopy(po)}
+                className="px-3 py-1.5 rounded-lg bg-orange-600 hover:bg-orange-500 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
+              >
+                <Printer className="w-3.5 h-3.5" />
+                <span>View / Print Uploaded PO</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={() => exportSinglePoToPdf(po)}

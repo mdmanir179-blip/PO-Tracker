@@ -50,6 +50,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   LayoutDashboard,
+  Archive,
   Warehouse as WarehouseIcon,
 } from 'lucide-react';
 import {
@@ -99,10 +100,19 @@ import { RtoModal } from './components/RtoModal';
 import { RtoTrackerTab } from './components/RtoTrackerTab';
 import { WarehouseTab, WarehouseBoxUpdatePayload, WarehousePickupPayload } from './components/WarehouseTab';
 import { PoDetailsModal } from './components/PoDetailsModal';
+import { PoCopyPreviewModal } from './components/PoCopyPreviewModal';
+import { BarcodeScannerBar } from './components/BarcodeScannerBar';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { Pagination } from './components/Pagination';
 import { PWAInstallButton, FloatingInstallBanner } from './components/PWAInstallButton';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
+import {
+  isSafePoCopyDataUrl,
+  printPoCopyDataUrl,
+  dataUrlToBlobUrl,
+  sanitizeDownloadFilename,
+} from './utils/poFileUtils';
+import { saveWarehouseAddress } from './constants/warehouseDirectory';
 import { calculatePaymentDetails, computePaymentLedgerMetrics, formatINR } from './utils/paymentUtils';
 import {
   exportMasterWorkbookToExcel,
@@ -181,6 +191,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('PO_ENTRY');
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(false);
   const [printTeamFilter, setPrintTeamFilter] = useState<'PENDING' | 'VERIFIED' | 'ALL'>('PENDING');
+  const [archiveFilter, setArchiveFilter] = useState<'ALL' | 'CLEAN' | 'WITH_DN'>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState<number>(1);
   const PAGE_SIZE = 10;
@@ -262,6 +273,8 @@ export default function App() {
     confirmLabel: 'Confirm',
     onConfirm: async () => {},
   });
+  const [previewPoCopy, setPreviewPoCopy] = useState<PurchaseOrder | null>(null);
+  const [lastPrintScannedPoId, setLastPrintScannedPoId] = useState<string | null>(null);
 
   // Ops Notifications & Alert Center State
   const [logisticsFilterMode, setLogisticsFilterMode] = useState<'ACTIVE' | 'DELIVERED' | 'ALL'>('ACTIVE');
@@ -390,10 +403,10 @@ export default function App() {
     setDismissedNotifications(activeNotifications.map((n) => n.id));
   };
 
-  // Reset table pagination when tab or search query changes
+  // Reset table pagination when tab, filter, or search query changes
   useEffect(() => {
     setCurrentPage(1);
-  }, [activeTab, searchQuery]);
+  }, [activeTab, searchQuery, archiveFilter]);
 
   // Listen to Firebase Auth state
   useEffect(() => {
@@ -1145,7 +1158,29 @@ export default function App() {
     }
   };
 
-  // Print Team: Individual Document Verification (Delivery Challan, Tax Invoice, PO Copy) -> Moves to Warehouse when all verified
+  // Download uploaded PO copy directly if present, otherwise generate & download PO PDF
+  const handleDownloadPoCopy = (po: PurchaseOrder) => {
+    if (isSafePoCopyDataUrl(po.poCopyFileDataUrl)) {
+      const blobUrl = dataUrlToBlobUrl(po.poCopyFileDataUrl!);
+      if (blobUrl) {
+        const link = document.createElement('a');
+        link.href = blobUrl;
+        link.download = sanitizeDownloadFilename(
+          po.poCopyFileName,
+          `${po.poNumber || 'PO'}-Copy.pdf`
+        );
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+        return;
+      }
+    }
+    exportPoCopyPdf(po);
+  };
+
+  // Print Team: Individual Document Verification (Delivery Challan, Tax Invoice, PO Copy)
+  // Marking individual docs stays in Print Team; order only moves to Warehouse when user clicks "Verify & Move to Warehouse".
   const handleToggleDocVerify = async (
     po: PurchaseOrder,
     docType: 'dc' | 'invoice' | 'poCopy',
@@ -1163,60 +1198,42 @@ export default function App() {
     const currentVal = Boolean(po[key]);
     const targetVal = typeof nextVal === 'boolean' ? nextVal : !currentVal;
 
-    const nextDc = docType === 'dc' ? targetVal : Boolean(po.dcVerified);
-    const nextInv = docType === 'invoice' ? targetVal : Boolean(po.invoiceVerified);
-    const nextPoCopy = docType === 'poCopy' ? targetVal : Boolean(po.poCopyVerified);
-    const allVerified = nextDc && nextInv && nextPoCopy;
-
     try {
       const updateData: any = {
         [key]: targetVal,
-        printVerified: allVerified ? 'YES' : 'NO',
-        printVerifiedBy: allVerified
-          ? `${employeeProfile.employeeName} (${employeeProfile.employeeId})`.slice(0, 100)
-          : po.printVerifiedBy || '',
         updatedByUid: firebaseUser.uid,
         updatedByName: employeeProfile.employeeName.slice(0, 100),
         updatedByEmpId: employeeProfile.employeeId.slice(0, 50),
         updatedAt: serverTimestamp(),
       };
 
-      if (allVerified) {
-        if (
-          !po.workflowStage ||
-          po.workflowStage === 'PO_ENTRY' ||
-          po.workflowStage === 'PRINT_LOGISTICS'
-        ) {
-          updateData.workflowStage = 'WAREHOUSE';
+      // If unchecking a document on an already-verified order, keep it editable inside Print Team
+      if (!targetVal && po.printVerified === 'YES') {
+        updateData.printVerified = 'NO';
+        if (po.workflowStage === 'WAREHOUSE') {
+          updateData.workflowStage = 'PRINT_LOGISTICS';
           updateData.warehouseStatus = 'PENDING';
           updateData.packagingStatus = 'PENDING';
-          updateData.status = 'Print Verified - Sent to WH';
+          updateData.status = 'Sent to Print Team';
         }
-      } else if (po.printVerified === 'YES' && po.workflowStage === 'WAREHOUSE') {
-        updateData.workflowStage = 'PRINT_LOGISTICS';
-        updateData.warehouseStatus = 'PENDING';
-        updateData.packagingStatus = 'PENDING';
-        updateData.status = 'Sent to Print Team';
       }
 
       await updateDoc(poRef, updateData);
 
       await recordActivity(
-        allVerified
-          ? 'All Documents Verified → Moved to Warehouse'
-          : `Print Verification: ${docType.toUpperCase()} = ${targetVal ? 'YES' : 'NO'}`,
-        allVerified ? 'WAREHOUSE' : 'PRINT_TEAM',
+        `Print Checklist: ${docType.toUpperCase()} = ${targetVal ? 'CHECKED' : 'UNCHECKED'}`,
+        'PRINT_TEAM',
         po.poNumber,
-        `${employeeProfile.employeeName} (${employeeProfile.employeeId}) verified ${docType.toUpperCase()} (${
+        `${employeeProfile.employeeName} (${employeeProfile.employeeId}) marked ${docType.toUpperCase()} (${
           targetVal ? 'YES' : 'NO'
-        }) for PO ${po.poNumber}${allVerified ? ' (All verified → Shifted to Warehouse).' : '.'}`
+        }) for PO ${po.poNumber}.`
       );
     } catch (err) {
       handleFirestoreError(err, OperationType.UPDATE, `purchase_orders/${po.id}`);
     }
   };
 
-  // Print Team: Verify or Unverify ALL 3 Documents at once (Delivery Challan, Tax Invoice, PO Copy)
+  // Print Team: Check or Uncheck ALL 3 Documents at once without auto-moving out of Print Team
   const handleToggleAllDocs = async (po: PurchaseOrder, markAll: boolean) => {
     if (!firebaseUser || !employeeProfile) return;
     if (isOrderGrn(po) || isOrderRto(po)) return;
@@ -1226,42 +1243,31 @@ export default function App() {
         dcVerified: markAll,
         invoiceVerified: markAll,
         poCopyVerified: markAll,
-        printVerified: markAll ? 'YES' : 'NO',
-        printVerifiedBy: markAll
-          ? `${employeeProfile.employeeName} (${employeeProfile.employeeId})`.slice(0, 100)
-          : '',
         updatedByUid: firebaseUser.uid,
         updatedByName: employeeProfile.employeeName.slice(0, 100),
         updatedByEmpId: employeeProfile.employeeId.slice(0, 50),
         updatedAt: serverTimestamp(),
       };
 
-      if (markAll) {
-        if (
-          !po.workflowStage ||
-          po.workflowStage === 'PO_ENTRY' ||
-          po.workflowStage === 'PRINT_LOGISTICS'
-        ) {
-          updateData.workflowStage = 'WAREHOUSE';
+      if (!markAll) {
+        updateData.printVerified = 'NO';
+        updateData.printVerifiedBy = '';
+        if (po.workflowStage === 'WAREHOUSE' || po.workflowStage === 'PRINT_LOGISTICS') {
+          updateData.workflowStage = 'PRINT_LOGISTICS';
           updateData.warehouseStatus = 'PENDING';
           updateData.packagingStatus = 'PENDING';
-          updateData.status = 'Print Verified - Sent to WH';
+          updateData.status = 'Sent to Print Team';
         }
-      } else if (po.workflowStage === 'WAREHOUSE' || po.workflowStage === 'PRINT_LOGISTICS') {
-        updateData.workflowStage = 'PRINT_LOGISTICS';
-        updateData.warehouseStatus = 'PENDING';
-        updateData.packagingStatus = 'PENDING';
-        updateData.status = 'Sent to Print Team';
       }
 
       await updateDoc(poRef, updateData);
 
       await recordActivity(
-        markAll ? 'All Documents Verified → Moved to Warehouse' : 'Document Verification Reset to Pending',
-        markAll ? 'WAREHOUSE' : 'PRINT_TEAM',
+        markAll ? 'All 3 Print Docs Checked' : 'Document Verification Reset to Pending',
+        'PRINT_TEAM',
         po.poNumber,
         `${employeeProfile.employeeName} (${employeeProfile.employeeId}) ${
-          markAll ? 'marked all 3 documents verified' : 'reset all document verification'
+          markAll ? 'checked all 3 documents (staying in Print Team)' : 'reset all document verification'
         } for PO ${po.poNumber}.`
       );
     } catch (err) {
@@ -1295,12 +1301,12 @@ export default function App() {
         grnDate: todayStr,
       });
       await recordActivity(
-        'Marked Delivered → Moved to GRN',
+        'Marked Delivered / GRN → Moved to Archive',
         'GRN',
         po.poNumber,
-        `${employeeProfile.employeeName} (${employeeProfile.employeeId}) marked delivery complete for PO ${po.poNumber}. Transferred directly to GRN.`
+        `${employeeProfile.employeeName} (${employeeProfile.employeeId}) marked delivery & GRN complete for PO ${po.poNumber}. Data moved directly to Archive.`
       );
-      setActiveTab('GRN');
+      setActiveTab('ARCHIVE');
     } catch (err) {
       handleFirestoreError(err, OperationType.UPDATE, `purchase_orders/${po.id}`);
     }
@@ -1331,6 +1337,95 @@ export default function App() {
       );
     } catch (err) {
       handleFirestoreError(err, OperationType.UPDATE, `purchase_orders/${po.id}`);
+    }
+  };
+
+  // Send a saved Draft PO from PO Entry straight to Print Team
+  const handleSendPoToPrint = async (po: PurchaseOrder) => {
+    if (!firebaseUser || !employeeProfile) return;
+    try {
+      await updateDoc(doc(db, 'purchase_orders', po.id), {
+        isConfirmed: true,
+        workflowStage: 'PRINT_LOGISTICS',
+        status: 'Sent to Print Team',
+        printVerified: 'NO',
+        confirmedByName: employeeProfile.employeeName.slice(0, 100),
+        confirmedByEmpId: employeeProfile.employeeId.slice(0, 50),
+        updatedByUid: firebaseUser.uid,
+        updatedByName: employeeProfile.employeeName.slice(0, 100),
+        updatedByEmpId: employeeProfile.employeeId.slice(0, 50),
+        updatedAt: serverTimestamp(),
+      });
+      await recordActivity(
+        'Confirmed PO → Sent to Print Team',
+        'PRINT_TEAM',
+        po.poNumber,
+        `${employeeProfile.employeeName} (${employeeProfile.employeeId}) confirmed PO ${po.poNumber} and moved it from PO Entry to Print Team.`
+      );
+      setActiveTab('PRINT_TEAM');
+    } catch (err) {
+      handleFirestoreError(err, OperationType.UPDATE, `purchase_orders/${po.id}`);
+    }
+  };
+
+  // Barcode / Scanning Gun: Record scanned box code for Print Team or Warehouse Team
+  const handleRecordBoxScan = async (
+    po: PurchaseOrder,
+    scannedCode: string,
+    sourceModule: 'PRINT_TEAM' | 'WAREHOUSE'
+  ) => {
+    if (!firebaseUser || !employeeProfile) return;
+    const cleanCode = scannedCode.trim().slice(0, 100);
+    if (!cleanCode) return;
+    const existingCodes = Array.isArray(po.scannedBoxCodes) ? po.scannedBoxCodes : [];
+    const alreadyExists = existingCodes.some(
+      (c) => c.trim().toUpperCase() === cleanCode.toUpperCase()
+    );
+    const nextCodes = alreadyExists
+      ? existingCodes
+      : [...existingCodes, cleanCode].slice(-500);
+    const nextCount = alreadyExists
+      ? Math.max(Number(po.scannedBoxes) || 0, existingCodes.length)
+      : Math.min(10000, (Number(po.scannedBoxes) || existingCodes.length) + 1);
+    const nowIso = new Date().toISOString();
+
+    if (sourceModule === 'PRINT_TEAM') {
+      setLastPrintScannedPoId(po.id);
+    }
+
+    try {
+      await updateDoc(doc(db, 'purchase_orders', po.id), {
+        scannedBoxes: nextCount,
+        scannedBoxCodes: nextCodes,
+        lastScannedAt: nowIso,
+        updatedByUid: firebaseUser.uid,
+        updatedByName: employeeProfile.employeeName.slice(0, 100),
+        updatedByEmpId: employeeProfile.employeeId.slice(0, 50),
+        updatedAt: serverTimestamp(),
+      });
+
+      if (!alreadyExists) {
+        void recordActivity(
+          sourceModule === 'PRINT_TEAM' ? 'Print Team Scanned Box' : 'Warehouse Scanned Box',
+          sourceModule,
+          po.poNumber,
+          `${employeeProfile.employeeName} (${employeeProfile.employeeId}) scanned code "${cleanCode}" for PO ${po.poNumber} (Total Scanned: ${nextCount}${po.noOfBoxes > 0 ? `/${po.noOfBoxes}` : ''}).`
+        );
+      }
+    } catch (err) {
+      handleFirestoreError(err, OperationType.UPDATE, `purchase_orders/${po.id}`);
+    }
+  };
+
+  // Print Team: Print uploaded PO copy directly (or fallback to generated PO Copy PDF)
+  const handlePrintPoCopyAction = (po: PurchaseOrder) => {
+    if (isSafePoCopyDataUrl(po.poCopyFileDataUrl)) {
+      const ok = printPoCopyDataUrl(po.poCopyFileDataUrl!, `PO ${po.poNumber}`);
+      if (!ok) {
+        setPreviewPoCopy(po);
+      }
+    } else {
+      exportPoCopyPdf(po);
     }
   };
 
@@ -1414,6 +1509,7 @@ export default function App() {
         orderDate: values.orderDate.trim().slice(0, 30),
         poExpiryDate: (values.poExpiryDate || '').trim().slice(0, 30),
         warehouseName: values.warehouseName.trim().slice(0, 120),
+        warehouseAddress: (values.warehouseAddress || '').trim().slice(0, 400),
         itemId: values.itemId.trim().slice(0, 60),
         itemName: values.itemName.trim().slice(0, 200),
         totalQty: Number(values.totalQty) || 0,
@@ -1452,6 +1548,13 @@ export default function App() {
         confirmedByEmpId: isConfirmedOrder
           ? editingPo.confirmedByEmpId || employeeProfile.employeeId
           : '',
+        poCopyFileName: (values.poCopyFileName ?? editingPo.poCopyFileName ?? '').slice(0, 200),
+        poCopyFileType: (values.poCopyFileType ?? editingPo.poCopyFileType ?? '').slice(0, 100),
+        poCopyFileSize: Math.max(0, Math.min(10485760, Number(values.poCopyFileSize ?? editingPo.poCopyFileSize ?? 0) || 0)),
+        poCopyFileDataUrl:
+          values.poCopyFileDataUrl !== undefined
+            ? values.poCopyFileDataUrl.slice(0, 740000)
+            : (editingPo.poCopyFileDataUrl || '').slice(0, 740000),
         workflowStage: newStage as PurchaseOrder['workflowStage'],
         inwardStatus: (newStage === 'GRN' ? 'SUCCESS' : (editingPo.inwardStatus || 'PENDING')) as 'PENDING' | 'SUCCESS',
         isRto: newStage === 'RTO' ? true : Boolean(editingPo.isRto),
@@ -1485,16 +1588,25 @@ export default function App() {
 
       const shiftedToTransit =
         editingPo.workflowStage === 'PO_ENTRY' && newStage === 'IN_TRANSIT';
+      const shiftedToPrint =
+        editingPo.workflowStage === 'PO_ENTRY' && newStage === 'PRINT_LOGISTICS';
 
       setIsPoModalOpen(false);
       setEditingPo(null);
 
       if (newStage === 'GRN' && editingPo.workflowStage !== 'GRN') {
-        setActiveTab('GRN');
+        const upperNewStatus = (values.status || '').toUpperCase();
+        if (upperNewStatus.includes('RECONCILIATION') || upperNewStatus.includes('PENDING')) {
+          setActiveTab('GRN');
+        } else {
+          setActiveTab('ARCHIVE');
+        }
       } else if (newStage === 'RTO' && editingPo.workflowStage !== 'RTO') {
         setActiveTab('RTO_TRACKER');
       } else if (shiftedToTransit) {
         setActiveTab('IN_TRANSIT');
+      } else if (shiftedToPrint) {
+        setActiveTab('PRINT_TEAM');
       }
 
       updateDoc(poRef, updatePayload).catch((err) => {
@@ -1549,6 +1661,7 @@ export default function App() {
         orderDate: values.orderDate.trim().slice(0, 30),
         poExpiryDate: (values.poExpiryDate || '').trim().slice(0, 30),
         warehouseName: values.warehouseName.trim().slice(0, 120),
+        warehouseAddress: (values.warehouseAddress || '').trim().slice(0, 400),
         itemId: values.itemId.trim().slice(0, 60),
         itemName: values.itemName.trim().slice(0, 200),
         totalQty: Number(values.totalQty) || 0,
@@ -1583,6 +1696,13 @@ export default function App() {
         dcVerified: false,
         invoiceVerified: false,
         poCopyVerified: false,
+        poCopyFileName: (values.poCopyFileName || '').slice(0, 200),
+        poCopyFileType: (values.poCopyFileType || '').slice(0, 100),
+        poCopyFileSize: Math.max(0, Math.min(10485760, Number(values.poCopyFileSize) || 0)),
+        poCopyFileDataUrl: (values.poCopyFileDataUrl || '').slice(0, 740000),
+        scannedBoxes: 0,
+        scannedBoxCodes: [],
+        lastScannedAt: '',
         printVerified: 'NO',
         printVerifiedBy: '',
         workflowStage: newStage as PurchaseOrder['workflowStage'],
@@ -1624,6 +1744,10 @@ export default function App() {
         setActiveTab('IN_TRANSIT');
       } else if (newStage === 'PRINT_LOGISTICS') {
         setActiveTab('PRINT_TEAM');
+      }
+
+      if (values.warehouseName.trim() && (values.warehouseAddress || '').trim()) {
+        saveWarehouseAddress(values.warehouseName, values.warehouseAddress);
       }
 
       setDoc(doc(db, 'purchase_orders', poId), newPoDoc).catch((err) => {
@@ -2347,8 +2471,11 @@ export default function App() {
       }
 
       const targetPo = grnTargetPo;
+      const shouldMoveToArchive =
+        !data.status.toUpperCase().includes('RECONCILIATION') &&
+        !data.status.toUpperCase().includes('PENDING');
       setIsGrnModalOpen(false);
-      setActiveTab('GRN');
+      setActiveTab(shouldMoveToArchive ? 'ARCHIVE' : 'GRN');
 
       updateDoc(poRef, updatePayload).catch((err) => {
         console.error('GRN update notice:', err);
@@ -2639,7 +2766,7 @@ export default function App() {
           rtoPickedStatus: po.rtoPickedStatus || 'PENDING',
         });
       } else if (isNowGrn) {
-        setActiveTab('GRN');
+        setActiveTab('ARCHIVE');
       }
     } catch (err) {
       handleFirestoreError(err, OperationType.UPDATE, `purchase_orders/${po.id}`);
@@ -2843,6 +2970,16 @@ export default function App() {
     );
   };
 
+  // Helper to identify POs finalized (Delivered / GRN Complete / Partial DN) and shifted to Archive
+  const isPoArchived = (po: PurchaseOrder) => {
+    if (isOrderRto(po) || !isOrderGrn(po)) return false;
+    const upperStatus = (po.status || '').toUpperCase();
+    if (upperStatus.includes('RECONCILIATION') || upperStatus.includes('PENDING')) {
+      return false;
+    }
+    return true;
+  };
+
   // Helper to identify RTO orders
   const isOrderRto = (po: PurchaseOrder) => {
     return (
@@ -2895,9 +3032,8 @@ export default function App() {
     return list;
   }, [logisticsConfirmedPos, logisticsFilterMode]);
 
-  const isPrintOrderVerified = (po: PurchaseOrder) =>
-    po.printVerified === 'YES' ||
-    (Boolean(po.dcVerified) && Boolean(po.invoiceVerified) && Boolean(po.poCopyVerified));
+  // Only orders explicitly verified & moved to Warehouse count as print-verified
+  const isPrintOrderVerified = (po: PurchaseOrder) => po.printVerified === 'YES';
 
   // Print Verification Team List: Verified Archive shows ALL print-verified POs (including orders that moved to Warehouse, In-Transit, GRN, or RTO)
   const printTeamList = useMemo(() => {
@@ -2909,10 +3045,10 @@ export default function App() {
         }
         if (isOrderGrn(po) || isOrderRto(po)) return false;
         if (printTeamFilter === 'PENDING') {
-          // Data that print team has verified is removed from pending print team queue
-          return !isVerified && (po.workflowStage === 'PRINT_LOGISTICS' || po.printVerified === 'NO' || !po.printVerified);
+          // Only POs explicitly confirmed & sent to Print Team appear here (never PO_ENTRY drafts)
+          return !isVerified && po.workflowStage === 'PRINT_LOGISTICS';
         }
-        return po.workflowStage === 'PRINT_LOGISTICS' || !isVerified;
+        return po.workflowStage === 'PRINT_LOGISTICS' || isVerified;
       })
       .sort(compareLastAddedFirst);
   }, [allFilteredPos, printTeamFilter]);
@@ -3029,21 +3165,8 @@ export default function App() {
     () =>
       purchaseOrders
         .filter((po) => {
-          // Do not include RTOs in GRN
-          const isRto =
-            po.isRto === true ||
-            po.workflowStage === 'RTO' ||
-            (po.status || '').toUpperCase() === 'RTO' ||
-            (po.status || '').toUpperCase().startsWith('RTO');
-          if (isRto) return false;
-
-          const isGrn =
-            po.workflowStage === 'GRN' ||
-            po.inwardStatus === 'SUCCESS' ||
-            Boolean(po.grnNumber && po.grnNumber.trim()) ||
-            (po.status || '').toUpperCase().includes('GRN') ||
-            (po.status || '').toUpperCase().includes('DELIVERED');
-          if (!isGrn) return false;
+          // Do not include RTOs or already-archived completed GRNs in active GRN & Inward list
+          if (isOrderRto(po) || !isOrderGrn(po) || isPoArchived(po)) return false;
 
           const q = searchQuery.toLowerCase();
           return (
@@ -3056,6 +3179,69 @@ export default function App() {
         .sort(compareLastAddedFirst),
     [purchaseOrders, searchQuery]
   );
+
+  // Archive automatically holds all Delivered / GRN Complete POs saved permanently in Firestore
+  const archiveBaseList = useMemo(
+    () =>
+      purchaseOrders
+        .filter((po) => isPoArchived(po))
+        .sort(compareLastAddedFirst),
+    [purchaseOrders]
+  );
+
+  const archiveList = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return archiveBaseList.filter((po) => {
+      if (archiveFilter === 'CLEAN' && po.hasDn) return false;
+      if (archiveFilter === 'WITH_DN' && !po.hasDn) return false;
+      if (!q) return true;
+      return (
+        po.poNumber.toLowerCase().includes(q) ||
+        (po.grnNumber || '').toLowerCase().includes(q) ||
+        (po.dnNumber || '').toLowerCase().includes(q) ||
+        po.warehouseName.toLowerCase().includes(q) ||
+        po.itemName.toLowerCase().includes(q) ||
+        po.itemId.toLowerCase().includes(q) ||
+        (po.pickupTrackingId || '').toLowerCase().includes(q) ||
+        (po.status || '').toLowerCase().includes(q)
+      );
+    });
+  }, [archiveBaseList, archiveFilter, searchQuery]);
+
+  const archiveMetrics = useMemo(() => {
+    let cleanCount = 0;
+    let withDnCount = 0;
+    let totalOrderedQty = 0;
+    let totalAcceptedQty = 0;
+    let totalValue = 0;
+
+    archiveBaseList.forEach((po) => {
+      const dnQty = po.hasDn ? po.dnQty || 0 : 0;
+      const acceptedQty = po.hasDn
+        ? typeof po.acceptedQty === 'number'
+          ? po.acceptedQty
+          : Math.max(0, po.totalQty - dnQty)
+        : po.totalQty;
+      const paymentInfo = calculatePaymentDetails(po);
+      if (po.hasDn) {
+        withDnCount += 1;
+      } else {
+        cleanCount += 1;
+      }
+      totalOrderedQty += Number(po.totalQty) || 0;
+      totalAcceptedQty += Number(acceptedQty) || 0;
+      totalValue += Number(paymentInfo.totalAmount) || 0;
+    });
+
+    return {
+      totalCount: archiveBaseList.length,
+      cleanCount,
+      withDnCount,
+      totalOrderedQty,
+      totalAcceptedQty,
+      totalValue,
+    };
+  }, [archiveBaseList]);
 
   const grnDnList = useMemo(
     () =>
@@ -3169,7 +3355,7 @@ export default function App() {
     return purchaseOrders.filter((po) => {
       if (isPrintOrderVerified(po)) return false;
       if (isOrderGrn(po) || isOrderRto(po)) return false;
-      return po.workflowStage === 'PRINT_LOGISTICS' || po.printVerified === 'NO' || !po.printVerified;
+      return po.workflowStage === 'PRINT_LOGISTICS';
     }).length;
   }, [purchaseOrders]);
 
@@ -3320,6 +3506,13 @@ export default function App() {
       shortLabel: 'GRN',
       badge: grnList.length,
       icon: <PackageCheck className="w-4 h-4 shrink-0 text-emerald-500" />,
+    },
+    {
+      id: 'ARCHIVE',
+      label: 'Archive',
+      shortLabel: 'Archive',
+      badge: archiveBaseList.length,
+      icon: <Archive className="w-4 h-4 shrink-0 text-emerald-600" />,
     },
     {
       id: 'DN_TRACKER',
@@ -4127,6 +4320,47 @@ export default function App() {
               </>
             )}
 
+            {activeTab === 'ARCHIVE' && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => exportPoListToExcel(archiveList, 'Archived_POs')}
+                  className={`px-3 py-2 rounded-lg border text-xs font-semibold flex items-center gap-1.5 cursor-pointer ${
+                    darkMode
+                      ? 'border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800'
+                      : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
+                  }`}
+                >
+                  <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-500" />
+                  <span>Excel (.xlsx)</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => exportPoListToPdf(archiveList, 'Archived Completed POs')}
+                  className={`px-3 py-2 rounded-lg border text-xs font-semibold flex items-center gap-1.5 cursor-pointer ${
+                    darkMode
+                      ? 'border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800'
+                      : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
+                  }`}
+                >
+                  <FileText className="w-3.5 h-3.5 text-red-500" />
+                  <span>PDF</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => exportPoListToCsv(archiveList, 'Archived_POs')}
+                  className={`px-3 py-2 rounded-lg border text-xs font-semibold flex items-center gap-1.5 cursor-pointer ${
+                    darkMode
+                      ? 'border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800'
+                      : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
+                  }`}
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>CSV</span>
+                </button>
+              </>
+            )}
+
             {activeTab === 'DN_TRACKER' && (
               <>
                 <button
@@ -4554,15 +4788,26 @@ export default function App() {
                           <td className="py-1.5 px-2.5 text-right whitespace-nowrap">
                             <div className="inline-flex items-center gap-1.5">
                               {(canUserEditPo || isAdmin) && (
-                                <button
-                                  type="button"
-                                  onClick={() => handleConfirmPoToWarehouse(po)}
-                                  className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold inline-flex items-center gap-1 cursor-pointer shadow-xs active:scale-95"
-                                  title="Confirm PO and move to Warehouse packaging"
-                                >
-                                  <CheckCircle2 className="w-3.5 h-3.5" />
-                                  <span>Confirm to WH</span>
-                                </button>
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleSendPoToPrint(po)}
+                                    className="px-2.5 py-1.5 rounded-lg bg-orange-600 hover:bg-orange-500 text-white text-xs font-semibold inline-flex items-center gap-1 cursor-pointer shadow-xs active:scale-95"
+                                    title="Confirm PO and move to Print Team"
+                                  >
+                                    <Printer className="w-3.5 h-3.5" />
+                                    <span>Send to Print</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleConfirmPoToWarehouse(po)}
+                                    className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold inline-flex items-center gap-1 cursor-pointer shadow-xs active:scale-95"
+                                    title="Confirm PO and move to Warehouse packaging"
+                                  >
+                                    <CheckCircle2 className="w-3.5 h-3.5" />
+                                    <span>Confirm to WH</span>
+                                  </button>
+                                </>
                               )}
                               {(canUserEditPo || canUserManageLogistics) && (
                                 <button
@@ -4618,6 +4863,7 @@ export default function App() {
             onMarkPickup={handleWarehouseMarkPickup}
             onWarehouseStatusChange={handleWarehouseStatusChange}
             onMarkPackagingReady={handleWarehouseMarkPackagingReady}
+            onScanBox={(po, code) => handleRecordBoxScan(po, code, 'WAREHOUSE')}
             onDeletePo={requestDeletePo}
             onViewPoDetails={(po) => setSelectedPoForDetails(po)}
             onEditPo={(po) => {
@@ -4857,10 +5103,10 @@ export default function App() {
                                   </span>
                                   <button
                                     type="button"
-                                    onClick={() => setActiveTab('GRN')}
+                                    onClick={() => setActiveTab(isPoArchived(po) ? 'ARCHIVE' : 'GRN')}
                                     className="block text-xs text-emerald-600 dark:text-emerald-400 font-semibold hover:underline cursor-pointer"
                                   >
-                                    View in GRN →
+                                    {isPoArchived(po) ? 'View in Archive →' : 'View in GRN →'}
                                   </button>
                                 </div>
                               ) : isOrderRto(po) ? (
@@ -4938,12 +5184,12 @@ export default function App() {
                                 {canUserManageLogistics && isOrderGrn(po) && (
                                   <button
                                     type="button"
-                                    onClick={() => setActiveTab('GRN')}
+                                    onClick={() => setActiveTab(isPoArchived(po) ? 'ARCHIVE' : 'GRN')}
                                     className="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
-                                    title="View this order in GRN"
+                                    title={isPoArchived(po) ? 'View this order in Archive' : 'View this order in GRN'}
                                   >
                                     <PackageCheck className="w-3.5 h-3.5" />
-                                    <span>In GRN →</span>
+                                    <span>{isPoArchived(po) ? 'In Archive →' : 'In GRN →'}</span>
                                   </button>
                                 )}
                                 {canUserManageLogistics && (
@@ -5018,6 +5264,24 @@ export default function App() {
 
         {/* TAB 1C: PRINT VERIFICATION TEAM */}
         {activeTab === 'PRINT_TEAM' && (
+          <div className="space-y-4">
+            <BarcodeScannerBar
+              mode="PRINT"
+              purchaseOrders={purchaseOrders}
+              onScanMatch={(po, code) => {
+                setSearchQuery(po.poNumber);
+                return handleRecordBoxScan(po, code, 'PRINT_TEAM');
+              }}
+              onPrintPoCopy={handlePrintPoCopyAction}
+              onViewPo={(po) =>
+                isSafePoCopyDataUrl(po.poCopyFileDataUrl)
+                  ? setPreviewPoCopy(po)
+                  : setSelectedPoForDetails(po)
+              }
+              darkMode={darkMode}
+              isGrey={isGrey}
+            />
+
           <div
             className={`rounded-lg border overflow-hidden ${
               darkMode
@@ -5103,7 +5367,9 @@ export default function App() {
                             <tr
                               key={po.id}
                               className={`transition-colors ${
-                                !isAllVerified
+                                lastPrintScannedPoId === po.id
+                                  ? 'bg-emerald-500/10 hover:bg-emerald-500/15'
+                                  : !isAllVerified
                                   ? darkMode
                                     ? 'bg-amber-500/5 hover:bg-amber-500/10'
                                     : 'bg-amber-50/50 hover:bg-amber-50'
@@ -5122,6 +5388,11 @@ export default function App() {
                                 <div className="text-xs text-slate-400 font-sans">
                                   Stage: {po.workflowStage}
                                 </div>
+                                {(po.scannedBoxes || 0) > 0 && (
+                                  <div className="text-xs font-sans font-semibold text-blue-600 dark:text-blue-400">
+                                    Scanned: {po.scannedBoxes}{po.noOfBoxes > 0 ? `/${po.noOfBoxes}` : ''}
+                                  </div>
+                                )}
                               </td>
                               <td className="py-1.5 px-2.5 whitespace-nowrap font-medium">
                                 {po.warehouseName}
@@ -5141,20 +5412,23 @@ export default function App() {
                                     <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
                                       {isAllVerified ? '3 of 3 Verified' : `${(isDcOk ? 1 : 0) + (isInvOk ? 1 : 0) + (isPoCopyOk ? 1 : 0)} of 3 Checked`}
                                     </span>
-                                    {!isLockedArchive && canUserVerifyPrint && (
-                                      <button
-                                        type="button"
-                                        onClick={() => handleToggleAllDocs(po, !isAllVerified)}
-                                        className={`text-xs font-bold px-1.5 py-0.5 rounded cursor-pointer transition-colors ${
-                                          isAllVerified
-                                            ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 hover:bg-amber-500/25'
-                                            : 'bg-emerald-600 text-white hover:bg-emerald-500 shadow-xs'
-                                        }`}
-                                        title={isAllVerified ? 'Click to reset all 3 documents to unverified' : 'Click to mark all 3 documents verified at once'}
-                                      >
-                                        {isAllVerified ? 'Reset All' : '✓ Mark All (3/3)'}
-                                      </button>
-                                    )}
+                                    {!isLockedArchive && canUserVerifyPrint && (() => {
+                                      const allDocsChecked = isDcOk && isInvOk && isPoCopyOk;
+                                      return (
+                                        <button
+                                          type="button"
+                                          onClick={() => handleToggleAllDocs(po, !allDocsChecked)}
+                                          className={`text-xs font-bold px-1.5 py-0.5 rounded cursor-pointer transition-colors ${
+                                            allDocsChecked
+                                              ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 hover:bg-amber-500/25'
+                                              : 'bg-emerald-600 text-white hover:bg-emerald-500 shadow-xs'
+                                          }`}
+                                          title={allDocsChecked ? 'Click to reset all 3 documents to unchecked' : 'Click to check all 3 documents without moving the PO'}
+                                        >
+                                          {allDocsChecked ? 'Reset All' : '✓ Mark All (3/3)'}
+                                        </button>
+                                      );
+                                    })()}
                                   </div>
 
                                   <button
@@ -5265,11 +5539,15 @@ export default function App() {
 
                                   <button
                                     type="button"
-                                    onClick={() => exportPoCopyPdf(po)}
+                                    onClick={() => handleDownloadPoCopy(po)}
                                     className="px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-blue-50 dark:hover:bg-blue-950/30 text-blue-600 dark:text-blue-400 text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
-                                    title="Download Complete PO Copy (PDF)"
+                                    title={
+                                      isSafePoCopyDataUrl(po.poCopyFileDataUrl)
+                                        ? `Download Uploaded PO Copy (${po.poCopyFileName || 'PO Copy'})`
+                                        : 'Download Generated PO Copy (PDF)'
+                                    }
                                   >
-                                    <FileSpreadsheet className="w-3 h-3 text-blue-500" />
+                                    <Download className="w-3 h-3 text-blue-500" />
                                     <span>PO Copy</span>
                                   </button>
                                 </div>
@@ -5332,6 +5610,7 @@ export default function App() {
               />
             </>
           )}
+          </div>
           </div>
         )}
 
@@ -5700,11 +5979,21 @@ export default function App() {
             }`}
           >
             {grnList.length === 0 ? (
-              <div className="p-10 sm:p-12 text-center space-y-2">
-                <div className="text-sm font-semibold">No Inwarded GRN Records Yet</div>
+              <div className="p-10 sm:p-12 text-center space-y-3">
+                <div className="text-sm font-semibold">No Pending GRN &amp; Inward Records</div>
                 <p className="text-xs text-slate-500 max-w-md mx-auto">
-                  Mark any shipment as "Inward → GRN" from the In Transit tab to automatically move it to GRN.
+                  As soon as a PO is marked GRN Complete or Delivered, it automatically moves out of GRN &amp; Inward and stays saved in Archive.
                 </p>
+                {archiveBaseList.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('ARCHIVE')}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold cursor-pointer"
+                  >
+                    <Archive className="w-3.5 h-3.5" />
+                    <span>Open Archive ({archiveBaseList.length})</span>
+                  </button>
+                )}
               </div>
             ) : (
               <>
@@ -5827,6 +6116,11 @@ export default function App() {
                             }`}>
                               {po.status}
                             </span>
+                            <div className="mt-0.5">
+                              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-600 dark:text-amber-400">
+                                <span>Mark GRN to shift → Archive</span>
+                              </span>
+                            </div>
                           </td>
                           <td className="py-1.5 px-2.5 whitespace-nowrap font-mono">
                             {po.hasDn ? (
@@ -5867,17 +6161,28 @@ export default function App() {
                           <td className="py-1.5 px-2.5 text-right whitespace-nowrap">
                             <div className="inline-flex items-center gap-1.5">
                               {canUserManageGrn && (
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setGrnTargetPo(po);
-                                    setGrnModalMode('UPDATE_GRN_DN');
-                                    setIsGrnModalOpen(true);
-                                  }}
-                                  className="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold cursor-pointer"
-                                >
-                                  Update GRN / DN
-                                </button>
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleQuickShiftToGrn(po)}
+                                    className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                                    title="Mark GRN Complete and move straight to Archive"
+                                  >
+                                    <Archive className="w-3.5 h-3.5" />
+                                    <span>Mark GRN → Archive</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setGrnTargetPo(po);
+                                      setGrnModalMode('UPDATE_GRN_DN');
+                                      setIsGrnModalOpen(true);
+                                    }}
+                                    className="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold cursor-pointer"
+                                  >
+                                    Update GRN / DN
+                                  </button>
+                                </>
                               )}
                               <button
                                 type="button"
@@ -5918,6 +6223,378 @@ export default function App() {
               />
             </>
           )}
+          </div>
+        )}
+
+        {/* TAB: ARCHIVE (Permanently Saved Delivered & GRN Complete POs) */}
+        {activeTab === 'ARCHIVE' && (
+          <div className="space-y-3">
+            {/* Summary Strip & Filters */}
+            <div
+              className={`rounded-lg border overflow-hidden ${
+                darkMode
+                  ? 'bg-slate-900 border-slate-800'
+                  : isGrey
+                  ? 'bg-zinc-100 border-zinc-300'
+                  : 'bg-white border-slate-200'
+              }`}
+            >
+              <div className="px-3.5 py-2.5 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-md bg-emerald-600/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                    <Archive className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h2 className="text-[15px] font-semibold leading-tight">
+                      Completed PO Archive
+                    </h2>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      Delivered &amp; GRN Complete orders automatically shift here and remain saved.
+                    </p>
+                  </div>
+                </div>
+                <div className="inline-flex items-center gap-1 p-0.5 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/60 self-start sm:self-auto">
+                  <button
+                    type="button"
+                    onClick={() => setArchiveFilter('ALL')}
+                    className={`px-2.5 py-1 rounded text-xs font-semibold cursor-pointer transition-colors ${
+                      archiveFilter === 'ALL'
+                        ? 'bg-emerald-600 text-white'
+                        : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    All Saved ({archiveMetrics.totalCount})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setArchiveFilter('CLEAN')}
+                    className={`px-2.5 py-1 rounded text-xs font-semibold cursor-pointer transition-colors ${
+                      archiveFilter === 'CLEAN'
+                        ? 'bg-emerald-600 text-white'
+                        : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    Clean GRN ({archiveMetrics.cleanCount})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setArchiveFilter('WITH_DN')}
+                    className={`px-2.5 py-1 rounded text-xs font-semibold cursor-pointer transition-colors ${
+                      archiveFilter === 'WITH_DN'
+                        ? 'bg-rose-600 text-white'
+                        : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    With DN ({archiveMetrics.withDnCount})
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 divide-x divide-slate-200 dark:divide-slate-800">
+                <div className="px-3.5 py-2.5">
+                  <div className="text-sm font-medium text-slate-600 dark:text-slate-300">
+                    Archived POs
+                  </div>
+                  <div className="flex items-baseline justify-between gap-2 mt-1">
+                    <span className="text-2xl sm:text-3xl font-semibold font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
+                      {archiveMetrics.totalCount}
+                    </span>
+                    <span className="text-[13px] text-slate-500 dark:text-slate-400 truncate">
+                      Saved orders
+                    </span>
+                  </div>
+                </div>
+                <div className="px-3.5 py-2.5">
+                  <div className="text-sm font-medium text-slate-600 dark:text-slate-300">
+                    Accepted Qty
+                  </div>
+                  <div className="flex items-baseline justify-between gap-2 mt-1">
+                    <span className="text-2xl sm:text-3xl font-semibold font-mono tabular-nums text-slate-900 dark:text-slate-100">
+                      {archiveMetrics.totalAcceptedQty.toLocaleString('en-IN')}
+                    </span>
+                    <span className="text-[13px] text-slate-500 dark:text-slate-400 truncate">
+                      of {archiveMetrics.totalOrderedQty.toLocaleString('en-IN')} ordered
+                    </span>
+                  </div>
+                </div>
+                <div className="px-3.5 py-2.5">
+                  <div className="text-sm font-medium text-slate-600 dark:text-slate-300">
+                    Total Net Value
+                  </div>
+                  <div className="flex items-baseline justify-between gap-2 mt-1">
+                    <span className="text-2xl sm:text-3xl font-semibold font-mono tabular-nums text-slate-900 dark:text-slate-100">
+                      {formatINR(archiveMetrics.totalValue)}
+                    </span>
+                  </div>
+                </div>
+                <div className="px-3.5 py-2.5">
+                  <div className="text-sm font-medium text-slate-600 dark:text-slate-300">
+                    Orders with DN
+                  </div>
+                  <div className="flex items-baseline justify-between gap-2 mt-1">
+                    <span
+                      className={`text-2xl sm:text-3xl font-semibold font-mono tabular-nums ${
+                        archiveMetrics.withDnCount > 0
+                          ? 'text-rose-600 dark:text-rose-400'
+                          : 'text-slate-900 dark:text-slate-100'
+                      }`}
+                    >
+                      {archiveMetrics.withDnCount}
+                    </span>
+                    <span className="text-[13px] text-slate-500 dark:text-slate-400 truncate">
+                      {archiveMetrics.cleanCount} clean GRN
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Archive Table */}
+            <div
+              className={`rounded-lg border overflow-hidden ${
+                darkMode
+                  ? 'bg-slate-900 border-slate-800'
+                  : isGrey
+                  ? 'bg-zinc-100 border-zinc-300'
+                  : 'bg-white border-slate-200'
+              }`}
+            >
+              {archiveList.length === 0 ? (
+                <div className="p-10 sm:p-12 text-center space-y-2">
+                  <Archive className="w-8 h-8 text-slate-400 mx-auto" />
+                  <div className="text-sm font-semibold">No Archived POs Found</div>
+                  <p className="text-xs text-slate-500 max-w-md mx-auto">
+                    {archiveBaseList.length === 0
+                      ? 'As soon as a PO is marked Delivered or GRN Complete, it will automatically appear and stay saved in Archive.'
+                      : 'No archived orders match your current search or filter.'}
+                  </p>
+                </div>
+              ) : (
+                <>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left border-collapse text-[13px]">
+                      <thead>
+                        <tr
+                          className={`border-b font-semibold ${
+                            darkMode
+                              ? 'bg-slate-950/60 border-slate-800 text-slate-400'
+                              : 'bg-slate-50 border-slate-200 text-slate-600'
+                          }`}
+                        >
+                          <th className="py-1.5 px-2.5 whitespace-nowrap">PO Number &amp; Date</th>
+                          <th className="py-1.5 px-2.5 whitespace-nowrap">GRN Number &amp; Date</th>
+                          <th className="py-1.5 px-2.5 whitespace-nowrap">Warehouse</th>
+                          <th className="py-1.5 px-2.5 whitespace-nowrap">Item ID &amp; Name</th>
+                          <th className="py-1.5 px-2.5 text-right whitespace-nowrap">Qty (Ord / Acc / DN)</th>
+                          <th className="py-1.5 px-2.5 text-right whitespace-nowrap">Net Amount (₹)</th>
+                          <th className="py-1.5 px-2.5 whitespace-nowrap">Status &amp; Payment</th>
+                          <th className="py-1.5 px-2.5 whitespace-nowrap">PO Copy</th>
+                          <th className="py-1.5 px-2.5 text-right whitespace-nowrap">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                        {archiveList
+                          .slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
+                          .map((po) => {
+                            const dnQty = po.hasDn ? po.dnQty || 0 : 0;
+                            const acceptedQty = po.hasDn
+                              ? typeof po.acceptedQty === 'number'
+                                ? po.acceptedQty
+                                : Math.max(0, po.totalQty - dnQty)
+                              : po.totalQty;
+                            const paymentInfo = calculatePaymentDetails(po);
+                            const hasUploadedCopy = isSafePoCopyDataUrl(po.poCopyFileDataUrl);
+
+                            return (
+                              <tr
+                                key={po.id}
+                                className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors"
+                              >
+                                <td className="py-1.5 px-2.5 font-mono whitespace-nowrap">
+                                  <button
+                                    type="button"
+                                    onClick={() => setSelectedPoForDetails(po)}
+                                    className="text-orange-600 dark:text-orange-400 hover:underline cursor-pointer font-semibold text-left"
+                                    title="View full PO details"
+                                  >
+                                    {po.poNumber}
+                                  </button>
+                                  <div className="text-xs text-slate-500">{po.orderDate}</div>
+                                </td>
+                                <td className="py-1.5 px-2.5 font-mono whitespace-nowrap">
+                                  <div className="font-semibold text-emerald-600 dark:text-emerald-400">
+                                    {po.grnNumber || 'GRN-VERIFIED'}
+                                  </div>
+                                  <div className="text-xs text-slate-500">
+                                    {po.grnDate || '—'}
+                                  </div>
+                                </td>
+                                <td className="py-1.5 px-2.5 whitespace-nowrap font-medium">
+                                  <div>{po.warehouseName}</div>
+                                  {po.warehouseAddress && (
+                                    <div
+                                      className="text-xs text-slate-500 truncate max-w-[180px]"
+                                      title={po.warehouseAddress}
+                                    >
+                                      {po.warehouseAddress}
+                                    </div>
+                                  )}
+                                </td>
+                                <td className="py-1.5 px-2.5 min-w-[180px]">
+                                  <div className="font-mono text-xs text-orange-600 dark:text-orange-400 font-semibold">
+                                    {po.itemId}
+                                  </div>
+                                  <div
+                                    className="font-medium truncate max-w-[220px]"
+                                    title={po.itemName}
+                                  >
+                                    {po.itemName}
+                                  </div>
+                                </td>
+                                <td className="py-1.5 px-2.5 text-right font-mono tabular-nums whitespace-nowrap">
+                                  <div className="font-semibold text-emerald-600 dark:text-emerald-400">
+                                    {acceptedQty} / {po.totalQty}
+                                  </div>
+                                  {po.hasDn && dnQty > 0 ? (
+                                    <div className="text-xs text-rose-500 font-semibold">
+                                      -{dnQty} DN
+                                    </div>
+                                  ) : (
+                                    <div className="text-xs text-slate-400">Full accepted</div>
+                                  )}
+                                </td>
+                                <td className="py-1.5 px-2.5 text-right font-mono tabular-nums whitespace-nowrap">
+                                  <div className="font-semibold text-slate-900 dark:text-slate-100">
+                                    {formatINR(paymentInfo.totalAmount)}
+                                  </div>
+                                  {po.hasDn && (po.dnAmount || 0) > 0 && (
+                                    <div className="text-xs text-rose-500">
+                                      -{formatINR(po.dnAmount || 0)} DN
+                                    </div>
+                                  )}
+                                </td>
+                                <td className="py-1.5 px-2.5 whitespace-nowrap">
+                                  <div className="flex flex-col gap-0.5 items-start">
+                                    <span
+                                      className={`px-2 py-0.5 rounded text-xs font-semibold ${
+                                        po.hasDn
+                                          ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+                                          : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                                      }`}
+                                    >
+                                      {po.status || 'Delivered / GRN Complete'}
+                                    </span>
+                                    <span
+                                      className={`text-xs font-medium ${
+                                        paymentInfo.isPaid
+                                          ? 'text-emerald-600 dark:text-emerald-400'
+                                          : paymentInfo.isOverdue
+                                          ? 'text-rose-600 dark:text-rose-400'
+                                          : 'text-slate-500 dark:text-slate-400'
+                                      }`}
+                                    >
+                                      {paymentInfo.statusLabel}
+                                    </span>
+                                  </div>
+                                </td>
+                                <td className="py-1.5 px-2.5 whitespace-nowrap">
+                                  {hasUploadedCopy ? (
+                                    <div className="inline-flex items-center gap-1">
+                                      <button
+                                        type="button"
+                                        onClick={() => setPreviewPoCopy(po)}
+                                        className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold cursor-pointer"
+                                      >
+                                        View
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          printPoCopyDataUrl(
+                                            po.poCopyFileDataUrl || '',
+                                            po.poNumber
+                                          )
+                                        }
+                                        className="p-1 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                                        title="Print uploaded PO copy"
+                                      >
+                                        <Printer className="w-3.5 h-3.5" />
+                                      </button>
+                                    </div>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      onClick={() => exportPoCopyPdf(po)}
+                                      className="inline-flex items-center gap-1 px-2 py-1 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium cursor-pointer"
+                                      title="Download generated PO PDF"
+                                    >
+                                      <Download className="w-3 h-3" />
+                                      <span>PDF</span>
+                                    </button>
+                                  )}
+                                </td>
+                                <td className="py-1.5 px-2.5 text-right whitespace-nowrap">
+                                  <div className="inline-flex items-center gap-1">
+                                    {canUserManageGrn && (
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setGrnTargetPo(po);
+                                          setGrnModalMode('UPDATE_GRN_DN');
+                                          setIsGrnModalOpen(true);
+                                        }}
+                                        className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold cursor-pointer"
+                                        title="Update GRN or DN details"
+                                      >
+                                        GRN / DN
+                                      </button>
+                                    )}
+                                    <button
+                                      type="button"
+                                      onClick={() => setSelectedPoForDetails(po)}
+                                      className="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold cursor-pointer"
+                                    >
+                                      Details
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setActiveTab('PAYMENTS');
+                                        setSearchQuery(po.poNumber);
+                                      }}
+                                      className="px-2 py-1 rounded bg-emerald-600/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-600/20 border border-emerald-500/20 text-xs font-semibold cursor-pointer"
+                                    >
+                                      Payments
+                                    </button>
+                                    {isAdmin && (
+                                      <button
+                                        type="button"
+                                        onClick={() => requestDeletePo(po)}
+                                        className="p-1 rounded border border-red-500/30 text-red-500 hover:bg-red-500/10 cursor-pointer"
+                                        title="Admin Delete Archived PO"
+                                      >
+                                        <Trash2 className="w-3.5 h-3.5" />
+                                      </button>
+                                    )}
+                                  </div>
+                                </td>
+                              </tr>
+                            );
+                          })}
+                      </tbody>
+                    </table>
+                  </div>
+                  <Pagination
+                    currentPage={currentPage}
+                    totalItems={archiveList.length}
+                    pageSize={PAGE_SIZE}
+                    onPageChange={setCurrentPage}
+                    darkMode={darkMode}
+                    itemLabel="archived POs"
+                  />
+                </>
+              )}
+            </div>
           </div>
         )}
 
@@ -6895,8 +7572,17 @@ export default function App() {
           setEditingPo(po);
           setIsPoModalOpen(true);
         }}
+        onPreviewPoCopy={(po) => setPreviewPoCopy(po)}
         darkMode={darkMode}
         canEdit={canUserEditPo || canUserManageWarehouse}
+      />
+
+      {/* Safe inline preview & print modal for uploaded PO copies */}
+      <PoCopyPreviewModal
+        isOpen={Boolean(previewPoCopy)}
+        po={previewPoCopy}
+        onClose={() => setPreviewPoCopy(null)}
+        darkMode={darkMode}
       />
 
       {/* Dedicated Mobile Bottom Navigation Menu with New PO, Logistics, Printing, GRN, RTO */}
@@ -6911,6 +7597,7 @@ export default function App() {
         purchaseOrders={purchaseOrders}
         rtoCount={rtoList.length}
         grnCount={grnList.length}
+        archiveCount={archiveBaseList.length}
         logisticsAlertCount={logisticsTodaySignalPos.length}
         darkMode={darkMode}
         isGrey={isGrey}
