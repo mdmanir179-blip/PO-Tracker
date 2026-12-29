@@ -305,8 +305,15 @@ export default function App() {
     [purchaseOrders]
   );
 
+  // Alerts bell & Notification Center show PO status alerts only (payment alerts stay inside Payments tab)
   const visibleNotifications = useMemo(
-    () => activeNotifications.filter((n) => !dismissedNotifications.includes(n.id)),
+    () =>
+      activeNotifications.filter(
+        (n) =>
+          !dismissedNotifications.includes(n.id) &&
+          n.type !== 'PAYMENT_OVERDUE' &&
+          n.type !== 'PAYMENT_PARTIAL_DUE'
+      ),
     [activeNotifications, dismissedNotifications]
   );
 
@@ -323,37 +330,24 @@ export default function App() {
     [visibleNotifications]
   );
 
-  const paymentOverdueNotifications = useMemo(
-    () =>
-      visibleNotifications.filter((n) => n.type === 'PAYMENT_OVERDUE'),
-    [visibleNotifications]
-  );
-
   const paymentLedgerMetrics = useMemo(
     () => computePaymentLedgerMetrics(purchaseOrders),
     [purchaseOrders]
   );
 
-  // Play gentle sound alert & optional desktop notification when new appointment, expired PO, or overdue payment arrives
+  // Play gentle sound alert & optional desktop notification for PO status alerts only
   const prevAlertCountRef = useRef<number>(0);
   useEffect(() => {
     const urgentCount =
       todayAppointmentNotifications.length +
-      expiredNotifications.length +
-      paymentOverdueNotifications.length;
+      expiredNotifications.length;
 
     if (urgentCount > 0 && urgentCount > prevAlertCountRef.current) {
       if (soundEnabled) {
         playNotificationChime();
       }
       if (hasBrowserNotificationPermission) {
-        if (paymentOverdueNotifications.length > 0) {
-          triggerBrowserNotification(
-            `💳 Instamart Payment Alert: ${paymentOverdueNotifications.length} PO(s) Overdue!`,
-            `PO #${paymentOverdueNotifications[0].poNumber} has overdue payment exceeding 30-day term. Please review payments.`,
-            'po-payment-overdue'
-          );
-        } else if (todayAppointmentNotifications.length > 0) {
+        if (todayAppointmentNotifications.length > 0) {
           triggerBrowserNotification(
             `📅 Instamart Alert: ${todayAppointmentNotifications.length} Appointment(s) Today!`,
             `PO #${todayAppointmentNotifications[0].poNumber} has appointment scheduled for TODAY at ${todayAppointmentNotifications[0].warehouseName}.`,
@@ -372,7 +366,6 @@ export default function App() {
   }, [
     todayAppointmentNotifications,
     expiredNotifications,
-    paymentOverdueNotifications,
     soundEnabled,
     hasBrowserNotificationPermission,
   ]);
@@ -1317,18 +1310,49 @@ export default function App() {
     }
   };
 
-  // Logistics / In Transit: Mark Delivered & Shift to GRN
+  // Step 1: Logistics / In Transit -> Mark Delivered & move to GRN & Inward (awaiting final GRN mark)
   const handleQuickShiftToGrn = async (po: PurchaseOrder) => {
     if (!firebaseUser || !employeeProfile) return;
     try {
       const todayStr = new Date().toISOString().slice(0, 10);
-      const grnNum = po.grnNumber && po.grnNumber.trim() ? po.grnNumber.trim() : `GRN-${po.poNumber}`;
+      const payload: Partial<PurchaseOrder> = {
+        workflowStage: 'GRN',
+        inwardStatus: 'PENDING',
+        status: 'Delivered - Pending GRN',
+        grnDate: po.grnDate || todayStr,
+        isRto: false,
+        updatedByUid: firebaseUser.uid,
+        updatedByName: employeeProfile.employeeName.slice(0, 100),
+        updatedByEmpId: employeeProfile.employeeId.slice(0, 50),
+        updatedAt: serverTimestamp(),
+      };
+      await updateDoc(doc(db, 'purchase_orders', po.id), payload);
+      await recordActivity(
+        'Marked Delivered → Moved to GRN & Inward',
+        'GRN',
+        po.poNumber,
+        `${employeeProfile.employeeName} (${employeeProfile.employeeId}) marked PO ${po.poNumber} as Delivered. Shifted to GRN & Inward for final GRN marking.`
+      );
+      setActiveTab('GRN');
+    } catch (err) {
+      handleFirestoreError(err, OperationType.UPDATE, `purchase_orders/${po.id}`);
+    }
+  };
+
+  // Step 2: GRN & Inward -> Mark GRN Complete & move permanently to Archive
+  const handleMarkGrnCompleteToArchive = async (po: PurchaseOrder) => {
+    if (!firebaseUser || !employeeProfile) return;
+    try {
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const grnNum =
+        po.grnNumber && po.grnNumber.trim() ? po.grnNumber.trim() : `GRN-${po.poNumber}`;
+      const finalStatus = po.hasDn ? 'GRN Partial - DN Raised' : 'GRN Completed';
       const payload: Partial<PurchaseOrder> = {
         workflowStage: 'GRN',
         inwardStatus: 'SUCCESS',
-        status: 'Delivered / GRN Complete',
+        status: finalStatus,
         grnNumber: grnNum,
-        grnDate: todayStr,
+        grnDate: po.grnDate || todayStr,
         isRto: false,
         updatedByUid: firebaseUser.uid,
         updatedByName: employeeProfile.employeeName.slice(0, 100),
@@ -1340,13 +1364,13 @@ export default function App() {
         ...po,
         ...payload,
         grnNumber: grnNum,
-        grnDate: todayStr,
+        grnDate: po.grnDate || todayStr,
       });
       await recordActivity(
-        'Marked Delivered / GRN → Moved to Archive',
+        'Marked GRN Complete → Moved to Archive',
         'GRN',
         po.poNumber,
-        `${employeeProfile.employeeName} (${employeeProfile.employeeId}) marked delivery & GRN complete for PO ${po.poNumber}. Data moved directly to Archive.`
+        `${employeeProfile.employeeName} (${employeeProfile.employeeId}) marked GRN complete (${grnNum}) for PO ${po.poNumber}. Data moved to Archive.`
       );
       setActiveTab('ARCHIVE');
     } catch (err) {
@@ -2504,20 +2528,26 @@ export default function App() {
         updatedAt: serverTimestamp(),
       };
 
-      // Always mark as GRN workflow stage and clear RTO flag
+      const upperDataStatus = data.status.toUpperCase();
+      const shouldKeepInGrn =
+        isTransitionFromTransit ||
+        upperDataStatus.includes('RECONCILIATION') ||
+        upperDataStatus.includes('PENDING');
+
+      // Step 1 (from In Transit) lands in GRN & Inward (PENDING); Step 2 (marked in GRN) moves to Archive (SUCCESS)
       updatePayload.workflowStage = 'GRN';
-      updatePayload.inwardStatus = 'SUCCESS';
+      updatePayload.inwardStatus = shouldKeepInGrn ? 'PENDING' : 'SUCCESS';
       updatePayload.isRto = false;
+      if (isTransitionFromTransit && !upperDataStatus.includes('PENDING') && !upperDataStatus.includes('RECONCILIATION')) {
+        updatePayload.status = hasDn ? 'GRN Partial - Pending Archive' : 'Delivered - Pending GRN';
+      }
       if (!isTransitionFromTransit) {
         updatePayload.comment = grnTargetPo.comment;
       }
 
       const targetPo = grnTargetPo;
-      const shouldMoveToArchive =
-        !data.status.toUpperCase().includes('RECONCILIATION') &&
-        !data.status.toUpperCase().includes('PENDING');
       setIsGrnModalOpen(false);
-      setActiveTab(shouldMoveToArchive ? 'ARCHIVE' : 'GRN');
+      setActiveTab(shouldKeepInGrn ? 'GRN' : 'ARCHIVE');
 
       updateDoc(poRef, updatePayload).catch((err) => {
         console.error('GRN update notice:', err);
@@ -2765,15 +2795,13 @@ export default function App() {
         updatePayload.workflowStage = 'RTO';
         updatePayload.rtoPickedStatus = po.rtoPickedStatus || 'PENDING';
       } else if (isNowGrn) {
+        // Step 1: Move Delivered PO from In Transit to GRN & Inward first (pending final GRN mark to Archive)
         updatePayload.workflowStage = 'GRN';
-        updatePayload.inwardStatus = 'SUCCESS';
-        updatePayload.status = 'Delivered / GRN Complete';
+        updatePayload.inwardStatus = 'PENDING';
+        updatePayload.status = 'Delivered - Pending GRN';
         updatePayload.isRto = false;
         if (!po.grnDate) {
           updatePayload.grnDate = new Date().toISOString().slice(0, 10);
-        }
-        if (!po.grnNumber) {
-          updatePayload.grnNumber = `GRN-${po.poNumber}`;
         }
       } else {
         updatePayload.workflowStage = 'IN_TRANSIT';
@@ -2791,7 +2819,7 @@ export default function App() {
         isNowRto
           ? `PO Marked RTO → Shifted from In-Transit to RTO Management`
           : isNowGrn
-          ? `PO Marked GRN → Shifted from In-Transit to GRN & Inward`
+          ? `PO Delivered → Shifted from In-Transit to GRN & Inward`
           : `In-Transit Status Changed → ${newStatus}`,
         isNowRto ? 'RTO_TRACKER' : isNowGrn ? 'GRN' : 'IN_TRANSIT',
         po.poNumber,
@@ -2808,7 +2836,7 @@ export default function App() {
           rtoPickedStatus: po.rtoPickedStatus || 'PENDING',
         });
       } else if (isNowGrn) {
-        setActiveTab('ARCHIVE');
+        setActiveTab('GRN');
       }
     } catch (err) {
       handleFirestoreError(err, OperationType.UPDATE, `purchase_orders/${po.id}`);
@@ -3012,11 +3040,16 @@ export default function App() {
     );
   };
 
-  // Helper to identify POs finalized (Delivered / GRN Complete / Partial DN) and shifted to Archive
+  // Helper to identify POs finalized in GRN & Inward (inwardStatus === 'SUCCESS') and shifted to Archive
   const isPoArchived = (po: PurchaseOrder) => {
     if (isOrderRto(po) || !isOrderGrn(po)) return false;
     const upperStatus = (po.status || '').toUpperCase();
-    if (upperStatus.includes('RECONCILIATION') || upperStatus.includes('PENDING')) {
+    if (
+      po.inwardStatus !== 'SUCCESS' ||
+      upperStatus.includes('PENDING GRN') ||
+      upperStatus.includes('PENDING ARCHIVE') ||
+      upperStatus.includes('RECONCILIATION')
+    ) {
       return false;
     }
     return true;
@@ -4801,8 +4834,26 @@ export default function App() {
                             </div>
                           </td>
                           <td className="py-1.5 px-2.5 font-mono text-xs whitespace-nowrap">
-                            <div>PUC: {po.puc || '-'} · ASN: {po.asn || '-'}</div>
-                            <div className="text-slate-500">Bag: {po.clearBagNo || '-'}</div>
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              {po.so ? (
+                                <span className="inline-flex items-center gap-0.5 text-emerald-600 dark:text-emerald-400 font-semibold">
+                                  <CheckCircle2 className="w-3 h-3" />
+                                  <span>SO{po.so !== 'YES' ? `: ${po.so}` : ''}</span>
+                                </span>
+                              ) : (
+                                <span className="text-slate-400">SO: -</span>
+                              )}
+                              <span>·</span>
+                              {po.asn ? (
+                                <span className="inline-flex items-center gap-0.5 text-emerald-600 dark:text-emerald-400 font-semibold">
+                                  <CheckCircle2 className="w-3 h-3" />
+                                  <span>ASN{po.asn !== 'YES' ? `: ${po.asn}` : ''}</span>
+                                </span>
+                              ) : (
+                                <span className="text-slate-400">ASN: -</span>
+                              )}
+                            </div>
+                            <div className="text-slate-500">PUC: {po.puc || '-'} · Bag: {po.clearBagNo || '-'}</div>
                           </td>
                           <td className="py-1.5 px-2.5 max-w-[180px] truncate">
                             {po.comment || '-'}
@@ -5877,7 +5928,7 @@ export default function App() {
                                 <option value="Out for Delivery">Status: Out for Delivery</option>
                                 <option value="Waiting for Slot">Status: Waiting for Slot</option>
                                 <option value="Appointment Re-scheduled">Status: Re-scheduled</option>
-                                <option value="Delivered">Delivered &rarr; Move to GRN</option>
+                                <option value="Delivered">Delivered &rarr; Move to GRN &amp; Inward</option>
                                 <option value="GRN Completed">Move to GRN &amp; Inward &rarr;</option>
                                 <option value="RTO">Move to RTO Management &rarr;</option>
                               </select>
@@ -6206,7 +6257,7 @@ export default function App() {
                                 <>
                                   <button
                                     type="button"
-                                    onClick={() => handleQuickShiftToGrn(po)}
+                                    onClick={() => handleMarkGrnCompleteToArchive(po)}
                                     className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
                                     title="Mark GRN Complete and move straight to Archive"
                                   >

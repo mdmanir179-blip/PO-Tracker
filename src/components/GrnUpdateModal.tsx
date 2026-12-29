@@ -644,11 +644,11 @@ export const GrnUpdateModal: React.FC<GrnUpdateModalProps> = ({
               <span>
                 {isSaving
                   ? 'Processing GRN & Sync...'
-                  : status.toUpperCase().includes('RECONCILIATION')
-                  ? 'Save in GRN & Inward'
                   : mode === 'INWARD_TO_GRN'
-                  ? 'Confirm GRN & Move to Archive'
-                  : 'Save GRN & Keep in Archive'}
+                  ? 'Confirm Delivered & Move to GRN'
+                  : status.toUpperCase().includes('RECONCILIATION') || status.toUpperCase().includes('PENDING')
+                  ? 'Save in GRN & Inward'
+                  : 'Mark GRN Complete & Move to Archive'}
               </span>
             </button>
           </div>

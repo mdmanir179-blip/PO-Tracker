@@ -1305,13 +1305,33 @@ export const PoFormModal: React.FC<PoFormModalProps> = ({
 
             {/* 11. SO */}
             <div>
-              <label className={labelClass}>11. SO (Sales Order)</label>
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <label className="text-xs font-semibold">11. SO (Sales Order)</label>
+                <label className={`inline-flex items-center gap-1.5 text-xs font-semibold select-none ${isLockedInTransit ? 'opacity-60 cursor-default' : 'cursor-pointer'}`}>
+                  <input
+                    type="checkbox"
+                    disabled={isLockedInTransit}
+                    checked={Boolean(values.so.trim())}
+                    onChange={(e) => {
+                      if (e.target.checked) {
+                        handleChange('so', values.so.trim() || 'YES');
+                      } else {
+                        handleChange('so', '');
+                      }
+                    }}
+                    className="w-4 h-4 accent-emerald-600 rounded cursor-pointer"
+                  />
+                  <span className={values.so.trim() ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'}>
+                    {values.so.trim() ? 'Marked' : 'Mark'}
+                  </span>
+                </label>
+              </div>
               <input
                 type="text"
                 disabled={isLockedInTransit}
-                value={values.so}
+                value={values.so === 'YES' ? '' : values.so}
                 onChange={(e) => handleChange('so', e.target.value)}
-                placeholder="e.g. SO-55192"
+                placeholder={values.so === 'YES' ? 'SO Marked (or type SO no.)' : 'Optional SO no. (e.g. SO-55192)'}
                 className={`${inputClass} font-mono`}
               />
             </div>
@@ -1407,13 +1427,33 @@ export const PoFormModal: React.FC<PoFormModalProps> = ({
 
             {/* 18. ASN */}
             <div>
-              <label className={labelClass}>18. ASN</label>
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <label className="text-xs font-semibold">18. ASN</label>
+                <label className={`inline-flex items-center gap-1.5 text-xs font-semibold select-none ${isLockedInTransit ? 'opacity-60 cursor-default' : 'cursor-pointer'}`}>
+                  <input
+                    type="checkbox"
+                    disabled={isLockedInTransit}
+                    checked={Boolean(values.asn.trim())}
+                    onChange={(e) => {
+                      if (e.target.checked) {
+                        handleChange('asn', values.asn.trim() || 'YES');
+                      } else {
+                        handleChange('asn', '');
+                      }
+                    }}
+                    className="w-4 h-4 accent-emerald-600 rounded cursor-pointer"
+                  />
+                  <span className={values.asn.trim() ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'}>
+                    {values.asn.trim() ? 'Marked' : 'Mark'}
+                  </span>
+                </label>
+              </div>
               <input
                 type="text"
                 disabled={isLockedInTransit}
-                value={values.asn}
+                value={values.asn === 'YES' ? '' : values.asn}
                 onChange={(e) => handleChange('asn', e.target.value)}
-                placeholder="e.g. ASN-900231"
+                placeholder={values.asn === 'YES' ? 'ASN Marked (or type ASN no.)' : 'Optional ASN no. (e.g. ASN-900231)'}
                 className={`${inputClass} font-mono`}
               />
             </div>

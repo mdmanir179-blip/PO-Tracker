@@ -47,28 +47,28 @@ export function NotificationCenter({
   hasBrowserNotificationPermission,
   onRequestBrowserNotification,
 }: NotificationCenterProps) {
-  const [filter, setFilter] = useState<'ALL' | 'PAYMENT' | 'EXPIRED' | 'APPOINTMENT' | 'SOON'>('ALL');
+  const [filter, setFilter] = useState<'ALL' | 'EXPIRED' | 'APPOINTMENT' | 'SOON'>('ALL');
 
   if (!isOpen) return null;
 
-  const paymentCount = notifications.filter(
-    (n) => n.type === 'PAYMENT_OVERDUE' || n.type === 'PAYMENT_PARTIAL_DUE'
-  ).length;
+  // Keep Alerts drawer focused strictly on PO status alerts (payment alerts live in PO Payments tab)
+  const poNotifications = notifications.filter(
+    (n) => n.type !== 'PAYMENT_OVERDUE' && n.type !== 'PAYMENT_PARTIAL_DUE'
+  );
 
-  const expiredCount = notifications.filter(
+  const expiredCount = poNotifications.filter(
     (n) => n.type === 'EXPIRED' || n.type === 'EXPIRING_TODAY'
   ).length;
 
-  const appointmentTodayCount = notifications.filter(
+  const appointmentTodayCount = poNotifications.filter(
     (n) => n.type === 'APPOINTMENT_TODAY'
   ).length;
 
-  const soonCount = notifications.filter(
+  const soonCount = poNotifications.filter(
     (n) => n.type === 'EXPIRING_SOON' || n.type === 'APPOINTMENT_TOMORROW'
   ).length;
 
-  const filteredNotifications = notifications.filter((n) => {
-    if (filter === 'PAYMENT') return n.type === 'PAYMENT_OVERDUE' || n.type === 'PAYMENT_PARTIAL_DUE';
+  const filteredNotifications = poNotifications.filter((n) => {
     if (filter === 'EXPIRED') return n.type === 'EXPIRED' || n.type === 'EXPIRING_TODAY';
     if (filter === 'APPOINTMENT') return n.type === 'APPOINTMENT_TODAY';
     if (filter === 'SOON') return n.type === 'EXPIRING_SOON' || n.type === 'APPOINTMENT_TOMORROW';
@@ -98,13 +98,13 @@ export function NotificationCenter({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-sm font-bold tracking-tight">Ops Alerts & Notifications</h3>
+                <h3 className="text-sm font-bold tracking-tight">PO Alerts &amp; Notifications</h3>
                 <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-orange-600 text-white">
-                  {notifications.length}
+                  {poNotifications.length}
                 </span>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Live Date Expiry Warnings & Today's Warehouse Appointments
+                PO Expiry Warnings &amp; Today&apos;s Warehouse Appointments
               </p>
             </div>
           </div>
@@ -157,13 +157,13 @@ export function NotificationCenter({
             </span>
           )}
 
-          {notifications.length > 0 && (
+          {poNotifications.length > 0 && (
             <button
               type="button"
               onClick={onDismissAll}
               className="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-300 cursor-pointer font-medium"
             >
-              Dismiss All ({notifications.length})
+              Dismiss All ({poNotifications.length})
             </button>
           )}
         </div>
@@ -179,19 +179,7 @@ export function NotificationCenter({
                 : 'text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-800'
             }`}
           >
-            All ({notifications.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilter('PAYMENT')}
-            className={`px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap cursor-pointer transition-colors flex items-center gap-1.5 ${
-              filter === 'PAYMENT'
-                ? 'bg-red-600 text-white shadow-xs'
-                : 'text-red-600 dark:text-red-400 hover:bg-red-500/10'
-            }`}
-          >
-            <CreditCard className="w-3.5 h-3.5" />
-            <span>Payment Overdue &amp; Due ({paymentCount})</span>
+            All ({poNotifications.length})
           </button>
           <button
             type="button"
